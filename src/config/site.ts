@@ -28,6 +28,7 @@ export const siteConfig = {
   authorSocialLinks: {
     instagram: "https://instagram.com/georgeduckling",
     facebook: "https://www.facebook.com/jirikacirekzhostomic",
+    linkedin: "https://www.linkedin.com/in/ji%C5%99%C3%AD-ka%C4%8D%C3%ADrek/",
   },
   /** Other projects by the same author, listed in the footer. Entries without a url are shown as plain text. */
   otherProjects: [
