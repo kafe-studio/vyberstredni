@@ -24,17 +24,8 @@
       "namespace_id": "4201",
       // At most 5 admin login attempts per minute per IP (per Cloudflare location).
       "simple": { "limit": 5, "period": 60 }
-    },
-    {
-      "name": "ASSISTANT_RATE_LIMITER",
-      // Unique integer per Cloudflare account.
-      "namespace_id": "4202",
-      // At most 8 help-chat questions per minute per IP (per Cloudflare location); protects the Workers AI allowance.
-      "simple": { "limit": 8, "period": 60 }
     }
   ],
-  // Workers AI for the help chat (src/pages/api/assistant.ts). Always remote, also in local dev.
-  "ai": { "binding": "AI", "remote": true },
   "d1_databases": [
     {
       "binding": "DB",
