@@ -10,6 +10,7 @@ import Schema from "../components/seo/Schema.astro";
 import Navbar from "../components/layout/Navbar.astro";
 import Footer from "../components/layout/Footer.astro";
 import SupportPanel from "../components/layout/SupportPanel.astro";
+import AssistantChat from "../components/layout/AssistantChat.astro";
 import { ClientRouter } from "astro:transitions";
 import { Font } from "astro:assets";
 import "../styles/global.css";
@@ -43,6 +44,7 @@ const finalIgnoreTitleTemplate = metadata?.ignoreTitleTemplate || false;
       <Footer showQuizBanner={showQuizBanner} />
     </div>
     <SupportPanel />
+    <AssistantChat />
     <script>
       import { startAnalytics } from "../lib/analytics";
       startAnalytics();
