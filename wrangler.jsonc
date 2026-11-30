@@ -8,7 +8,7 @@
     "enabled": true
   },
   "workers_dev": false,
-  "preview_urls": true, // pilot branch only: version URL for testing; set back to false before merging
+  "preview_urls": false,
   "routes": [
     { "pattern": "jaknaskolu.cz", "custom_domain": true },
     { "pattern": "www.jaknaskolu.cz", "custom_domain": true },
