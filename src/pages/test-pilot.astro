@@ -2,6 +2,7 @@
 export const prerender = true;
 
 import BaseLayout from "../layouts/BaseLayout.astro";
+import QuizVariantSwitch from "../components/QuizVariantSwitch.astro";
 import { REGIONS } from "../lib/regions";
 import { withBase } from "../lib/urls";
 import { sortLabels } from "../lib/school-sort";
@@ -12,7 +13,7 @@ import { OFFER_SORTS } from "../lib/pilot/offers";
  * Logic lives in src/lib/pilot/*; the public quiz at /test/ is unchanged.
  */
 const metadata = {
-  title: "Test zájmů – pilotní verze",
+  title: "Podrobný test zájmů",
   description: "Neveřejná pilotní verze testu zájmů pro ověření s žáky a kariérovými poradci.",
 };
 ---
@@ -22,10 +23,11 @@ const metadata = {
   <section class="px-6 pb-20 pt-28 md:pt-32">
     <div class="mx-auto max-w-3xl">
       <header class="mb-8 text-center">
-        <span class="sticker-note -rotate-2 bg-peach">Pilotní verze – neveřejná</span>
-        <h1 class="mt-4 text-4xl font-extrabold md:text-5xl">Test zájmů</h1>
+        <span class="sticker-note -rotate-2 bg-peach">Zabere to asi 5–8 minut</span>
+        <h1 class="mt-4 text-4xl font-extrabold md:text-5xl">Podrobný test zájmů</h1>
         <p class="mt-3 text-muted-foreground">Ohodnoť konkrétní činnosti. Na konci uvidíš obory, které je opravdu učí, a proč ti vyšly.</p>
       </header>
+      <QuizVariantSwitch current="detailed" />
 
       <div id="pilot-quiz" class="track-card scroll-mt-24 p-6 md:p-8">
         <div class="mb-6">

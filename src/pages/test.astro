@@ -3,6 +3,7 @@ export const prerender = true;
 
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Character, { type CharacterName } from "../components/Character.astro";
+import QuizVariantSwitch from "../components/QuizVariantSwitch.astro";
 import { QUESTIONS as questions } from "../lib/quiz-questions";
 import { REGIONS } from "../lib/regions";
 import { withBase } from "../lib/urls";
@@ -32,6 +33,7 @@ const stepBackgrounds = Array.from({ length: totalSteps }, (_, index) => backgro
         <h1 class="mt-4 text-4xl font-extrabold md:text-5xl">Test zájmů</h1>
         <p class="mt-3 text-muted-foreground">Žádné šprtání, žádné špatné odpovědi. Prostě klikej, co tě láká.</p>
       </header>
+      <QuizVariantSwitch current="quick" />
 
       <div class="relative">
       <div id="step-companions" class="pointer-events-none absolute -right-60 bottom-0 hidden w-52 xl:block" aria-hidden="true">

@@ -1,0 +1,49 @@
+---
+import { withBase } from "../lib/urls";
+
+/** Choice between the two interest quizzes, shown at the top of both; the current one is marked, the other links. */
+type Props = { current: "quick" | "detailed" };
+
+const { current } = Astro.props;
+
+const variants = [
+  {
+    id: "quick",
+    href: "/test/",
+    icon: "⚡",
+    title: "Rychlý test",
+    meta: "6 otázek · asi 2 minuty",
+    text: "Rychlý tip na školy podle toho, co tě baví.",
+  },
+  {
+    id: "detailed",
+    href: "/test-pilot/",
+    icon: "🔍",
+    title: "Podrobný test",
+    meta: "konkrétní činnosti · asi 5–8 minut",
+    text: "Přesnější tipy na obory a u každého vysvětlení, proč ti vyšel.",
+  },
+] as const;
+---
+
+<nav aria-label="Varianta testu" class="mb-6 grid grid-cols-2 gap-2 sm:mb-8 sm:gap-3">
+  {variants.map((variant) => variant.id === current ? (
+    <div aria-current="page" class="rounded-[4px] border-2 border-ink bg-sun/60 p-3 text-left shadow-paper sm:p-4">
+      <p class="flex items-center gap-2 font-display text-base font-extrabold leading-tight text-ink sm:text-lg">
+        <span aria-hidden="true">{variant.icon}</span>{variant.title}
+        <span class="ml-auto hidden rounded-full bg-ink px-2 py-0.5 text-[11px] font-bold text-white sm:inline">Právě tady</span>
+      </p>
+      <p class="mt-1 text-xs font-bold uppercase tracking-wide text-ink/70">{variant.meta}</p>
+      <p class="mt-1 hidden text-sm text-ink sm:block">{variant.text}</p>
+    </div>
+  ) : (
+    <a href={withBase(variant.href)} class="rounded-[4px] border border-border bg-card p-3 text-left shadow-paper transition sm:p-4 hover:-translate-y-0.5 hover:bg-lilac hover:shadow-paper-lift">
+      <p class="flex items-center gap-2 font-display text-base font-extrabold leading-tight text-ink sm:text-lg">
+        <span aria-hidden="true">{variant.icon}</span>{variant.title}
+        <span class="ml-auto text-sm font-bold text-primary" aria-hidden="true"><span class="hidden sm:inline">Přepnout </span>→</span>
+      </p>
+      <p class="mt-1 text-xs font-bold uppercase tracking-wide text-muted-foreground">{variant.meta}</p>
+      <p class="mt-1 hidden text-sm text-muted-foreground sm:block">{variant.text}</p>
+    </a>
+  ))}
+</nav>
