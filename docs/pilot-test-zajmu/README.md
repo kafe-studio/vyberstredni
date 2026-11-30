@@ -16,7 +16,7 @@ Neveřejná stránka `/vyberstredni/test-pilot/` (noindex, mimo sitemapu, nikde 
 | Ročník | Nástavby a víceletá gymnázia vyřazená napevno | Volba „8./9. třída“ vs. „Už mám výuční list“; nástavby (L/5x) se deváťákovi ukazují jen jako možnost po vyučení u učebního oboru |
 | Úlohy | – | Nepovinný blok 12 původních úloh (3× porozumění textu, 3× matematika a data, 3× logika a chyby v postupu, 3× prostorová představivost); každou i celý blok lze přeskočit, čas se neměří, výsledek je jen zpětná vazba a pořadí oborů nemění |
 | Cermat | – | Nepovinné body z cvičného testu zvlášť za češtinu a matematiku, jen pro tipy k přípravě |
-| Školy | Řazené podle zájmů s bonusem pro školy pro žáky s postižením | Dvojice škola + obor až po doporučení oborů; filtry dojezd (vzdušnou čarou), zakončení a podpora; podpora pořadí nemění |
+| Školy | Řazené podle zájmů s bonusem pro školy pro žáky s postižením | Až po doporučení oborů; jedna karta = škola s doporučenými obory a se stejnými údaji jako rychlý test (školné, internát, den otevřených dveří, vzdálenost, maturity, přihlášky na místo) a stejným řazením; filtry dojezd (vzdušnou čarou, i podle polohy), zakončení a podpora; podpora pořadí nemění |
 | Otevření oboru | – | „V roce 2026 přijímal (1. kolo, CERMAT)“ vs. „Jen zápis v rejstříku – otevření ověř u školy“ |
 | Podpora | Jedna otázka, posouvá speciální školy nahoru | Nepovinné konkrétní potřeby; ověřeno jen tam, kde to rejstřík umí (škola určená pro dané postižení), jinak „neověřeno – zeptej se školy“; bezbariérovost v datech není, je vždy neověřená |
 

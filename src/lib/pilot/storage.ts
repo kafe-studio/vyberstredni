@@ -1,5 +1,6 @@
 import { AREAS, isActivityId, isRating, type Ratings } from "./activities";
-import { isSupportNeed, type Ending, type SupportNeed } from "./offers";
+import type { SortKey } from "../school-sort";
+import { isSupportNeed, OFFER_SORTS, type Ending, type SupportNeed } from "./offers";
 import type { Stage, TrackPreference } from "./recommend";
 import { SKILL_TASKS, type CermatPoints } from "./skills";
 
@@ -24,6 +25,8 @@ export type PilotState = {
   maxDistance: string;
   ending: Ending;
   onlyVerifiedSupport: boolean;
+  /** Order of the school list (one of OFFER_SORTS). */
+  sort: SortKey;
   completed: boolean;
 };
 
@@ -41,6 +44,7 @@ export const emptyPilotState = (): PilotState => ({
   maxDistance: "",
   ending: "all",
   onlyVerifiedSupport: false,
+  sort: "match",
   completed: false,
 });
 
@@ -86,6 +90,8 @@ export const loadPilotState = (): PilotState | null => {
     const ending = ENDINGS.find((item) => item === parsed.ending);
     if (ending) state.ending = ending;
     state.onlyVerifiedSupport = parsed.onlyVerifiedSupport === true;
+    const sort = OFFER_SORTS.find((item) => item === parsed.sort);
+    if (sort) state.sort = sort;
     state.completed = parsed.completed === true;
     return state;
   } catch {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { catalogPrograms, schools as allSchools, toSchoolSummary } from "../../data/schools";
 import type { SchoolProgramsById } from "../school-data";
 import { ACTIVITIES, ACTIVITY_IDS, AREAS, areaOfActivity, type Ratings } from "./activities";
-import { buildOffers, type SupportNeed } from "./offers";
+import { buildOffers, groupOffersBySchool, sortSchoolOffers, type SupportNeed } from "./offers";
 import { FOLLOW_UP_GROUPS, PROGRAM_PROFILES, programSourceUrl } from "./program-activities";
 import {
   endingLabel,
@@ -165,6 +165,38 @@ describe("special support", () => {
   it("marks barrier-free access as unverified (it is not in the register)", () => {
     const offer = offersFor(["barrierFree"])[0];
     expect(offer?.support).toEqual([{ need: "barrierFree", verified: false }]);
+  });
+});
+
+describe("school cards like the quick quiz", () => {
+  const tips = tipCodes({ carRepair: 3, carElectronics: 2, metalwork: 2, machineCare: 2 });
+  const home = { latitude: 50.08, longitude: 14.43 };
+  const offers = buildOffers({ tipCodes: tips, schools, programsById, admissions: {}, home }).offers;
+  const groups = groupOffersBySchool(offers);
+
+  it("shows each school once with all its recommended programs, best program first", () => {
+    expect(new Set(groups.map((group) => group.school.id)).size).toBe(groups.length);
+    expect(groups.flatMap((group) => group.programs)).toHaveLength(offers.length);
+    expect(groups.some((group) => group.programs.length > 1)).toBe(true);
+    for (const group of groups) {
+      expect(group.rank).toBe(group.programs[0]?.rank);
+      expect(group.programs.map((program) => program.rank)).toEqual([...group.programs.map((program) => program.rank)].sort((a, b) => a - b));
+    }
+  });
+
+  it("keeps the program order for the match sort and orders by distance or CERMAT figures otherwise", () => {
+    expect(sortSchoolOffers(groups, "match", {}, tips.length)).toEqual(groups);
+    const byDistance = sortSchoolOffers(groups, "distance", {}, tips.length).map((group) => group.distanceKm ?? Infinity);
+    expect(byDistance).toEqual([...byDistance].sort((a, b) => a - b));
+    const [first, second] = groups;
+    if (!first || !second) throw new Error("expected at least two schools");
+    const stats = {
+      [first.school.id]: { maturita: 60, applicationsPerPlace: 1.2, percentile: null },
+      [second.school.id]: { maturita: 90, applicationsPerPlace: 3.5, percentile: null },
+    };
+    expect(sortSchoolOffers(groups, "maturita", stats, tips.length).slice(0, 2).map((group) => group.school.id)).toEqual([second.school.id, first.school.id]);
+    expect(sortSchoolOffers(groups, "popular", stats, tips.length)[0]?.school.id).toBe(second.school.id);
+    expect(sortSchoolOffers(groups, "easiest", stats, tips.length)[0]?.school.id).toBe(first.school.id);
   });
 });
 

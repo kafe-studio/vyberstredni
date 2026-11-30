@@ -4,6 +4,8 @@ export const prerender = true;
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { REGIONS } from "../lib/regions";
 import { withBase } from "../lib/urls";
+import { sortLabels } from "../lib/school-sort";
+import { OFFER_SORTS } from "../lib/pilot/offers";
 
 /**
  * Pilot version of the interest quiz (not public: not linked, not in the sitemap, noindex).
@@ -73,7 +75,7 @@ const metadata = {
 
         <section id="pilot-offers-section" class="mt-10">
           <h2 class="text-2xl font-extrabold">Kde se dá studovat</h2>
-          <p class="mt-1 text-sm text-muted-foreground">Školy s doporučenými obory, seřazené podle pořadí oborů a vzdálenosti.</p>
+          <p class="mt-1 text-sm text-muted-foreground">Školy s doporučenými obory. Nejdřív ty s oborem, který ti sedí nejvíc, pak podle vzdálenosti.</p>
           <div class="mt-4 grid gap-3 rounded-[4px] border border-border bg-card p-4 sm:grid-cols-2">
             <label class="block text-sm">
               <span class="mb-1 block font-medium">Kraj</span>
@@ -88,6 +90,10 @@ const metadata = {
                 <option value="">Nejdřív vyber kraj</option>
               </select>
             </label>
+            <div class="sm:col-span-2">
+              <button id="pilot-geolocation" type="button" class="btn-outline w-full px-3 py-2 text-sm">📍 Použít moji polohu</button>
+              <p id="pilot-home-status" class="mt-1 text-sm text-muted-foreground" aria-live="polite"></p>
+            </div>
             <label class="block text-sm">
               <span class="mb-1 block font-medium">Dojezd (vzdušnou čarou)</span>
               <select id="pilot-distance" class="w-full rounded-[6px] border-2 border-ink/60 bg-white px-2 py-2">
@@ -111,8 +117,16 @@ const metadata = {
               <span>Jen školy, kde je zvolená podpora ověřená v rejstříku</span>
             </label>
           </div>
-          <p id="pilot-offers-note" class="mt-3 text-sm text-muted-foreground" aria-live="polite"></p>
-          <ul id="pilot-offers" class="mt-3 space-y-3"></ul>
+          <div class="mt-4 flex flex-wrap items-end justify-between gap-3">
+            <p id="pilot-offers-note" class="text-sm text-muted-foreground" aria-live="polite"></p>
+            <label class="flex items-center gap-2 text-sm">
+              <span class="font-medium text-muted-foreground">Řadit podle</span>
+              <select id="pilot-sort" class="rounded-[6px] border-2 border-ink/60 bg-card px-2 py-1.5 font-semibold text-foreground">
+                {OFFER_SORTS.map((key) => <option value={key}>{sortLabels[key]}</option>)}
+              </select>
+            </label>
+          </div>
+          <ul id="pilot-offers" class="mt-3 space-y-4"></ul>
           <button id="pilot-more" type="button" class="btn-outline mt-4 w-full" hidden>Zobrazit další školy</button>
         </section>
 
@@ -136,7 +150,20 @@ const metadata = {
 
   <script>
     import { withBase } from "../lib/urls";
-    import { escapeHtml, formatDistance, loadSchoolPrograms, loadSchools, programPageUrl, type SchoolProgramsById, type SchoolSummary } from "../lib/school-data";
+    import {
+      escapeHtml,
+      loadSchoolPrograms,
+      loadSchools,
+      loadSchoolStats,
+      programPageUrl,
+      type SchoolProgramsById,
+      type SchoolStatsById,
+      type SchoolSummary,
+    } from "../lib/school-data";
+    import { isSortKey, schoolFacts, type SortKey } from "../lib/school-sort";
+    import { isInCzechRepublic } from "../lib/regions";
+    import { tuitionChipHtml } from "../lib/tuition";
+    import { localToday, openDayChipHtml } from "../lib/school-extras";
     import { ACTIVITIES, AREAS, RATING_SCALE, UNKNOWN_LABEL, isActivityId, isRating, type ActivityId } from "../lib/pilot/activities";
     import { PROGRAM_PROFILES, programSourceUrl } from "../lib/pilot/program-activities";
     import {
@@ -151,12 +178,16 @@ const metadata = {
     } from "../lib/pilot/recommend";
     import {
       buildOffers,
+      groupOffersBySchool,
       isSupportNeed,
+      OFFER_SORTS,
+      sortableSchool,
+      sortSchoolOffers,
       SUPPORT_NEEDS,
       supportNeedLabels,
       type Ending,
-      type Offer,
       type ProgramAdmissionsData,
+      type SchoolOffers,
     } from "../lib/pilot/offers";
     import {
       CERMAT_MAX_POINTS,
@@ -206,6 +237,11 @@ const metadata = {
         fetch(withBase(ADMISSIONS_PATH)).then((response) => (response.ok ? (response.json() as Promise<ProgramAdmissionsData>) : null)).catch(() => null),
       ]);
       void loadData().catch(() => undefined);
+      // CERMAT figures (maturita, applications per place) for the cards and sorts; the list works without them.
+      let statsById: SchoolStatsById = {};
+      const statsReady = loadSchoolStats()
+        .then((stats) => { statsById = stats; })
+        .catch(() => undefined);
 
       /** The steps for the current answers: rating screens for the chosen areas, follow-ups, optional tasks. */
       const flow = (): Step[] => {
@@ -421,7 +457,7 @@ const metadata = {
 
       let names = new Map<string, string>();
       let recommendation: ProgramRecommendation | null = null;
-      let offers: Offer[] = [];
+      let offers: SchoolOffers[] = [];
       let shownOffers = 0;
 
       const programName = (code: string) => names.get(code) ?? code;
@@ -519,27 +555,56 @@ const metadata = {
       let schoolsData: SchoolSummary[] = [];
       let programsData: SchoolProgramsById = {};
 
-      const offerCard = (offer: Offer) => {
-        const href = withBase(`/skoly/${encodeURIComponent(offer.school.id)}/`);
+      const sortSelect = document.getElementById("pilot-sort");
+      const geolocationButton = document.getElementById("pilot-geolocation");
+      const homeStatus = document.getElementById("pilot-home-status");
+      const currentSort = (): SortKey => {
+        // Distance needs a home; without one the list keeps the program order.
+        if (state.sort === "distance" && !state.home) return "match";
+        return state.sort;
+      };
+
+      /**
+       * One card per school with the same facts as the quick quiz (tuition, dormitory, open day, distance and
+       * CERMAT figures), then the school's recommended programs, each with whether it admitted students.
+       */
+      const schoolCard = (group: SchoolOffers) => {
+        const href = withBase(`/skoly/${encodeURIComponent(group.school.id)}/`);
         const year = admissionsData?.year;
-        const admission = offer.admitted
-          ? `<span class="rounded-full bg-mint/50 px-2.5 py-1 font-bold text-ink">✓ V roce ${year ?? ""} přijímal (1. kolo, CERMAT)</span>`
-          : `<span class="rounded-full bg-muted px-2.5 py-1 font-bold text-ink">Jen zápis v rejstříku – otevření ověř u školy</span>`;
-        const support = offer.support.map((check) => check.verified
+        const tipCount = recommendation?.tips.length ?? 0;
+        const facts = schoolFacts(sortableSchool(group, statsById, tipCount), currentSort());
+        const support = group.support.map((check) => check.verified
           ? `<span class="rounded-full bg-sky/30 px-2.5 py-1 font-bold text-ink">🤝 ${escapeHtml(supportNeedLabels[check.need])}: ověřeno</span>`
           : `<span class="rounded-full border border-dashed border-ink/40 px-2.5 py-1 font-semibold text-muted-foreground">${escapeHtml(supportNeedLabels[check.need])}: neověřeno – zeptej se školy</span>`).join("");
-        return `<li class="rounded-[4px] border border-border bg-card p-4 shadow-paper">
-          <a class="font-display text-lg font-extrabold text-ink hover:text-primary" href="${href}">${escapeHtml(offer.school.name)}</a>
-          <p class="text-sm text-muted-foreground">${escapeHtml(offer.school.town)} · ${escapeHtml(offer.school.region)}${offer.distanceKm !== null ? ` · ${formatDistance(offer.distanceKm)} vzdušnou čarou` : ""}</p>
-          <p class="mt-1 text-sm"><span class="font-semibold">${escapeHtml(offer.programName)}</span> <span class="text-muted-foreground">${escapeHtml(offer.code)} · ${escapeHtml(endingLabel(offer.code))}</span></p>
-          <p class="mt-2 flex flex-wrap gap-2 text-xs">${admission}${support}</p>
+        const programs = group.programs.map((program) => {
+          const admission = program.admitted
+            ? `<span class="rounded-full bg-mint/50 px-2 py-0.5 text-[11px] font-bold text-ink">✓ V roce ${year ?? ""} přijímal (1. kolo, CERMAT)</span>`
+            : `<span class="rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold text-ink">Jen zápis v rejstříku – otevření ověř u školy</span>`;
+          return `<li class="flex gap-2"><span class="text-primary" aria-hidden="true">✓</span><span>
+            <a class="font-semibold underline decoration-primary/40 underline-offset-2 hover:text-primary" href="${programPageUrl(program.code)}" title="Všechny školy s tímto oborem">${escapeHtml(program.programName)}</a>
+            <span class="text-muted-foreground">${escapeHtml(program.code)} · ${escapeHtml(endingLabel(program.code))}</span>
+            <span class="ml-1 inline-block align-middle">${admission}</span>
+          </span></li>`;
+        }).join("");
+        return `<li class="school-card p-5" data-school-id="${escapeHtml(group.school.id)}">
+          <a class="font-display text-xl font-extrabold leading-snug text-ink hover:text-primary" href="${href}">${escapeHtml(group.school.name)}</a>
+          <p class="mt-1 text-sm text-muted-foreground">${escapeHtml(group.school.town)} · ${escapeHtml(group.school.region)}</p>
+          <p class="mt-2 flex flex-wrap gap-2 text-xs">
+            ${tuitionChipHtml(group.school.founderCode)}
+            ${group.school.dormitory ? `<span class="rounded-full bg-mint/40 px-2.5 py-1 font-bold text-ink">🛏️ Má internát: ${escapeHtml(group.school.dormitory)}</span>` : ""}
+            ${openDayChipHtml(group.school.openDays, localToday())}
+          </p>
+          ${facts.length ? `<p class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold text-ink/80">${facts.map((fact) => `<span>${escapeHtml(fact)}</span>`).join("")}</p>` : ""}
+          ${support ? `<p class="mt-3 flex flex-wrap gap-2 text-xs">${support}</p>` : ""}
+          <ul class="mt-3 space-y-1.5 text-sm">${programs}</ul>
+          <a class="btn-primary mt-4 w-full sm:w-auto" href="${href}">Detail školy →</a>
         </li>`;
       };
 
       const renderOffersPage = () => {
         if (!offersList || !(moreButton instanceof HTMLButtonElement)) return;
         const next = offers.slice(shownOffers, shownOffers + OFFERS_PAGE);
-        offersList.insertAdjacentHTML("beforeend", next.map(offerCard).join(""));
+        offersList.insertAdjacentHTML("beforeend", next.map(schoolCard).join(""));
         shownOffers += next.length;
         const remaining = offers.length - shownOffers;
         moreButton.hidden = remaining <= 0;
@@ -560,23 +625,71 @@ const metadata = {
           needs: state.needs,
           onlyVerifiedSupport: state.onlyVerifiedSupport,
         });
-        offers = result.offers;
+        offers = sortSchoolOffers(groupOffersBySchool(result.offers), currentSort(), statsById, recommendation.tips.length);
         shownOffers = 0;
         offersList.innerHTML = offers.length ? "" : `<li class="rounded-2xl border border-dashed border-border p-5 text-sm text-muted-foreground">${recommendation.tips.length ? "S těmito filtry nic nevyšlo. Zkus delší dojezd nebo jiné zakončení." : "Až budeš mít tip na obor, ukážeme tady školy."}</li>`;
         if (offersNote) {
           const where = state.home ? `Vzdálenost počítáme vzdušnou čarou od: ${state.home.label}.` : "Vyber obec a seřadíme školy i podle vzdálenosti.";
           const skipped = result.withoutLocation ? ` ${result.withoutLocation} nabídek bez známé polohy jsme v limitu dojezdu nezapočítali.` : "";
-          offersNote.textContent = `${offers.length} nabídek škola + obor. ${where}${skipped}`;
+          offersNote.textContent = `${foundSchools(offers.length)} ${where}${skipped}`;
+        }
+        if (sortSelect instanceof HTMLSelectElement) {
+          const distanceOption = sortSelect.querySelector<HTMLOptionElement>('option[value="distance"]');
+          if (distanceOption) distanceOption.disabled = !state.home;
+          sortSelect.value = currentSort();
         }
         if (verifiedField) verifiedField.hidden = state.needs.length === 0;
         renderOffersPage();
       };
 
+      /** "1 škola s doporučeným oborem", "3 školy …", "12 škol …". */
+      const foundSchools = (count: number) =>
+        `${count} ${count === 1 ? "škola" : count > 1 && count < 5 ? "školy" : "škol"} s doporučeným oborem.`;
+
       moreButton?.addEventListener("click", renderOffersPage);
+      sortSelect?.addEventListener("change", () => {
+        if (!(sortSelect instanceof HTMLSelectElement)) return;
+        const value = sortSelect.value;
+        if (isSortKey(value) && OFFER_SORTS.includes(value)) state.sort = value;
+        save();
+        renderOffers();
+      });
+      let locationRequest = 0;
+      geolocationButton?.addEventListener("click", () => {
+        if (!navigator.geolocation) {
+          if (homeStatus) homeStatus.textContent = "Tenhle prohlížeč polohu neumí. Vyber místo ze seznamu.";
+          return;
+        }
+        if (homeStatus) homeStatus.textContent = "Zjišťuji polohu…";
+        locationRequest += 1;
+        const request = locationRequest;
+        navigator.geolocation.getCurrentPosition(
+          ({ coords }) => {
+            if (request !== locationRequest) return;
+            if (!isInCzechRepublic(coords.latitude, coords.longitude)) {
+              if (homeStatus) homeStatus.textContent = "Podle polohy nejsi v Česku. Vyber kraj a obec ze seznamu.";
+              return;
+            }
+            state.home = { label: "tvoje poloha", latitude: coords.latitude, longitude: coords.longitude, region: "", town: "" };
+            save();
+            syncFilters();
+            if (homeStatus) homeStatus.textContent = "✓ Bereme tvoji aktuální polohu.";
+            renderOffers();
+          },
+          () => {
+            // Keep whatever location was chosen before; only explain what happened.
+            if (request !== locationRequest || !homeStatus) return;
+            homeStatus.textContent = "Polohu se nepovedlo zjistit. Vyber místo ze seznamu.";
+          },
+          { timeout: 10000, maximumAge: 300000 },
+        );
+      });
       regionSelect?.addEventListener("change", () => {
         if (!(regionSelect instanceof HTMLSelectElement)) return;
         fillTowns(regionSelect.value);
         state.home = null;
+        locationRequest += 1;
+        if (homeStatus) homeStatus.textContent = "";
         save();
         renderOffers();
       });
@@ -614,13 +727,15 @@ const metadata = {
         if (distanceSelect instanceof HTMLSelectElement) distanceSelect.value = state.maxDistance;
         if (endingSelect instanceof HTMLSelectElement) endingSelect.value = state.ending;
         if (verifiedBox instanceof HTMLInputElement) verifiedBox.checked = state.onlyVerifiedSupport;
+        if (sortSelect instanceof HTMLSelectElement) sortSelect.value = currentSort();
       };
 
       const showResults = async (restoring = false) => {
         nextButton.disabled = true;
         nextButton.textContent = "Hledám obory…";
         try {
-          const [schools, programsById, admissions] = await loadData();
+          // The CERMAT figures never fail this (a failed load leaves them empty); waiting keeps the order stable.
+          const [[schools, programsById, admissions]] = await Promise.all([loadData(), statsReady]);
           schoolsData = schools;
           programsData = programsById;
           admissionsData = admissions;
