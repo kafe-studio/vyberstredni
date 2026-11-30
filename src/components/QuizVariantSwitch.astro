@@ -1,4 +1,5 @@
 ---
+import { siteConfig } from "../config/site";
 import { withBase } from "../lib/urls";
 
 /** Choice between the two interest quizzes, shown at the top of both; the current one is marked, the other links. */
@@ -17,7 +18,7 @@ const variants = [
   },
   {
     id: "detailed",
-    href: "/test-pilot/",
+    href: siteConfig.detailedQuizLink.href,
     icon: "🔍",
     title: "Podrobný test",
     meta: "konkrétní činnosti · asi 5–8 minut",
