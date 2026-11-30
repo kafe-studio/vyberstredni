@@ -22,17 +22,17 @@ Neveřejná stránka `/vyberstredni/test-pilot/` (noindex, mimo sitemapu, nikde 
 
 ## Rozsah mapování
 
-- **97 oborů** z 235, které připadají v úvahu po ZŠ nebo po vyučení (K/41, M, L, P, H). Vybrány jsou nejčastější
-  obory a obory z regresních případů. Pokrývají **85 % nabídek škola + obor** (4 564 z 5 365).
+- **171 oborů** z 234, které připadají v úvahu po ZŠ nebo po vyučení (K/41, M, L, P, H). Pokrývají **98 % nabídek
+  škola + obor** (5 249 z 5 363). Druhá várka (74 oborů, 30. 11. 2026) doplnila všechny obory s aspoň 4 nabídkami.
 - Zdroj: popis uplatnění absolventů z karty oboru na Infoabsolventu (data v `src/data/program-outlook.json`);
   u gymnázií, lyceí a uměleckých oborů bez popisu RVP.
 - Mapování dělal jeden člověk podle popisů oborů. **Dosud ho nekontroloval kariérový poradce.**
-- Nezmapované obory test nedoporučuje (nehádá je podle kódu) a odkazuje na katalog oborů.
-- Největší nezmapované obory: Lyceum v režimu pokusného ověřování (78-42-M/08), Klempíř (23-55-H/01),
-  Mechanik strojů a zařízení (23-44-L/01), Bezpečnostní služby (68-42-L/51, nástavba), Mechanik instalatérských
-  a elektrotechnických zařízení (39-41-L/02), Rekondiční a sportovní masér (69-53-H/01), Pokrývač, Reprodukční
-  grafik (H), Montér suchých staveb, Lesní mechanizátor a konzervatoře (82-4x-P). Kompletní seznam dá skript
-  ve zprávě k vývoji (nezmapované kódy = aktivní kódy mimo `PROGRAM_PROFILES`).
+- Nezmapované obory test nedoporučuje (nehádá je podle kódu) a odkazuje na katalog oborů. Zbývá 63 oborů, každý
+  nejvýš na 6 školách, např. Knihař (34-57-H/01; žádná z činností mu neodpovídá, proto vynechán), Pedagogika pro
+  asistenty ve školství, Starožitník, Kamnář, Oční optik, Rybář. Seznam = aktivní kódy mimo `PROGRAM_PROFILES`.
+- Nástavby (L/5x) se po učebním oboru nabízejí, jen když sdílejí hlavní činnosti **a** učební obor patří do oborové
+  skupiny, na kterou nástavba navazuje (`FOLLOW_UP_GROUPS`, první dvojčíslí kódu). Bez toho by obecná činnost
+  „opravy strojů“ nabízela třeba tiskaři nástavbu Chemik operátor. Skupiny jsou návrh a patří ke kontrole poradců.
 
 ## Regresní testy
 
@@ -44,6 +44,7 @@ Neveřejná stránka `/vyberstredni/test-pilot/` (noindex, mimo sitemapu, nikde 
 - Programování a hledání chyb → Informační technologie; slabší úloha s tabulkou dá návrh na procvičení a obor zůstane.
 - Změna potřeby podpory nemění pořadí oborů ani relativní pořadí škol a speciální školy nedá na začátek.
 - Deváťák nedostane nástavbu jako přímou volbu; Autotronik 39-41-L/01 po ZŠ, 39-41-L/51 až po vyučení.
+- Nástavba jen po oboru ze své skupiny: Chemik → Chemik operátor (28-42-L/51), Tiskař ani Lodník ne.
 - Přeskočené úlohy a „Nevím“ stále dají doporučení podle zájmů; „Nevím“ se do průměru nepočítá.
 - Počet namapovaných činností obor nezvýhodní; „Nevím, jakou školu“ nechá ve hře gymnázium i lycea.
 
@@ -52,8 +53,8 @@ Porovnání prvních pěti výsledků staré a nové verze na 6 profilech: [poro
 
 ## Návrh ověření před vydáním
 
-1. **Odborná kontrola mapování (2 nezávislí kariérní poradci).** Každý projde všech 97 profilů (hlavní a doplňkové
-   činnosti, ukázka výuky) a označí nesouhlas. Sporné obory dořešit společně, shodu mezi poradci zapsat
+1. **Odborná kontrola mapování (2 nezávislí kariérní poradci).** Každý projde všech 171 profilů (hlavní a doplňkové
+   činnosti, ukázka výuky) i skupiny navázání nástaveb a označí nesouhlas. Sporné obory dořešit společně, shodu mezi poradci zapsat
    (např. podíl shodně hodnocených činností). Stejný postup pro další várku oborů.
 2. **Pilot s deváťáky (2–3 třídy, cca 50 žáků, různé typy ZŠ).**
    - Každý žák projde starou i novou verzi (pořadí prostřídat), na konci krátký dotazník.

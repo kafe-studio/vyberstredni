@@ -1,5 +1,5 @@
 import { ACTIVITIES, ACTIVITY_IDS, type ActivityId, type Rating, type Ratings } from "./activities";
-import { ACTIVITY_SKILL_USE, PROGRAM_PROFILES, type ProgramProfile } from "./program-activities";
+import { ACTIVITY_SKILL_USE, FOLLOW_UP_GROUPS, PROGRAM_PROFILES, type ProgramProfile } from "./program-activities";
 import type { SkillArea } from "./skills";
 
 /**
@@ -246,10 +246,12 @@ export const followUpOptions = (code: string, availableCodes?: ReadonlySet<strin
   const profile = PROGRAM_PROFILES[code];
   if (!profile || programLevel(code) !== "H") return [];
   const own = new Set<ActivityId>([...profile.main, ...profile.extra]);
+  const group = code.slice(0, 2);
   return Object.entries(PROGRAM_PROFILES)
     .filter(([other, otherProfile]) =>
       isFollowUpStudy(other) &&
       (!availableCodes || availableCodes.has(other)) &&
+      (FOLLOW_UP_GROUPS[other]?.includes(group) ?? true) &&
       otherProfile.main.some((activity) => own.has(activity)) &&
       profile.main.some((activity) => otherProfile.main.includes(activity) || otherProfile.extra.includes(activity)))
     .map(([other]) => other);

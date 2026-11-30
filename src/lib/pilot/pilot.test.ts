@@ -3,7 +3,7 @@ import { catalogPrograms, schools as allSchools, toSchoolSummary } from "../../d
 import type { SchoolProgramsById } from "../school-data";
 import { ACTIVITIES, ACTIVITY_IDS, AREAS, areaOfActivity, type Ratings } from "./activities";
 import { buildOffers, type SupportNeed } from "./offers";
-import { PROGRAM_PROFILES, programSourceUrl } from "./program-activities";
+import { FOLLOW_UP_GROUPS, PROGRAM_PROFILES, programSourceUrl } from "./program-activities";
 import {
   endingLabel,
   followUpOptions,
@@ -190,6 +190,25 @@ describe("ninth graders and follow-up studies", () => {
     expect(endingLabel(AUTOTRONIK_NASTAVBA)).toBe("maturita – nástavba po vyučení");
     expect(followUpOptions(AUTOMECHANIK)).toContain(AUTOTRONIK_NASTAVBA);
     expect(tipCodes({ carRepair: 3, carElectronics: 3 }, { stage: "vyucen" })).toEqual([AUTOTRONIK_NASTAVBA]);
+  });
+
+  it("offers a nástavba only after apprenticeships of its own field, not for a shared generic activity", () => {
+    const TISKAR = "34-52-H/01";
+    const CHEMIK = "28-52-H/01";
+    const CHEMIK_OPERATOR_NASTAVBA = "28-42-L/51";
+    const MECHANIZACE_NASTAVBA = "41-45-L/51";
+    expect(followUpOptions(CHEMIK)).toContain(CHEMIK_OPERATOR_NASTAVBA);
+    expect(followUpOptions(TISKAR)).not.toContain(CHEMIK_OPERATOR_NASTAVBA);
+    expect(followUpOptions(TISKAR)).not.toContain(MECHANIZACE_NASTAVBA);
+    expect(followUpOptions(LODNIK)).not.toContain(CHEMIK_OPERATOR_NASTAVBA);
+    expect(followUpOptions("41-55-H/01")).toContain(MECHANIZACE_NASTAVBA);
+  });
+
+  it("lists follow-up field groups only for mapped nástavby", () => {
+    for (const code of Object.keys(FOLLOW_UP_GROUPS)) {
+      expect(isFollowUpStudy(code), code).toBe(true);
+      expect(PROGRAM_PROFILES[code], code).toBeDefined();
+    }
   });
 });
 

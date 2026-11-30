@@ -21,8 +21,8 @@ Vygenerováno testem `src/lib/pilot/compare.test.ts` (`PILOT_REPORT=1 npx vitest
 | 1 | Mechanik opravář motorových vozidel (23-68-H/01) | Mechanik opravář motorových vozidel (23-68-H/01) |
 | 2 | Autoelektrikář (26-57-H/01) | Opravář zemědělských strojů (41-55-H/01) |
 | 3 | Karosář (23-55-H/02) | Karosář (23-55-H/02) |
-| 4 | Autolakýrník (23-61-H/01) | Autoelektrikář (26-57-H/01) |
-| 5 | Strojník silničních strojů (23-65-H/03) | Autotronik (39-41-L/01) |
+| 4 | Autolakýrník (23-61-H/01) | Strojník silničních strojů (23-65-H/03) |
+| 5 | Strojník silničních strojů (23-65-H/03) | Autoelektrikář (26-57-H/01) |
 
 ## Programování a logika
 
@@ -32,7 +32,7 @@ Vygenerováno testem `src/lib/pilot/compare.test.ts` (`PILOT_REPORT=1 npx vitest
 | 2 | Informační technologie (18-20-M/01) | Strojírenství (23-41-M/01) |
 | 3 | Telekomunikace (26-45-M/01) | Elektrotechnika (26-41-M/01) |
 | 4 | Spojový mechanik (26-59-H/01) | Technické lyceum (78-42-M/01) |
-| 5 | Gymnázium (79-41-K/41) | Telekomunikace (26-45-M/01) |
+| 5 | Gymnázium (79-41-K/41) | Lyceum (režim pokusného ověřování) (78-42-M/08) |
 
 ## Péče o nemocné, maturita
 
@@ -50,17 +50,17 @@ Vygenerováno testem `src/lib/pilot/compare.test.ts` (`PILOT_REPORT=1 npx vitest
 |---|---|---|
 | 1 | Grafický design (82-41-M/05) | Grafický design (82-41-M/05) |
 | 2 | Aranžér (66-52-H/01) | Multimediální tvorba (82-41-M/17) |
-| 3 | Modelářství a návrhářství oděvů (82-41-M/07) | Reprodukční grafik pro média (34-53-L/01) |
-| 4 | Multimediální tvorba (82-41-M/17) | Fotograf (34-56-L/01) |
-| 5 | Design interiéru (82-41-M/11) | Užitá fotografie a média (82-41-M/02) |
+| 3 | Modelářství a návrhářství oděvů (82-41-M/07) | Reprodukční grafik (34-53-H/01) |
+| 4 | Multimediální tvorba (82-41-M/17) | Reprodukční grafik pro média (34-53-L/01) |
+| 5 | Design interiéru (82-41-M/11) | Fotograf (34-56-L/01) |
 
 ## Neví, jakou školu; čte a jazyky
 
 | # | Stará verze | Pilot |
 |---|---|---|
 | 1 | Gymnázium (79-41-K/41) | Kombinované lyceum (78-42-M/06) |
-| 2 | Obchodní akademie (63-41-M/02) | Gymnázium (79-41-K/41) |
-| 3 | Hotelnictví (65-42-M/01) | Informační služby (72-41-M/01) |
-| 4 | Cestovní ruch (65-42-M/02) | Technické lyceum (78-42-M/01) |
-| 5 | Technické lyceum (78-42-M/01) | Přírodovědné lyceum (78-42-M/05) |
+| 2 | Obchodní akademie (63-41-M/02) | Lyceum (režim pokusného ověřování) (78-42-M/08) |
+| 3 | Hotelnictví (65-42-M/01) | Gymnázium (79-41-K/41) |
+| 4 | Cestovní ruch (65-42-M/02) | Informační služby (72-41-M/01) |
+| 5 | Technické lyceum (78-42-M/01) | Technické lyceum (78-42-M/01) |
 
