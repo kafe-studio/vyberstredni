@@ -1,0 +1,696 @@
+---
+export const prerender = true;
+
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { REGIONS } from "../lib/regions";
+import { withBase } from "../lib/urls";
+
+/**
+ * Pilot version of the interest quiz (not public: not linked, not in the sitemap, noindex).
+ * Logic lives in src/lib/pilot/*; the public quiz at /test/ is unchanged.
+ */
+const metadata = {
+  title: "Test zájmů – pilotní verze",
+  description: "Neveřejná pilotní verze testu zájmů pro ověření s žáky a kariérovými poradci.",
+};
+---
+
+<BaseLayout {metadata} showQuizBanner={false}>
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <section class="px-6 pb-20 pt-28 md:pt-32">
+    <div class="mx-auto max-w-3xl">
+      <header class="mb-8 text-center">
+        <span class="sticker-note -rotate-2 bg-peach">Pilotní verze – neveřejná</span>
+        <h1 class="mt-4 text-4xl font-extrabold md:text-5xl">Test zájmů</h1>
+        <p class="mt-3 text-muted-foreground">Ohodnoť konkrétní činnosti. Na konci uvidíš obory, které je opravdu učí, a proč ti vyšly.</p>
+      </header>
+
+      <div id="pilot-quiz" class="track-card scroll-mt-24 p-6 md:p-8">
+        <div class="mb-6">
+          <div class="mb-2 flex items-center justify-between gap-3 text-sm text-muted-foreground">
+            <span id="pilot-step-label" aria-live="polite"></span>
+            <span class="flex gap-4">
+              <button id="pilot-back" type="button" class="font-semibold text-primary hover:underline disabled:invisible">← Zpět</button>
+            </span>
+          </div>
+          <div class="h-3 overflow-hidden rounded-[3px] border border-border bg-card">
+            <div id="pilot-progress" class="h-full rounded-full bg-primary transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <div id="pilot-step"></div>
+        <div class="mt-6 flex flex-wrap justify-end gap-3">
+          <button id="pilot-skip" type="button" class="btn-outline" hidden></button>
+          <button id="pilot-next" type="button" class="btn-primary">Pokračovat</button>
+        </div>
+      </div>
+
+      <div id="pilot-results" class="scroll-mt-24" hidden>
+        <div class="track-card bg-lilac p-6 md:p-8">
+          <span class="sticker-note -rotate-2 bg-sun">Hotovo!</span>
+          <h2 class="mt-3 text-3xl font-extrabold">Obory, které ti můžou sednout</h2>
+          <div id="pilot-status" class="mt-3 text-sm"></div>
+          <div class="mt-5 flex flex-wrap gap-3">
+            <button id="pilot-edit" type="button" class="btn-outline">Změnit odpovědi</button>
+            <button id="pilot-restart" type="button" class="btn-outline">🔄 Začít znovu</button>
+          </div>
+          <p class="mt-3 text-xs text-muted-foreground">Odpovědi si pamatuje jen tvůj prohlížeč.</p>
+        </div>
+
+        <ol id="pilot-tips" class="mt-8 space-y-4"></ol>
+        <section id="pilot-partial" class="mt-8" hidden>
+          <h2 class="text-xl font-extrabold">Možná tě zaujme i</h2>
+          <p class="mt-1 text-sm text-muted-foreground">Sedí ti část toho, co se tu učí. Mrkni, jestli tě lákají i ostatní činnosti.</p>
+          <ul id="pilot-partial-list" class="mt-3 grid gap-2 sm:grid-cols-2"></ul>
+        </section>
+
+        <section id="pilot-skills" class="mt-10" hidden>
+          <h2 class="text-2xl font-extrabold">Jak řešíš úlohy</h2>
+          <p class="mt-1 text-sm text-muted-foreground">
+            Orientační zpětná vazba k dovednostem, ne IQ ani předpověď přijetí. Na doporučené obory nemá vliv.
+          </p>
+          <div id="pilot-skills-body" class="mt-4 space-y-3"></div>
+        </section>
+
+        <section id="pilot-offers-section" class="mt-10">
+          <h2 class="text-2xl font-extrabold">Kde se dá studovat</h2>
+          <p class="mt-1 text-sm text-muted-foreground">Školy s doporučenými obory, seřazené podle pořadí oborů a vzdálenosti.</p>
+          <div class="mt-4 grid gap-3 rounded-[4px] border border-border bg-card p-4 sm:grid-cols-2">
+            <label class="block text-sm">
+              <span class="mb-1 block font-medium">Kraj</span>
+              <select id="pilot-region" class="w-full rounded-[6px] border-2 border-ink/60 bg-white px-2 py-2">
+                <option value="">Celé Česko</option>
+                {REGIONS.map((region) => <option value={region}>{region}</option>)}
+              </select>
+            </label>
+            <label class="block text-sm">
+              <span id="pilot-town-label" class="mb-1 block font-medium">Obec, odkud dojíždíš</span>
+              <select id="pilot-town" class="w-full rounded-[6px] border-2 border-ink/60 bg-white px-2 py-2 disabled:opacity-60" disabled>
+                <option value="">Nejdřív vyber kraj</option>
+              </select>
+            </label>
+            <label class="block text-sm">
+              <span class="mb-1 block font-medium">Dojezd (vzdušnou čarou)</span>
+              <select id="pilot-distance" class="w-full rounded-[6px] border-2 border-ink/60 bg-white px-2 py-2">
+                <option value="">Nezáleží</option>
+                <option value="10">Do 10 km</option>
+                <option value="20">Do 20 km</option>
+                <option value="30">Do 30 km</option>
+                <option value="50">Do 50 km</option>
+              </select>
+            </label>
+            <label class="block text-sm">
+              <span class="mb-1 block font-medium">Zakončení</span>
+              <select id="pilot-ending" class="w-full rounded-[6px] border-2 border-ink/60 bg-white px-2 py-2">
+                <option value="all">Maturita i výuční list</option>
+                <option value="maturita">Jen s maturitou</option>
+                <option value="vyucni">Jen s výučním listem</option>
+              </select>
+            </label>
+            <label id="pilot-verified-field" class="flex items-center gap-2 text-sm sm:col-span-2" hidden>
+              <input id="pilot-verified" type="checkbox" class="size-4" />
+              <span>Jen školy, kde je zvolená podpora ověřená v rejstříku</span>
+            </label>
+          </div>
+          <p id="pilot-offers-note" class="mt-3 text-sm text-muted-foreground" aria-live="polite"></p>
+          <ul id="pilot-offers" class="mt-3 space-y-3"></ul>
+          <button id="pilot-more" type="button" class="btn-outline mt-4 w-full" hidden>Zobrazit další školy</button>
+        </section>
+
+        <p class="mt-10 text-xs leading-5 text-muted-foreground">
+          Pilotní verze: mapování oborů na činnosti je ruční a čeká na kontrolu kariérovými poradci. Obory, které ještě
+          nejsou zmapované, test nedoporučuje – najdeš je v <a class="underline" href={withBase("/obory/")}>katalogu oborů</a>.
+          Vzdálenost je vzdušnou čarou. „Přijímal“ znamená přijaté uchazeče v 1. kole podle dat CERMAT; zápis oboru
+          v rejstříku MŠMT ještě neznamená, že se obor v daném roce otevře. Potřeba podpory nemění pořadí oborů ani škol.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <style is:global>
+    .pilot-grid { display: inline-grid; gap: 2px; }
+    .pilot-grid span { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border: 1px solid rgb(30 35 51 / 0.25); font-weight: 800; font-size: 0.8rem; }
+    .pilot-grid span.is-filled { background: var(--color-ink); }
+    .pilot-scale input:focus-visible + span { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+    .pilot-scale input:checked + span { background: var(--color-sun); border-color: var(--color-ink); }
+  </style>
+
+  <script>
+    import { withBase } from "../lib/urls";
+    import { escapeHtml, formatDistance, loadSchoolPrograms, loadSchools, programPageUrl, type SchoolProgramsById, type SchoolSummary } from "../lib/school-data";
+    import { ACTIVITIES, AREAS, RATING_SCALE, UNKNOWN_LABEL, isActivityId, isRating, type ActivityId } from "../lib/pilot/activities";
+    import { PROGRAM_PROFILES, programSourceUrl } from "../lib/pilot/program-activities";
+    import {
+      endingLabel,
+      followUpOptions,
+      programSkillUse,
+      recommendPrograms,
+      refinementActivities,
+      tipReason,
+      type ProgramFit,
+      type ProgramRecommendation,
+    } from "../lib/pilot/recommend";
+    import {
+      buildOffers,
+      isSupportNeed,
+      SUPPORT_NEEDS,
+      supportNeedLabels,
+      type Ending,
+      type Offer,
+      type ProgramAdmissionsData,
+    } from "../lib/pilot/offers";
+    import {
+      CERMAT_MAX_POINTS,
+      SKILL_TASKS,
+      cermatFeedback,
+      skillAreaLabels,
+      skillLevelLabels,
+      skillPractice,
+      skillResults,
+      type Grid,
+      type SkillArea,
+    } from "../lib/pilot/skills";
+    import { clearPilotState, emptyPilotState, loadPilotState, savePilotState, type PilotState } from "../lib/pilot/storage";
+    import towns from "../data/towns.json";
+
+    type Step =
+      | { kind: "areas" }
+      | { kind: "rate"; area: string }
+      | { kind: "school" }
+      | { kind: "refine" }
+      | { kind: "skillsIntro" }
+      | { kind: "skill"; task: string }
+      | { kind: "extras" };
+
+    const OFFERS_PAGE = 10;
+    const ADMISSIONS_PATH = "/data/program-admissions.json";
+
+    document.addEventListener("astro:page-load", () => {
+      const quiz = document.getElementById("pilot-quiz");
+      const results = document.getElementById("pilot-results");
+      const stepBox = document.getElementById("pilot-step");
+      const stepLabel = document.getElementById("pilot-step-label");
+      const progress = document.getElementById("pilot-progress");
+      const backButton = document.getElementById("pilot-back");
+      const nextButton = document.getElementById("pilot-next");
+      const skipButton = document.getElementById("pilot-skip");
+      if (!quiz || !results || !stepBox || !(backButton instanceof HTMLButtonElement) || !(nextButton instanceof HTMLButtonElement)) return;
+      if (!(skipButton instanceof HTMLButtonElement)) return;
+
+      let state: PilotState = loadPilotState() ?? emptyPilotState();
+      let index = 0;
+
+      const save = () => savePilotState(state);
+      const loadData = () => Promise.all([
+        loadSchools(),
+        loadSchoolPrograms(),
+        fetch(withBase(ADMISSIONS_PATH)).then((response) => (response.ok ? (response.json() as Promise<ProgramAdmissionsData>) : null)).catch(() => null),
+      ]);
+      void loadData().catch(() => undefined);
+
+      /** The steps for the current answers: rating screens for the chosen areas, follow-ups, optional tasks. */
+      const flow = (): Step[] => {
+        const steps: Step[] = [{ kind: "areas" }];
+        for (const area of AREAS) if (state.areas.includes(area.id)) steps.push({ kind: "rate", area: area.id });
+        steps.push({ kind: "school" });
+        if (state.refine.length) steps.push({ kind: "refine" });
+        steps.push({ kind: "skillsIntro" });
+        if (state.skillsMode === "doing") for (const task of SKILL_TASKS) steps.push({ kind: "skill", task: task.id });
+        steps.push({ kind: "extras" });
+        return steps;
+      };
+
+      const radio = (name: string, value: string, label: string, checked: boolean) =>
+        `<label class="pilot-scale inline-flex cursor-pointer"><input class="sr-only" type="radio" name="${name}" value="${value}"${checked ? " checked" : ""} /><span class="rounded-full border border-border bg-card px-3 py-1.5 text-sm font-semibold text-ink hover:border-ink">${escapeHtml(label)}</span></label>`;
+
+      const ratingField = (activity: ActivityId) => {
+        const current = state.ratings[activity];
+        const name = `rate-${activity}`;
+        return `<fieldset class="rounded-[4px] border border-border bg-card p-3">
+          <legend class="px-1 font-semibold text-ink">${escapeHtml(ACTIVITIES[activity].label)}</legend>
+          <div class="mt-1 flex flex-wrap gap-2" data-activity="${activity}">
+            ${RATING_SCALE.map((item) => radio(name, String(item.value), item.label, current === item.value)).join("")}
+            ${radio(name, "unknown", UNKNOWN_LABEL, current === null)}
+          </div>
+        </fieldset>`;
+      };
+
+      const gridHtml = (grid: Grid) => {
+        const columns = Math.max(...grid.map((row) => row.length));
+        const cells = grid.flatMap((row) => [...row].map((cell) =>
+          cell === "#" ? `<span class="is-filled"></span>` : cell === "." ? "<span></span>" : `<span>${escapeHtml(cell)}</span>`));
+        return `<div class="pilot-grid" style="grid-template-columns: repeat(${columns}, 1.6rem)" role="img" aria-label="Mřížka ${grid.map((row) => row.replace(/#/g, "■").replace(/\./g, "□")).join(" / ")}">${cells.join("")}</div>`;
+      };
+
+      const renderStep = () => {
+        const steps = flow();
+        index = Math.max(0, Math.min(index, steps.length - 1));
+        const step = steps[index];
+        if (!step) return;
+        backButton.disabled = index === 0;
+        skipButton.hidden = true;
+        nextButton.textContent = "Pokračovat";
+        if (progress) progress.style.width = `${((index + 1) / (steps.length + 1)) * 100}%`;
+        if (stepLabel) stepLabel.textContent = `Krok ${index + 1} z ${steps.length}`;
+
+        if (step.kind === "areas") {
+          stepBox.innerHTML = `<h2 class="text-2xl font-bold" tabindex="-1">Co tě aspoň trochu láká?</h2>
+            <p class="mt-1 text-sm text-muted-foreground">Vyber klidně víc oblastí. U každé pak ohodnotíš pár konkrétních činností.</p>
+            <div class="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Oblasti">
+              ${AREAS.map((area) => `<button type="button" data-area="${area.id}" aria-pressed="${state.areas.includes(area.id)}" class="flex items-center gap-2 rounded-[4px] border border-border bg-card p-3 text-left text-sm font-semibold text-ink shadow-paper hover:bg-lilac aria-pressed:bg-sun"><span aria-hidden="true" class="text-xl">${area.icon}</span>${escapeHtml(area.label)}</button>`).join("")}
+            </div>`;
+          nextButton.disabled = state.areas.length === 0;
+        } else if (step.kind === "rate") {
+          const area = AREAS.find((item) => item.id === step.area);
+          stepBox.innerHTML = `<h2 class="text-2xl font-bold" tabindex="-1">${area?.icon ?? ""} ${escapeHtml(area?.label ?? "")}: jak moc by tě bavilo…</h2>
+            <p class="mt-1 text-sm text-muted-foreground">Když to neznáš, klikni na „${UNKNOWN_LABEL}“ – do výsledku se to nezapočítá.</p>
+            <div class="mt-5 space-y-3">${(area?.activities ?? []).map(ratingField).join("")}</div>`;
+          nextButton.disabled = false;
+        } else if (step.kind === "school") {
+          const track = (value: string, label: string) => radio("track", value, label, state.track === value);
+          const stage = (value: string, label: string) => radio("stage", value, label, state.stage === value);
+          stepBox.innerHTML = `<h2 class="text-2xl font-bold" tabindex="-1">Jakou školu bys chtěl/a?</h2>
+            <p class="mt-1 text-sm text-muted-foreground">„Nevím“ nechá otevřené všechny cesty včetně gymnázia a lyceí.</p>
+            <div class="mt-4 flex flex-wrap gap-2" data-field="track">
+              ${track("any", "Nevím")}${track("general", "Gymnázium nebo lyceum")}${track("maturita", "Odborná škola s maturitou")}${track("vyucni", "Obor s výučním listem")}
+            </div>
+            <h3 class="mt-6 font-bold">Kde teď jsi?</h3>
+            <div class="mt-2 flex flex-wrap gap-2" data-field="stage">
+              ${stage("zs", "Chodím do 8. nebo 9. třídy")}${stage("vyucen", "Už mám výuční list")}
+            </div>`;
+          nextButton.disabled = false;
+        } else if (step.kind === "refine") {
+          stepBox.innerHTML = `<h2 class="text-2xl font-bold" tabindex="-1">Pár upřesňujících otázek</h2>
+            <p class="mt-1 text-sm text-muted-foreground">Pomůžou rozlišit obory, které ti vycházejí podobně.</p>
+            <div class="mt-5 space-y-3">${state.refine.filter(isActivityId).map(ratingField).join("")}</div>`;
+          nextButton.disabled = false;
+        } else if (step.kind === "skillsIntro") {
+          stepBox.innerHTML = `<h2 class="text-2xl font-bold" tabindex="-1">Jak řešíš úlohy? (nepovinné)</h2>
+            <p class="mt-2 text-sm text-muted-foreground">12 krátkých úloh: porozumění textu, matematika a data, logika, prostorová představivost.
+            Čas se neměří, každou úlohu můžeš přeskočit. Výsledek je jen orientační zpětná vazba a doporučené obory nemění.</p>`;
+          nextButton.textContent = "Zkusit úlohy";
+          skipButton.hidden = false;
+          skipButton.textContent = "Přeskočit celý blok";
+          nextButton.disabled = false;
+        } else if (step.kind === "skill") {
+          const task = SKILL_TASKS.find((item) => item.id === step.task);
+          if (!task) return;
+          const number = SKILL_TASKS.indexOf(task) + 1;
+          const material = task.material;
+          const table = material?.table
+            ? `<table class="mt-3 w-full border-collapse text-sm"><thead><tr>${material.table.head.map((cell) => `<th class="border border-border bg-muted px-2 py-1 text-left">${escapeHtml(cell)}</th>`).join("")}</tr></thead><tbody>${material.table.rows.map((row) => `<tr>${row.map((cell) => `<td class="border border-border px-2 py-1">${escapeHtml(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table>`
+            : "";
+          stepBox.innerHTML = `<p class="text-xs font-bold uppercase tracking-widest text-muted-foreground">${escapeHtml(skillAreaLabels[task.area])} · úloha ${number} z ${SKILL_TASKS.length}</p>
+            <h2 class="mt-1 text-xl font-bold" tabindex="-1">${escapeHtml(task.prompt)}</h2>
+            ${material?.text ? `<p class="mt-3 whitespace-pre-line rounded-[4px] bg-card p-3 text-sm">${escapeHtml(material.text)}</p>` : ""}
+            ${table}
+            ${material?.grid ? `<div class="mt-3">${gridHtml(material.grid)}</div>` : ""}
+            <div class="mt-4 grid gap-2 sm:grid-cols-2" data-skill="${task.id}">
+              ${task.options.map((option) => `<label class="pilot-scale flex cursor-pointer"><input class="sr-only" type="radio" name="skill-${task.id}" value="${option.value}"${state.skills[task.id] === option.value ? " checked" : ""} /><span class="flex w-full items-center gap-3 rounded-[4px] border border-border bg-card p-3 text-sm font-semibold text-ink hover:border-ink">${option.grid ? gridHtml(option.grid) : ""}${escapeHtml(option.label)}</span></label>`).join("")}
+            </div>`;
+          skipButton.hidden = false;
+          skipButton.textContent = "Přeskočit úlohu";
+          nextButton.textContent = "Další";
+          nextButton.disabled = false;
+        } else {
+          stepBox.innerHTML = `<h2 class="text-2xl font-bold" tabindex="-1">Ještě pár nepovinných věcí</h2>
+            <h3 class="mt-4 font-bold">Body z cvičného testu Cermatu</h3>
+            <p class="mt-1 text-sm text-muted-foreground">Jestli jsi zkoušel/a cvičný test přijímaček, zadej body. Použijeme je jen pro tipy k přípravě.</p>
+            <div class="mt-3 grid gap-3 sm:grid-cols-2">
+              <label class="block text-sm"><span class="mb-1 block font-medium">Čeština (0–${CERMAT_MAX_POINTS})</span>
+                <input id="pilot-cermat-czech" type="number" min="0" max="${CERMAT_MAX_POINTS}" inputmode="numeric" value="${state.cermat.czech ?? ""}" class="w-full rounded-[6px] border-2 border-ink/60 bg-white px-2 py-2" /></label>
+              <label class="block text-sm"><span class="mb-1 block font-medium">Matematika (0–${CERMAT_MAX_POINTS})</span>
+                <input id="pilot-cermat-math" type="number" min="0" max="${CERMAT_MAX_POINTS}" inputmode="numeric" value="${state.cermat.math ?? ""}" class="w-full rounded-[6px] border-2 border-ink/60 bg-white px-2 py-2" /></label>
+            </div>
+            <h3 class="mt-6 font-bold">Potřebuješ ve škole nějakou podporu?</h3>
+            <p class="mt-1 text-sm text-muted-foreground">Nepovinné, zůstane jen v tvém prohlížeči. U škol ukážeme, jestli je podpora ověřená, nebo se na ni musíš zeptat. Pořadí oborů ani škol to nezmění.</p>
+            <div class="mt-3 space-y-2">
+              ${SUPPORT_NEEDS.map((need) => `<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="size-4" data-need="${need}"${state.needs.includes(need) ? " checked" : ""} />${escapeHtml(supportNeedLabels[need])}</label>`).join("")}
+            </div>`;
+          nextButton.textContent = "Ukázat výsledek";
+          nextButton.disabled = false;
+        }
+        stepBox.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+      };
+
+      const go = (delta: number) => {
+        index += delta;
+        renderStep();
+        const navbar = document.querySelector("nav")?.getBoundingClientRect().height ?? 0;
+        if (quiz.getBoundingClientRect().top < navbar) quiz.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+
+      stepBox.addEventListener("click", (event) => {
+        const target = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("[data-area]") : null;
+        const area = target?.dataset.area;
+        if (!area) return;
+        state.areas = state.areas.includes(area) ? state.areas.filter((item) => item !== area) : [...state.areas, area];
+        state.completed = false;
+        target.setAttribute("aria-pressed", String(state.areas.includes(area)));
+        nextButton.disabled = state.areas.length === 0;
+        save();
+      });
+
+      stepBox.addEventListener("change", (event) => {
+        const input = event.target;
+        if (!(input instanceof HTMLInputElement)) return;
+        const activityBox = input.closest<HTMLElement>("[data-activity]");
+        const activity = activityBox?.dataset.activity;
+        if (activity && isActivityId(activity)) {
+          const value = input.value === "unknown" ? null : Number(input.value);
+          if (value === null || isRating(value)) state.ratings[activity] = value;
+        }
+        const field = input.closest<HTMLElement>("[data-field]")?.dataset.field;
+        if (field === "track" && (input.value === "any" || input.value === "general" || input.value === "maturita" || input.value === "vyucni")) state.track = input.value;
+        if (field === "stage") state.stage = input.value === "vyucen" ? "vyucen" : "zs";
+        const skill = input.closest<HTMLElement>("[data-skill]")?.dataset.skill;
+        if (skill) state.skills[skill] = input.value;
+        const need = input.dataset.need;
+        if (need && isSupportNeed(need)) {
+          state.needs = input.checked ? [...new Set([...state.needs, need])] : state.needs.filter((item) => item !== need);
+        }
+        if (input.id === "pilot-cermat-czech" || input.id === "pilot-cermat-math") {
+          const number = input.value === "" ? null : Number(input.value);
+          const valid = number !== null && Number.isFinite(number) && number >= 0 && number <= CERMAT_MAX_POINTS ? Math.round(number) : null;
+          if (input.id === "pilot-cermat-czech") state.cermat.czech = valid;
+          else state.cermat.math = valid;
+        }
+        state.completed = false;
+        save();
+      });
+
+      const availableCodes = (programsById: SchoolProgramsById) =>
+        new Set(Object.values(programsById).flat().filter((program) => !program.isPhasingOut).map((program) => program.code));
+      let catalogCodes: Set<string> | undefined;
+      void loadSchoolPrograms().then((programs) => { catalogCodes = availableCodes(programs); }).catch(() => undefined);
+
+      backButton.addEventListener("click", () => go(-1));
+      skipButton.addEventListener("click", () => {
+        const step = flow()[index];
+        if (step?.kind === "skillsIntro") {
+          state.skillsMode = "skipped";
+          save();
+          go(1);
+          return;
+        }
+        if (step?.kind === "skill") {
+          state.skills[step.task] = null;
+          save();
+          go(1);
+        }
+      });
+      nextButton.addEventListener("click", () => {
+        const steps = flow();
+        const step = steps[index];
+        if (step?.kind === "school") {
+          // Follow-up questions are chosen once the interest screens are done, so going back keeps the same ones.
+          state.refine = refinementActivities({ ratings: state.ratings, track: state.track, stage: state.stage, availableCodes: catalogCodes });
+          save();
+        }
+        if (step?.kind === "skillsIntro") {
+          state.skillsMode = "doing";
+          save();
+        }
+        if (index >= steps.length - 1) {
+          void showResults();
+          return;
+        }
+        go(1);
+      });
+
+      // ---------- results ----------
+
+      let names = new Map<string, string>();
+      let recommendation: ProgramRecommendation | null = null;
+      let offers: Offer[] = [];
+      let shownOffers = 0;
+
+      const programName = (code: string) => names.get(code) ?? code;
+      const skillsByArea = () => new Map(skillResults(state.skills).map((result) => [result.area, result]));
+
+      const tipCard = (tip: ProgramFit, position: number) => {
+        const profile = PROGRAM_PROFILES[tip.code];
+        if (!profile) return "";
+        const skills = skillsByArea();
+        const uses = Object.entries(programSkillUse(tip.code)) as Array<[SkillArea, string]>;
+        const followUps = followUpOptions(tip.code, catalogCodes);
+        const offTrack = state.track !== "any" && !tip.matchesTrack;
+        const skillLines = uses.map(([area, use]) => {
+          const result = skills.get(area);
+          const practice = result?.level === "practice" ? `<br /><span class="text-ink">💡 Návrh na procvičení: ${escapeHtml(skillPractice[area])}</span>` : "";
+          return `<li><span class="font-semibold">${escapeHtml(skillAreaLabels[area])}:</span> ${escapeHtml(use)}${practice}</li>`;
+        }).join("");
+        return `<li class="school-card p-5">
+          <p class="text-xs font-bold uppercase tracking-widest text-muted-foreground">Tip ${position} · ${escapeHtml(endingLabel(tip.code))}</p>
+          <a class="mt-1 block font-display text-xl font-extrabold leading-snug text-ink hover:text-primary" href="${programPageUrl(tip.code)}">${escapeHtml(programName(tip.code))} <span class="text-sm font-semibold text-muted-foreground">${escapeHtml(tip.code)}</span></a>
+          <p class="mt-2 font-semibold text-ink">Proč: ${escapeHtml(tipReason(tip))}</p>
+          ${offTrack ? `<p class="mt-1 text-xs font-semibold text-muted-foreground">Jiný typ školy, než jsi vybral/a – ukazujeme ho, protože ti obsahem sedí.</p>` : ""}
+          <p class="mt-2 text-sm"><span class="font-semibold">Ukázka výuky:</span> ${escapeHtml(profile.sample)}</p>
+          ${skillLines ? `<details class="mt-2 text-sm"><summary class="cursor-pointer font-semibold text-primary">Jak se ti budou hodit dovednosti z úloh</summary><ul class="mt-2 space-y-1">${skillLines}</ul></details>` : ""}
+          ${followUps.length ? `<p class="mt-2 text-sm">Po vyučení můžeš pokračovat nástavbou: ${followUps.map((code) => `<a class="underline" href="${programPageUrl(code)}">${escapeHtml(programName(code))} (${escapeHtml(code)})</a>`).join(", ")}.</p>` : ""}
+          <p class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+            <a class="font-semibold text-primary underline" href="${programPageUrl(tip.code)}">Obor v katalogu →</a>
+            <a class="text-muted-foreground underline" href="${programSourceUrl(tip.code, profile.source)}" target="_blank" rel="noopener">Zdroj: ${profile.source === "infoabsolvent" ? "Infoabsolvent" : "RVP"}</a>
+          </p>
+        </li>`;
+      };
+
+      const statusHtml = (result: ProgramRecommendation) => {
+        const refineButton = `<button type="button" data-refine class="btn-primary mt-3 px-4 py-2 text-sm">Upřesnit odpovědi</button>`;
+        const catalog = `<a class="btn-outline mt-3 px-4 py-2 text-sm" href="${withBase("/obory/")}">Procházet katalog oborů</a>`;
+        if (result.status === "none") {
+          return `<div class="rounded-[3px] bg-sun/60 p-4 font-semibold text-ink"><p>Máme málo podkladů pro dobrý tip. Ohodnoť víc činností nebo přidej další oblast – případně projdi katalog.</p><div class="flex flex-wrap gap-3">${refineButton}${catalog}</div></div>`;
+        }
+        if (result.status === "thin") {
+          return `<div class="rounded-[3px] bg-sun/40 p-4 text-ink"><p>Tip stojí jen na pár odpovědích. Čím víc činností ohodnotíš, tím přesnější výsledek.</p>${refineButton}</div>`;
+        }
+        if (result.status === "ambiguous") {
+          return `<div class="rounded-[3px] bg-sun/40 p-4 text-ink"><p>Podobně ti sedí víc oborů. Pár upřesňujících otázek pomůže vybrat.</p>${refineButton}</div>`;
+        }
+        return `<p class="text-muted-foreground">${result.tips.length === 1 ? "Na tvé odpovědi sedí hlavně jeden obor." : `Nahoře je obor, který ti sedí nejvíc. Ke každému píšeme, proč vyšel.`}</p>`;
+      };
+
+      const renderSkills = () => {
+        const section = document.getElementById("pilot-skills");
+        const body = document.getElementById("pilot-skills-body");
+        if (!section || !body) return;
+        const results = skillResults(state.skills);
+        const attempted = results.some((result) => result.answered > 0);
+        const cermat = [
+          state.cermat.czech !== null ? `<li>Čeština: ${state.cermat.czech}/${CERMAT_MAX_POINTS} – ${escapeHtml(cermatFeedback(state.cermat.czech) ?? "")}</li>` : "",
+          state.cermat.math !== null ? `<li>Matematika: ${state.cermat.math}/${CERMAT_MAX_POINTS} – ${escapeHtml(cermatFeedback(state.cermat.math) ?? "")}</li>` : "",
+        ].join("");
+        section.hidden = !attempted && !cermat;
+        if (section.hidden) return;
+        const rows = results.map((result) => `<li class="rounded-[4px] border border-border bg-card p-3">
+            <p class="font-bold">${escapeHtml(skillAreaLabels[result.area])}: ${result.level ? escapeHtml(skillLevelLabels[result.level]) : "Máme málo podkladů"}
+              <span class="text-sm font-normal text-muted-foreground">(${result.correct} z ${result.answered} správně)</span></p>
+            ${result.level === "practice" ? `<p class="mt-1 text-sm">💡 ${escapeHtml(skillPractice[result.area])}</p>` : ""}
+          </li>`).join("");
+        const review = SKILL_TASKS.filter((task) => typeof state.skills[task.id] === "string").map((task) => {
+          const ok = state.skills[task.id] === task.correct;
+          return `<li class="text-sm"><span class="font-semibold">${ok ? "✓" : "✗"} ${escapeHtml(task.prompt)}</span> ${escapeHtml(task.explanation)}</li>`;
+        }).join("");
+        body.innerHTML = `${attempted ? `<ul class="grid gap-2 sm:grid-cols-2">${rows}</ul>` : ""}
+          ${review ? `<details class="rounded-[4px] border border-border bg-card p-3"><summary class="cursor-pointer font-semibold text-primary">Vysvětlení úloh</summary><ul class="mt-2 space-y-2">${review}</ul></details>` : ""}
+          ${cermat ? `<div class="rounded-[4px] border border-border bg-card p-3"><p class="font-bold">Cvičný test Cermatu</p><ul class="mt-1 space-y-1 text-sm">${cermat}</ul>
+            <a class="mt-2 inline-block text-sm text-primary underline" href="https://prijimacky.cermat.cz/menu/testova-zadani-k-procvicovani.html" target="_blank" rel="noopener">Další cvičné testy na webu Cermatu →</a></div>` : ""}`;
+      };
+
+      // ---------- offers ----------
+
+      const regionSelect = document.getElementById("pilot-region");
+      const townSelect = document.getElementById("pilot-town");
+      const distanceSelect = document.getElementById("pilot-distance");
+      const endingSelect = document.getElementById("pilot-ending");
+      const verifiedField = document.getElementById("pilot-verified-field");
+      const verifiedBox = document.getElementById("pilot-verified");
+      const offersList = document.getElementById("pilot-offers");
+      const offersNote = document.getElementById("pilot-offers-note");
+      const moreButton = document.getElementById("pilot-more");
+
+      const fillTowns = (region: string) => {
+        if (!(townSelect instanceof HTMLSelectElement)) return;
+        const list = towns.filter((town) => town.region === region).sort((left, right) => left.name.localeCompare(right.name, "cs", { numeric: true }));
+        townSelect.replaceChildren(new Option(region ? "Vyber obec…" : "Nejdřív vyber kraj", ""), ...list.map((town) => new Option(town.name, town.name)));
+        townSelect.disabled = list.length === 0;
+      };
+
+      let admissionsData: ProgramAdmissionsData | null = null;
+      let schoolsData: SchoolSummary[] = [];
+      let programsData: SchoolProgramsById = {};
+
+      const offerCard = (offer: Offer) => {
+        const href = withBase(`/skoly/${encodeURIComponent(offer.school.id)}/`);
+        const year = admissionsData?.year;
+        const admission = offer.admitted
+          ? `<span class="rounded-full bg-mint/50 px-2.5 py-1 font-bold text-ink">✓ V roce ${year ?? ""} přijímal (1. kolo, CERMAT)</span>`
+          : `<span class="rounded-full bg-muted px-2.5 py-1 font-bold text-ink">Jen zápis v rejstříku – otevření ověř u školy</span>`;
+        const support = offer.support.map((check) => check.verified
+          ? `<span class="rounded-full bg-sky/30 px-2.5 py-1 font-bold text-ink">🤝 ${escapeHtml(supportNeedLabels[check.need])}: ověřeno</span>`
+          : `<span class="rounded-full border border-dashed border-ink/40 px-2.5 py-1 font-semibold text-muted-foreground">${escapeHtml(supportNeedLabels[check.need])}: neověřeno – zeptej se školy</span>`).join("");
+        return `<li class="rounded-[4px] border border-border bg-card p-4 shadow-paper">
+          <a class="font-display text-lg font-extrabold text-ink hover:text-primary" href="${href}">${escapeHtml(offer.school.name)}</a>
+          <p class="text-sm text-muted-foreground">${escapeHtml(offer.school.town)} · ${escapeHtml(offer.school.region)}${offer.distanceKm !== null ? ` · ${formatDistance(offer.distanceKm)} vzdušnou čarou` : ""}</p>
+          <p class="mt-1 text-sm"><span class="font-semibold">${escapeHtml(offer.programName)}</span> <span class="text-muted-foreground">${escapeHtml(offer.code)} · ${escapeHtml(endingLabel(offer.code))}</span></p>
+          <p class="mt-2 flex flex-wrap gap-2 text-xs">${admission}${support}</p>
+        </li>`;
+      };
+
+      const renderOffersPage = () => {
+        if (!offersList || !(moreButton instanceof HTMLButtonElement)) return;
+        const next = offers.slice(shownOffers, shownOffers + OFFERS_PAGE);
+        offersList.insertAdjacentHTML("beforeend", next.map(offerCard).join(""));
+        shownOffers += next.length;
+        const remaining = offers.length - shownOffers;
+        moreButton.hidden = remaining <= 0;
+        moreButton.textContent = `Zobrazit další školy (${remaining})`;
+      };
+
+      const renderOffers = () => {
+        if (!recommendation || !offersList) return;
+        const maxDistance = state.home && state.maxDistance ? Number(state.maxDistance) : null;
+        const result = buildOffers({
+          tipCodes: recommendation.tips.map((tip) => tip.code),
+          schools: schoolsData,
+          programsById: programsData,
+          admissions: admissionsData?.admitted ?? {},
+          home: state.home,
+          maxDistanceKm: maxDistance,
+          ending: state.ending,
+          needs: state.needs,
+          onlyVerifiedSupport: state.onlyVerifiedSupport,
+        });
+        offers = result.offers;
+        shownOffers = 0;
+        offersList.innerHTML = offers.length ? "" : `<li class="rounded-2xl border border-dashed border-border p-5 text-sm text-muted-foreground">${recommendation.tips.length ? "S těmito filtry nic nevyšlo. Zkus delší dojezd nebo jiné zakončení." : "Až budeš mít tip na obor, ukážeme tady školy."}</li>`;
+        if (offersNote) {
+          const where = state.home ? `Vzdálenost počítáme vzdušnou čarou od: ${state.home.label}.` : "Vyber obec a seřadíme školy i podle vzdálenosti.";
+          const skipped = result.withoutLocation ? ` ${result.withoutLocation} nabídek bez známé polohy jsme v limitu dojezdu nezapočítali.` : "";
+          offersNote.textContent = `${offers.length} nabídek škola + obor. ${where}${skipped}`;
+        }
+        if (verifiedField) verifiedField.hidden = state.needs.length === 0;
+        renderOffersPage();
+      };
+
+      moreButton?.addEventListener("click", renderOffersPage);
+      regionSelect?.addEventListener("change", () => {
+        if (!(regionSelect instanceof HTMLSelectElement)) return;
+        fillTowns(regionSelect.value);
+        state.home = null;
+        save();
+        renderOffers();
+      });
+      townSelect?.addEventListener("change", () => {
+        if (!(townSelect instanceof HTMLSelectElement) || !(regionSelect instanceof HTMLSelectElement)) return;
+        const town = towns.find((item) => item.region === regionSelect.value && item.name === townSelect.value);
+        state.home = town ? { label: town.name, latitude: town.latitude, longitude: town.longitude, region: town.region, town: town.name } : null;
+        save();
+        renderOffers();
+      });
+      distanceSelect?.addEventListener("change", () => {
+        if (distanceSelect instanceof HTMLSelectElement) state.maxDistance = distanceSelect.value;
+        save();
+        renderOffers();
+      });
+      endingSelect?.addEventListener("change", () => {
+        if (endingSelect instanceof HTMLSelectElement && (endingSelect.value === "all" || endingSelect.value === "maturita" || endingSelect.value === "vyucni")) {
+          state.ending = endingSelect.value satisfies Ending;
+        }
+        save();
+        renderOffers();
+      });
+      verifiedBox?.addEventListener("change", () => {
+        if (verifiedBox instanceof HTMLInputElement) state.onlyVerifiedSupport = verifiedBox.checked;
+        save();
+        renderOffers();
+      });
+
+      const syncFilters = () => {
+        if (regionSelect instanceof HTMLSelectElement) {
+          regionSelect.value = state.home?.region ?? "";
+          fillTowns(regionSelect.value);
+        }
+        if (townSelect instanceof HTMLSelectElement) townSelect.value = state.home?.town ?? "";
+        if (distanceSelect instanceof HTMLSelectElement) distanceSelect.value = state.maxDistance;
+        if (endingSelect instanceof HTMLSelectElement) endingSelect.value = state.ending;
+        if (verifiedBox instanceof HTMLInputElement) verifiedBox.checked = state.onlyVerifiedSupport;
+      };
+
+      const showResults = async (restoring = false) => {
+        nextButton.disabled = true;
+        nextButton.textContent = "Hledám obory…";
+        try {
+          const [schools, programsById, admissions] = await loadData();
+          schoolsData = schools;
+          programsData = programsById;
+          admissionsData = admissions;
+          catalogCodes = availableCodes(programsById);
+          names = new Map(Object.values(programsById).flat().map((program) => [program.code, program.name]));
+        } catch {
+          if (stepLabel) stepLabel.textContent = "Data se nepodařilo načíst. Zkus to znovu.";
+          nextButton.disabled = false;
+          nextButton.textContent = "Ukázat výsledek";
+          return;
+        }
+        recommendation = recommendPrograms({ ratings: state.ratings, track: state.track, stage: state.stage, availableCodes: catalogCodes });
+        const status = document.getElementById("pilot-status");
+        if (status) status.innerHTML = statusHtml(recommendation);
+        const tipsList = document.getElementById("pilot-tips");
+        if (tipsList) tipsList.innerHTML = recommendation.tips.map((tip, position) => tipCard(tip, position + 1)).join("");
+        const partialSection = document.getElementById("pilot-partial");
+        const partialList = document.getElementById("pilot-partial-list");
+        if (partialSection && partialList) {
+          partialSection.hidden = recommendation.partial.length === 0;
+          partialList.innerHTML = recommendation.partial.map((fit) => `<li><a class="flex h-full flex-col gap-1 rounded-[3px] border border-border bg-card p-3 shadow-paper hover:shadow-paper-lift" href="${programPageUrl(fit.code)}"><span class="font-semibold">${escapeHtml(programName(fit.code))}</span><span class="text-xs text-muted-foreground">${escapeHtml(endingLabel(fit.code))} · ${escapeHtml(tipReason(fit))}</span></a></li>`).join("");
+        }
+        renderSkills();
+        syncFilters();
+        renderOffers();
+        quiz.hidden = true;
+        results.hidden = false;
+        if (!restoring) results.scrollIntoView({ behavior: "smooth", block: "start" });
+        state.completed = true;
+        save();
+        nextButton.disabled = false;
+      };
+
+      results.addEventListener("click", (event) => {
+        if (!(event.target instanceof Element) || !event.target.closest("[data-refine]")) return;
+        state.refine = refinementActivities({ ratings: state.ratings, track: state.track, stage: state.stage, availableCodes: catalogCodes });
+        state.completed = false;
+        save();
+        results.hidden = true;
+        quiz.hidden = false;
+        const steps = flow();
+        const refineIndex = steps.findIndex((step) => step.kind === "refine");
+        index = refineIndex >= 0 ? refineIndex : 0;
+        renderStep();
+        quiz.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      document.getElementById("pilot-edit")?.addEventListener("click", () => {
+        results.hidden = true;
+        quiz.hidden = false;
+        index = 0;
+        renderStep();
+        quiz.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      document.getElementById("pilot-restart")?.addEventListener("click", () => {
+        clearPilotState();
+        state = emptyPilotState();
+        results.hidden = true;
+        quiz.hidden = false;
+        index = 0;
+        renderStep();
+        quiz.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      if (state.completed) {
+        index = flow().length - 1;
+        renderStep();
+        void showResults(true);
+      } else {
+        renderStep();
+      }
+    });
+  </script>
+</BaseLayout>

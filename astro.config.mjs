@@ -16,7 +16,11 @@ export default defineConfig({
     persistState: true,
     prerenderEnvironment: "node",
   }),
-  integrations: [sitemap(), icon()],
+  integrations: [
+    // The pilot quiz is not public yet: keep it out of the sitemap (the page itself is noindex).
+    sitemap({ filter: (page) => !page.includes("/test-pilot/") }),
+    icon(),
+  ],
   markdown: {
     processor: unified({
       remarkPlugins: [
