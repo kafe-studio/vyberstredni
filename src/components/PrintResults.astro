@@ -20,10 +20,14 @@ const { title, part } = Astro.props;
 )}
 
 <script>
+  import { track } from "../lib/analytics";
+
   const today = () => new Date().toLocaleDateString("cs-CZ", { day: "numeric", month: "long", year: "numeric" });
   let opened: HTMLDetailsElement[] = [];
 
   const preparePrint = () => {
+    // Only quiz results pages carry this component, so the event's path says which quiz was printed.
+    track("print");
     for (const element of document.querySelectorAll("[data-print-date]")) element.textContent = `Výsledek ze dne ${today()}`;
     opened = [...document.querySelectorAll<HTMLDetailsElement>("main details:not([open])")];
     for (const details of opened) details.open = true;

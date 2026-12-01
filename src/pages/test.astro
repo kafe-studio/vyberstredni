@@ -906,6 +906,7 @@ const stepBackgrounds = Array.from({ length: totalSteps }, (_, index) => backgro
 
       const shareStatus = document.getElementById("share-status");
       document.getElementById("share-results")?.addEventListener("click", () => {
+        trackEvent("share");
         if (shareStatus) shareStatus.textContent = "";
         void shareLink("Můj výsledek – Test zájmů", shareUrl(encodeQuickAnswers(Object.fromEntries(answers)))).then((message) => {
           if (shareStatus) shareStatus.textContent = message;
@@ -913,6 +914,7 @@ const stepBackgrounds = Array.from({ length: totalSteps }, (_, index) => backgro
       });
 
       if (sharedAnswers) {
+        trackEvent("shared_open");
         // Someone else's answers: no editing or resetting here (that would touch the visitor's own quiz).
         document.getElementById("shared-banner")?.removeAttribute("hidden");
         for (const id of ["edit-answers", "restart", "reset-quiz"]) document.getElementById(id)?.setAttribute("hidden", "");

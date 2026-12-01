@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import { buildJourneys, pageKindOf, summarizeJourneys, type JourneyRow } from "./journeys";
 
 /**
  * First-party, cookie-less visit statistics stored in D1.
@@ -17,10 +18,18 @@ export const EVENT_TYPES = [
   "favorite",
   "outbound",
   "program_view",
+  // Detailed quiz (/podrobnytest/): first answer, each step shown (with the time on the previous one), result, reset.
+  "detail_start",
+  "detail_step",
+  "detail_complete",
+  "detail_reset",
+  // Both quizzes: result shared, printed or saved as PDF, a shared result opened.
+  "share",
+  "print",
+  "shared_open",
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
-const RETENTION_DAYS = 400;
 const MAX_PATH = 300;
 const MAX_TEXT = 120;
 const MAX_DATA_KEYS = 12;
@@ -133,15 +142,7 @@ export const classifyPath = (path: string) => {
   const local = path.replace(/^\/vyberstredni/, "") || "/";
   const school = /^\/skoly\/([^/]+)\/?$/.exec(local);
   if (school) return { pageKind: "school", schoolId: decodeURIComponent(school[1] ?? "") };
-  const kinds: Array<[RegExp, string]> = [
-    [/^\/?$/, "home"],
-    [/^\/skoly\/?$/, "catalog"],
-    [/^\/obory\/?/, "programs"],
-    [/^\/test\/?/, "quiz"],
-    [/^\/oblibene\/?/, "favorites"],
-    [/^\/blog\/?/, "blog"],
-  ];
-  return { pageKind: kinds.find(([pattern]) => pattern.test(local))?.[1] ?? "other", schoolId: null };
+  return { pageKind: pageKindOf(path), schoolId: null };
 };
 
 const text = (value: unknown, max = MAX_TEXT) => (typeof value === "string" ? value.trim().slice(0, max) : "");
@@ -247,15 +248,13 @@ export const recordEvent = async (request: Request, cf: unknown, input: CollectI
       cleanData(input.data),
     )
     .run();
-
-  // Occasional clean-up keeps the table at roughly a year of data.
-  if (Math.random() < 0.01) {
-    await db.prepare("DELETE FROM visits WHERE ts < ?1").bind(now.getTime() - RETENTION_DAYS * 86_400_000).run();
-  }
+  // Nothing is ever deleted: the admin keeps the full history.
   return true;
 };
 
 type Row = Record<string, string | number | null>;
+
+const JOURNEY_ROW_LIMIT = 60_000;
 
 const shiftDay = (day: string, days: number) => {
   const date = new Date(`${day}T12:00:00Z`);
@@ -274,6 +273,9 @@ export const loadStats = async (from: string, to: string) => {
   const now = Date.now();
 
   const range = "day BETWEEN ?1 AND ?2";
+  // Rows stored before the detailed quiz had its own section say "other"; classify them by path when reading.
+  const kind = `CASE WHEN path LIKE '%/podrobnytest%' OR path LIKE '%/test-pilot%' THEN 'detailedQuiz' ELSE page_kind END`;
+  const complete = `type = 'detail_complete' AND ${range}`;
   const pageviews = `type = 'pageview' AND ${range}`;
   const queries: Array<[string, string, unknown[]]> = [
     ["totals", `SELECT COUNT(*) AS pageviews, COUNT(DISTINCT visitor || day) AS visitors FROM visits WHERE ${pageviews}`, [from, to]],
@@ -282,7 +284,7 @@ export const loadStats = async (from: string, to: string) => {
     ["hourly", `SELECT hour, COUNT(*) AS pageviews, COUNT(DISTINCT visitor) AS visitors FROM visits WHERE ${pageviews} GROUP BY hour`, [from, to]],
     ["heatmap", `SELECT weekday, hour, COUNT(*) AS pageviews FROM visits WHERE ${pageviews} GROUP BY weekday, hour`, [from, to]],
     ["pages", `SELECT path, COUNT(*) AS pageviews, COUNT(DISTINCT visitor || day) AS visitors FROM visits WHERE ${pageviews} GROUP BY path ORDER BY pageviews DESC LIMIT 40`, [from, to]],
-    ["sections", `SELECT page_kind AS label, COUNT(*) AS pageviews, COUNT(DISTINCT visitor || day) AS visitors FROM visits WHERE ${pageviews} GROUP BY page_kind ORDER BY pageviews DESC`, [from, to]],
+    ["sections", `SELECT ${kind} AS label, COUNT(*) AS pageviews, COUNT(DISTINCT visitor || day) AS visitors FROM visits WHERE ${pageviews} GROUP BY label ORDER BY pageviews DESC`, [from, to]],
     ["schools", `SELECT school_id AS id, COUNT(*) AS pageviews, COUNT(DISTINCT visitor || day) AS visitors FROM visits WHERE ${pageviews} AND page_kind = 'school' GROUP BY school_id ORDER BY pageviews DESC LIMIT 40`, [from, to]],
     ["referrers", `SELECT COALESCE(referrer_host, '(přímý přístup)') AS label, COUNT(DISTINCT visitor || day) AS visitors FROM visits WHERE ${pageviews} GROUP BY label ORDER BY visitors DESC LIMIT 25`, [from, to]],
     ["campaigns", `SELECT utm_source || COALESCE(' / ' || utm_campaign, '') AS label, COUNT(DISTINCT visitor || day) AS visitors FROM visits WHERE ${pageviews} AND utm_source IS NOT NULL GROUP BY label ORDER BY visitors DESC LIMIT 20`, [from, to]],
@@ -302,8 +304,8 @@ export const loadStats = async (from: string, to: string) => {
     ["exits", `WITH v AS (SELECT visitor, day, MAX(ts) AS last FROM visits WHERE ${pageviews} GROUP BY visitor, day)
       SELECT p.path AS label, COUNT(*) AS visitors FROM v JOIN visits p ON p.visitor = v.visitor AND p.day = v.day AND p.ts = v.last AND p.type = 'pageview'
       GROUP BY p.path ORDER BY visitors DESC LIMIT 15`, [from, to]],
-    ["engagement", `SELECT page_kind AS label, COUNT(*) AS views, AVG(json_extract(data, '$.seconds')) AS seconds, AVG(json_extract(data, '$.scroll')) AS scroll
-      FROM visits WHERE type = 'leave' AND ${range} AND json_extract(data, '$.seconds') BETWEEN 1 AND 3600 GROUP BY page_kind ORDER BY views DESC`, [from, to]],
+    ["engagement", `SELECT ${kind} AS label, COUNT(*) AS views, AVG(json_extract(data, '$.seconds')) AS seconds, AVG(json_extract(data, '$.scroll')) AS scroll
+      FROM visits WHERE type = 'leave' AND ${range} AND json_extract(data, '$.seconds') BETWEEN 1 AND 3600 GROUP BY label ORDER BY views DESC`, [from, to]],
     ["interests", `SELECT json_extract(data, '$.interest') AS label, COUNT(*) AS events FROM visits WHERE type = 'quiz_complete' AND ${range} GROUP BY label ORDER BY events DESC`, [from, to]],
     ["tracks", `SELECT json_extract(data, '$.track') AS label, COUNT(*) AS events FROM visits WHERE type = 'quiz_complete' AND ${range} GROUP BY label ORDER BY events DESC`, [from, to]],
     ["supports", `SELECT json_extract(data, '$.support') AS label, COUNT(*) AS events FROM visits WHERE type = 'quiz_complete' AND ${range} GROUP BY label ORDER BY events DESC`, [from, to]],
@@ -315,6 +317,20 @@ export const loadStats = async (from: string, to: string) => {
     ["favorites", `SELECT school_id AS id, COUNT(*) AS events FROM visits WHERE type = 'favorite' AND json_extract(data, '$.added') = 1 AND ${range} GROUP BY school_id ORDER BY events DESC LIMIT 20`, [from, to]],
     ["programViews", `SELECT json_extract(data, '$.program') AS label, COUNT(*) AS events FROM visits WHERE type = 'program_view' AND ${range} GROUP BY label ORDER BY events DESC LIMIT 30`, [from, to]],
     ["outbound", `SELECT json_extract(data, '$.host') AS label, COUNT(*) AS events FROM visits WHERE type = 'outbound' AND ${range} GROUP BY label ORDER BY events DESC LIMIT 25`, [from, to]],
+    ["detailAreas", `SELECT json_extract(data, '$.areas') AS label, COUNT(*) AS events FROM visits WHERE ${complete} GROUP BY label`, [from, to]],
+    ["detailTips", `SELECT tip AS label, SUM(first) AS first, COUNT(*) AS events FROM (
+        SELECT json_extract(data, '$.tip1') AS tip, 1 AS first FROM visits WHERE ${complete}
+        UNION ALL SELECT json_extract(data, '$.tip2'), 0 FROM visits WHERE ${complete}
+        UNION ALL SELECT json_extract(data, '$.tip3'), 0 FROM visits WHERE ${complete})
+      WHERE tip IS NOT NULL AND tip <> '' GROUP BY tip ORDER BY events DESC LIMIT 40`, [from, to]],
+    ["detailStatus", `SELECT json_extract(data, '$.status') AS label, COUNT(*) AS events FROM visits WHERE ${complete} GROUP BY label ORDER BY events DESC`, [from, to]],
+    ["detailTracks", `SELECT json_extract(data, '$.track') AS label, COUNT(*) AS events FROM visits WHERE ${complete} GROUP BY label ORDER BY events DESC`, [from, to]],
+    ["detailSkills", `SELECT json_extract(data, '$.skills') AS label, COUNT(*) AS events FROM visits WHERE ${complete} GROUP BY label ORDER BY events DESC`, [from, to]],
+    ["detailNumbers", `SELECT COUNT(*) AS completes, AVG(json_extract(data, '$.rated')) AS rated, AVG(json_extract(data, '$.tips')) AS tips,
+        AVG(CASE WHEN json_extract(data, '$.seconds') BETWEEN 1 AND 7200 THEN json_extract(data, '$.seconds') END) AS seconds FROM visits WHERE ${complete}`, [from, to]],
+    ["detailVisitors", `SELECT COUNT(DISTINCT visitor || day) AS visitors FROM visits WHERE ${pageviews} AND (path LIKE '%/podrobnytest%' OR path LIKE '%/test-pilot%')`, [from, to]],
+    ["resultActions", `SELECT CASE WHEN path LIKE '%/podrobnytest%' OR path LIKE '%/test-pilot%' THEN 'detailed' ELSE 'quick' END AS quiz, type AS label, COUNT(*) AS events
+      FROM visits WHERE type IN ('share', 'print', 'shared_open') AND ${range} GROUP BY quiz, label`, [from, to]],
     ["live", "SELECT COUNT(DISTINCT visitor) AS visitors5, (SELECT COUNT(DISTINCT visitor) FROM visits WHERE ts > ?2) AS visitors30 FROM visits WHERE ts > ?1", [now - 5 * 60_000, now - 30 * 60_000]],
     ["recent", `SELECT ts, type, path, school_id AS schoolId, country, city, device, browser, referrer_host AS referrer, data FROM visits WHERE type <> 'leave' ORDER BY ts DESC LIMIT 60`, []],
   ];
@@ -324,5 +340,12 @@ export const loadStats = async (from: string, to: string) => {
   queries.forEach(([name], index) => {
     stats[name] = results[index]?.results ?? [];
   });
-  return { from, to, previousFrom, previousTo, generatedAt: now, ...stats };
+  // Journeys need every page view, leave and action of each visit in order; the newest rows win on huge ranges.
+  const journeyRows = await db
+    .prepare(`SELECT ts, day, visitor, type, path, data, device, city, referrer_host AS referrer FROM visits
+      WHERE ${range} AND type NOT IN ('quiz_reset') ORDER BY ts DESC LIMIT ?3`)
+    .bind(from, to, JOURNEY_ROW_LIMIT)
+    .all<JourneyRow>();
+  const journeys = summarizeJourneys(buildJourneys(journeyRows.results));
+  return { from, to, previousFrom, previousTo, generatedAt: now, ...stats, journeys, journeyRowsCapped: journeyRows.results.length >= JOURNEY_ROW_LIMIT };
 };

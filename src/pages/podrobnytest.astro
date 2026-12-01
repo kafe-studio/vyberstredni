@@ -230,6 +230,7 @@ const metadata = {
       type PilotState,
     } from "../lib/pilot/storage";
     import { shareLink, sharedParam, shareUrl } from "../lib/share-results";
+    import { track as trackEvent } from "../lib/analytics";
     import towns from "../data/towns.json";
 
     type Step =
@@ -265,6 +266,27 @@ const metadata = {
 
       const save = () => {
         if (!sharedView) savePilotState(state);
+      };
+
+      // Statistics: which step is on screen since when, so the admin sees how long each one takes.
+      let trackedStep: string | null = null;
+      let trackedSince = 0;
+      let quizStartedAt = 0;
+      const stepId = (step: Step) =>
+        step.kind === "rate" ? `rate:${step.area}` : step.kind === "skill" ? `skill:${step.task}` : step.kind;
+      const markStep = (id: string) => {
+        if (sharedView || id === trackedStep) return;
+        const now = performance.now();
+        if (!quizStartedAt) quizStartedAt = now;
+        trackEvent("detail_step", {
+          step: id,
+          from: trackedStep ?? "",
+          fromSeconds: trackedStep ? Math.round((now - trackedSince) / 1000) : null,
+          position: id === "results" ? null : index + 1,
+          total: id === "results" ? null : flow().length,
+        });
+        trackedStep = id;
+        trackedSince = now;
       };
       const loadData = () => Promise.all([
         loadSchools(),
@@ -312,11 +334,12 @@ const metadata = {
         return `<div class="pilot-grid" style="grid-template-columns: repeat(${columns}, 1.6rem)" role="img" aria-label="Mřížka ${grid.map((row) => row.replace(/#/g, "■").replace(/\./g, "□")).join(" / ")}">${cells.join("")}</div>`;
       };
 
-      const renderStep = () => {
+      const renderStep = (record = true) => {
         const steps = flow();
         index = Math.max(0, Math.min(index, steps.length - 1));
         const step = steps[index];
         if (!step) return;
+        if (record) markStep(stepId(step));
         backButton.disabled = index === 0;
         skipButton.hidden = true;
         nextButton.textContent = "Pokračovat";
@@ -414,6 +437,7 @@ const metadata = {
         const target = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("[data-area]") : null;
         const area = target?.dataset.area;
         if (!area) return;
+        if (state.areas.length === 0 && !sharedView) trackEvent("detail_start");
         state.areas = state.areas.includes(area) ? state.areas.filter((item) => item !== area) : [...state.areas, area];
         state.completed = false;
         target.setAttribute("aria-pressed", String(state.areas.includes(area)));
@@ -496,6 +520,7 @@ const metadata = {
       let shownOffers = 0;
 
       const programName = (code: string) => names.get(code) ?? code;
+      const tipLabel = (code: string | undefined) => (code ? `${code} ${programName(code)}` : "");
       const skillsByArea = () => new Map(skillResults(state.skills).map((result) => [result.area, result]));
 
       /** Sticky-note badge (in place of the tape) and edge colour per tip: medals for the top three. */
@@ -816,6 +841,22 @@ const metadata = {
         quiz.hidden = true;
         results.hidden = false;
         if (!restoring) results.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (!restoring && !sharedView) {
+          markStep("results");
+          trackEvent("detail_complete", {
+            areas: state.areas.join(","),
+            tip1: tipLabel(recommendation.tips[0]?.code),
+            tip2: tipLabel(recommendation.tips[1]?.code),
+            tip3: tipLabel(recommendation.tips[2]?.code),
+            tips: recommendation.tips.length,
+            status: recommendation.status,
+            track: state.track,
+            stage: state.stage,
+            rated: Object.values(state.ratings).filter((value) => typeof value === "number").length,
+            skills: state.skillsMode,
+            seconds: quizStartedAt ? Math.round((performance.now() - quizStartedAt) / 1000) : null,
+          });
+        }
         state.completed = true;
         save();
         nextButton.disabled = false;
@@ -842,6 +883,7 @@ const metadata = {
         quiz.scrollIntoView({ behavior: "smooth", block: "start" });
       });
       document.getElementById("pilot-restart")?.addEventListener("click", () => {
+        trackEvent("detail_reset");
         clearPilotState();
         state = emptyPilotState();
         results.hidden = true;
@@ -853,6 +895,7 @@ const metadata = {
 
       const shareStatus = document.getElementById("pilot-share-status");
       document.getElementById("pilot-share")?.addEventListener("click", () => {
+        trackEvent("share");
         if (shareStatus) shareStatus.textContent = "";
         void shareLink("Můj výsledek – Podrobný test zájmů", shareUrl(encodePilotShare(state))).then((message) => {
           if (shareStatus) shareStatus.textContent = message;
@@ -860,6 +903,7 @@ const metadata = {
       });
       if (sharedView) {
         // Someone else's answers: no editing or resetting here (that would touch the visitor's own quiz).
+        trackEvent("shared_open");
         document.getElementById("pilot-shared-banner")?.removeAttribute("hidden");
         document.getElementById("pilot-edit")?.setAttribute("hidden", "");
         document.getElementById("pilot-restart")?.setAttribute("hidden", "");
@@ -867,7 +911,7 @@ const metadata = {
 
       if (state.completed) {
         index = flow().length - 1;
-        renderStep();
+        renderStep(false);
         void showResults(true);
       } else {
         renderStep();

@@ -35,6 +35,7 @@ const panels: Array<{ id: string; title: string; hint?: string; unit: string }> 
   { id: "browsers", title: "Prohlížeče", unit: "návštěvníků" },
   { id: "systems", title: "Operační systémy", unit: "návštěvníků" },
   { id: "screens", title: "Šířka obrazovky", unit: "návštěvníků" },
+  { id: "resultActions", title: "Sdílení a PDF výsledků", hint: "Oba testy: sdílený odkaz, tisk / uložení do PDF a otevření cizího výsledku.", unit: "akcí" },
   { id: "interests", title: "Test: hlavní zájem", unit: "testů" },
   { id: "tracks", title: "Test: typ studia", unit: "testů" },
   { id: "supports", title: "Test: potřeba podpory", unit: "testů" },
@@ -45,6 +46,15 @@ const panels: Array<{ id: string; title: string; hint?: string; unit: string }> 
   { id: "favorites", title: "Přidané do oblíbených", unit: "přidání" },
   { id: "directions", title: "Navigace Google Mapy", unit: "kliknutí" },
   { id: "outbound", title: "Odchody na jiné weby", hint: "Weby škol, naše další projekty, mapy.", unit: "kliknutí" },
+];
+
+/** Detailed quiz panels (from its result events). */
+const detailPanels: Array<{ id: string; title: string; hint?: string; unit: string }> = [
+  { id: "detailAreas", title: "Vybrané oblasti", hint: "Kolikrát byla oblast vybraná v dokončených testech.", unit: "testů" },
+  { id: "detailTips", title: "Doporučené obory", hint: "V tipech 1–3; v závorce kolikrát jako tip č. 1.", unit: "doporučení" },
+  { id: "detailTracks", title: "Typ školy", unit: "testů" },
+  { id: "detailStatus", title: "Jak jistý byl výsledek", unit: "testů" },
+  { id: "detailSkills", title: "Úlohy z dovedností", unit: "testů" },
 ];
 ---
 
@@ -110,6 +120,68 @@ const panels: Array<{ id: string; title: string; hint?: string; unit: string }> 
             <div id="heatmap" class="relative mt-4 overflow-x-auto"></div>
           </section>
 
+          <section class="mt-6 rounded-[3px] bg-card p-5 shadow-paper" aria-labelledby="detail-heading">
+            <h2 id="detail-heading" class="text-lg font-extrabold">Podrobný test zájmů</h2>
+            <p class="mt-1 text-xs text-muted-foreground">Stránka /podrobnytest/ (dřív /test-pilot/). Kroky a výsledky se měří od 1. 12. 2026, návštěvy stránky i dřív.</p>
+            <div id="detail-kpis" class="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4"></div>
+            <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_2fr]">
+              <div>
+                <h3 class="font-extrabold">Trychtýř</h3>
+                <div id="detail-funnel" class="mt-3 space-y-3"></div>
+              </div>
+              <div>
+                <h3 class="font-extrabold">Kroky testu: kolik lidí došlo a jak dlouho tam byli</h3>
+                <div class="mt-3 overflow-x-auto">
+                  <table class="w-full min-w-[560px] text-left text-sm">
+                    <thead class="text-xs uppercase tracking-wider text-muted-foreground">
+                      <tr><th class="py-2 pr-3">Krok</th><th class="py-2 pr-3 text-right">Došlo návštěv</th><th class="py-2 pr-3 text-right">Průměr</th><th class="py-2 pr-3 text-right">Medián</th><th class="py-2 text-right">Tady skončili</th></tr>
+                    </thead>
+                    <tbody id="detail-steps" class="divide-y divide-border"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div class="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+              {detailPanels.map((panel) => (
+                <div>
+                  <h3 class="font-extrabold">{panel.title}</h3>
+                  {panel.hint && <p class="mt-1 text-xs text-muted-foreground">{panel.hint}</p>}
+                  <ol id={`panel-${panel.id}`} class="stats-list mt-3 space-y-2 text-sm" data-unit={panel.unit}></ol>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section class="mt-6 rounded-[3px] bg-card p-5 shadow-paper" aria-labelledby="journeys-heading">
+            <h2 id="journeys-heading" class="text-lg font-extrabold">Cesty návštěvníků</h2>
+            <p id="journeys-note" class="mt-1 text-xs text-muted-foreground">Návštěva = jeden anonymní návštěvník během jednoho dne. Čas na stránce se měří, dokud ji nezavře, nepřepne jinam nebo neschová prohlížeč.</p>
+            <div class="mt-4 grid gap-6 lg:grid-cols-2">
+              <div>
+                <h3 class="font-extrabold">Nejčastější cesty</h3>
+                <p class="mt-1 text-xs text-muted-foreground">Pořadí stránek v návštěvě; všechny detaily škol se počítají jako jeden krok.</p>
+                <ol id="journey-paths" class="mt-3 space-y-2 text-sm"></ol>
+              </div>
+              <div>
+                <h3 class="font-extrabold">Kam jdou dál</h3>
+                <p class="mt-1 text-xs text-muted-foreground">Nejčastější přechody ze stránky na stránku.</p>
+                <ol id="journey-transitions" class="mt-3 space-y-2 text-sm"></ol>
+              </div>
+            </div>
+            <h3 class="mt-8 font-extrabold">Jak dlouho kde čekají</h3>
+            <p class="mt-1 text-xs text-muted-foreground">Čas na jednotlivých stránkách. Medián je odolnější vůči tomu, kdo nechal stránku otevřenou.</p>
+            <div class="mt-3 overflow-x-auto">
+              <table class="w-full min-w-[560px] text-left text-sm">
+                <thead class="text-xs uppercase tracking-wider text-muted-foreground">
+                  <tr><th class="py-2 pr-3">Stránka</th><th class="py-2 pr-3 text-right">Zobrazení</th><th class="py-2 pr-3 text-right">Průměr</th><th class="py-2 text-right">Medián</th></tr>
+                </thead>
+                <tbody id="journey-times" class="divide-y divide-border"></tbody>
+              </table>
+            </div>
+            <h3 class="mt-8 font-extrabold">Jednotlivé návštěvy</h3>
+            <p class="mt-1 text-xs text-muted-foreground">Posledních 80 návštěv ve zvoleném období, nejnovější nahoře. Klikni pro celou cestu.</p>
+            <div id="journey-list" class="mt-3 space-y-2"></div>
+          </section>
+
           <div class="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {panels.map((panel) => (
               <section class="rounded-[3px] bg-card p-5 shadow-paper" aria-labelledby={`${panel.id}-heading`}>
@@ -143,6 +215,9 @@ const panels: Array<{ id: string; title: string; hint?: string; unit: string }> 
     import { escapeHtml, loadSchools } from "../../lib/school-data";
     import { categoryLabels, isCategory } from "../../lib/interest-test";
     import { isSupportType, supportLabels } from "../../lib/special-needs";
+    import { AREAS } from "../../lib/pilot/activities";
+    import { SKILL_TASKS, skillAreaLabels } from "../../lib/pilot/skills";
+    import { EXIT, isJourneySummary, pageKindOf, type Journey, type JourneySummary } from "../../lib/journeys";
 
     type Row = Record<string, string | number | null>;
     type Stats = Record<string, Row[]> & { from: string; to: string; generatedAt: number };
@@ -151,12 +226,41 @@ const panels: Array<{ id: string; title: string; hint?: string; unit: string }> 
     const VISITORS = "#e0643a";
     const WEEKDAYS = ["Po", "Út", "St", "Čt", "Pá", "So", "Ne"];
     const SECTION_LABELS: Record<string, string> = {
-      home: "Úvodní stránka", catalog: "Katalog škol", school: "Detail školy", programs: "Obory", quiz: "Test zájmů",
+      home: "Úvodní stránka", catalog: "Katalog škol", school: "Detail školy", programs: "Obory", quiz: "Rychlý test zájmů",
+      detailedQuiz: "Podrobný test zájmů",
       favorites: "Oblíbené", blog: "Blog", other: "Ostatní",
     };
     const EVENT_LABELS: Record<string, string> = {
       pageview: "Zobrazení", quiz_start: "Začal test", quiz_complete: "Dokončil test", quiz_reset: "Resetoval test",
       search: "Hledání", directions: "Navigace", favorite: "Oblíbené", outbound: "Odkaz ven", program_view: "Otevřel obor",
+      detail_start: "Začal podrobný test", detail_step: "Krok podrobného testu", detail_complete: "Dokončil podrobný test",
+      detail_reset: "Resetoval podrobný test", share: "Sdílel výsledek", print: "Tisk / PDF výsledku", shared_open: "Otevřel sdílený výsledek",
+    };
+    const AREA_LABELS = new Map(AREAS.map((area) => [area.id, `${area.icon} ${area.label}`]));
+    const STATUS_LABELS: Record<string, string> = {
+      ok: "Jasné tipy", ambiguous: "Víc podobných oborů", thin: "Tipy z málo odpovědí", none: "Žádný hlavní tip",
+    };
+    const SKILLS_LABELS: Record<string, string> = { doing: "Dělal/a úlohy", skipped: "Úlohy přeskočil/a", pending: "Nedošel/la k nim" };
+    const ACTION_LABELS: Record<string, string> = { share: "Sdílení odkazu", print: "Tisk / PDF", shared_open: "Otevření sdíleného výsledku" };
+    const QUIZ_LABELS: Record<string, string> = { quick: "Rychlý test", detailed: "Podrobný test" };
+    /** Detailed-quiz step ids as people know them. */
+    const stepLabel = (step: string) => {
+      const [kind, detail = ""] = step.split(":");
+      if (kind === "rate") return `Hodnocení: ${AREA_LABELS.get(detail) ?? detail}`;
+      if (kind === "skill") {
+        const task = SKILL_TASKS.find((item) => item.id === detail);
+        return task ? `Úloha: ${skillAreaLabels[task.area]} (${task.id})` : `Úloha ${detail}`;
+      }
+      const labels: Record<string, string> = {
+        areas: "Výběr oblastí", school: "Typ školy", refine: "Upřesňující otázky", skillsIntro: "Úlohy – úvod", extras: "Nepovinné (Cermat, podpora)",
+      };
+      return labels[kind ?? ""] ?? step;
+    };
+    /** Seconds as "45 s" or "3:05 min". */
+    const duration = (value: number | null) => {
+      if (value === null) return "–";
+      const rounded = Math.round(value);
+      return rounded < 60 ? `${rounded} s` : `${Math.floor(rounded / 60)}:${String(rounded % 60).padStart(2, "0")} min`;
     };
     const TRACK_LABELS: Record<string, string> = { general: "Gymnázium", maturita: "Odborná s maturitou", vyucni: "Učební obor", any: "Ještě neví" };
     const DEVICE_LABELS: Record<string, string> = { mobile: "Mobil", tablet: "Tablet", desktop: "Počítač" };
@@ -196,6 +300,8 @@ const panels: Array<{ id: string; title: string; hint?: string; unit: string }> 
 
       let schoolNames = new Map<string, string>();
       let lastStats: Stats | null = null;
+      let lastJourneys: JourneySummary | null = null;
+      let journeysCapped = false;
       let liveTimer: number | null = null;
       void loadSchools().then((schools) => {
         schoolNames = new Map(schools.map((school) => [school.id, school.name]));
@@ -209,6 +315,143 @@ const panels: Array<{ id: string; title: string; hint?: string; unit: string }> 
         const school = /^\/skoly\/([^/]+)\/?$/.exec(local);
         if (school?.[1]) return schoolLink(decodeURIComponent(school[1]));
         return `<a class="hover:text-primary hover:underline" href="${escapeHtml(path)}">${escapeHtml(local)}</a>`;
+      };
+
+      /** A page in a journey: school details by name, sections by their Czech name, other paths as they are. */
+      const routeLabel = (key: string) => {
+        if (key === "school") return "Detail školy";
+        if (key === EXIT) return "🚪 odchod";
+        const kind = pageKindOf(key);
+        return kind === "other" || kind === "school" ? (key.replace(/^\/vyberstredni/, "") || "/") : SECTION_LABELS[kind] ?? key;
+      };
+      const pageName = (path: string) => {
+        const local = path.replace(/^\/vyberstredni/, "") || "/";
+        const school = /^\/skoly\/([^/]+)\/?$/.exec(local);
+        if (school?.[1]) return schoolName(decodeURIComponent(school[1]));
+        return routeLabel(path);
+      };
+
+      const renderDetailed = (stats: Stats) => {
+        const numbers = stats.detailNumbers?.[0] ?? {};
+        const completes = num(numbers.completes);
+        const started = num(eventRow(stats, "detail_start")?.visitors);
+        const done = num(eventRow(stats, "detail_complete")?.visitors);
+        const opened = num(stats.detailVisitors?.[0]?.visitors);
+        const detailKpis = document.getElementById("detail-kpis");
+        if (detailKpis) {
+          detailKpis.innerHTML = [
+            kpi("Dokončené testy", fmt(completes), null, null, `${fmt(done)} návštěvníků`),
+            kpi("Test dokončí", started ? `${Math.round((done / started) * 100)} %` : "–", null, null, "z těch, kdo začali"),
+            kpi("Doba testu", completes && numbers.seconds !== null && numbers.seconds !== undefined ? duration(num(numbers.seconds)) : "–", null, null, "průměr od 1. kroku po výsledek"),
+            kpi("Ohodnocených činností", completes ? num(numbers.rated).toFixed(1).replace(".", ",") : "–", null, null, `průměr · ⌀ ${completes ? num(numbers.tips).toFixed(1).replace(".", ",") : "–"} tipů`),
+          ].join("");
+        }
+        const funnelBox = document.getElementById("detail-funnel");
+        if (funnelBox) {
+          const steps = [
+            { label: "Otevřeli stránku", value: opened },
+            { label: "Vybrali oblast", value: started },
+            { label: "Došli k výsledku", value: done },
+            { label: "Sdíleli nebo uložili PDF", value: (stats.resultActions ?? []).filter((row) => row.quiz === "detailed" && row.label !== "shared_open").reduce((sum, row) => sum + num(row.events), 0) },
+          ];
+          const top = Math.max(1, steps[0]?.value ?? 1);
+          funnelBox.innerHTML = steps.map((step) => `<div>
+            <div class="flex justify-between text-sm"><span>${step.label}</span><span class="font-bold tabular-nums">${fmt(step.value)} <span class="font-normal text-muted-foreground">${Math.round((step.value / top) * 100)} %</span></span></div>
+            <div class="mt-1 h-2.5 rounded-[3px] bg-muted"><div class="h-full rounded-[3px]" style="width:${Math.min(100, (step.value / top) * 100)}%;background:${VISITORS}"></div></div>
+          </div>`).join("");
+        }
+        const stepsBody = document.getElementById("detail-steps");
+        if (stepsBody) {
+          const steps = lastJourneys?.quizSteps ?? [];
+          const most = Math.max(1, ...steps.map((step) => step.visits));
+          stepsBody.innerHTML = steps.map((step) => `<tr>
+            <td class="py-2 pr-3">${escapeHtml(stepLabel(step.step))}
+              <div class="mt-1 h-1.5 rounded-full bg-muted"><div class="h-full rounded-full" style="width:${(step.visits / most) * 100}%;background:${VIEWS}"></div></div></td>
+            <td class="py-2 pr-3 text-right font-bold tabular-nums">${fmt(step.visits)}</td>
+            <td class="py-2 pr-3 text-right tabular-nums">${step.timed ? duration(step.average) : "–"}</td>
+            <td class="py-2 pr-3 text-right tabular-nums">${step.timed ? duration(step.median) : "–"}</td>
+            <td class="py-2 text-right tabular-nums ${step.left ? "font-bold text-primary" : "text-muted-foreground"}">${fmt(step.left)}</td>
+          </tr>`).join("") || `<tr><td colspan="5" class="py-4 text-muted-foreground">Zatím žádná data – kroky se měří od nasazení této verze.</td></tr>`;
+        }
+        // Areas come as "cars,machines" per completed quiz.
+        const areaCounts = new Map<string, number>();
+        for (const row of stats.detailAreas ?? []) {
+          for (const area of str(row.label).split(",").filter(Boolean)) areaCounts.set(area, (areaCounts.get(area) ?? 0) + num(row.events));
+        }
+        fillList("detailAreas", [...areaCounts.entries()].sort((a, b) => b[1] - a[1]).map(([area, value]) => ({ label: escapeHtml(AREA_LABELS.get(area) ?? area), value })));
+        fillList("detailTips", (stats.detailTips ?? []).map((row) => ({ label: escapeHtml(str(row.label)), value: num(row.events), detail: num(row.first) ? `(${fmt(num(row.first))}× první)` : "" })));
+        fillList("detailTracks", (stats.detailTracks ?? []).map((row) => ({ label: escapeHtml(TRACK_LABELS[str(row.label)] ?? str(row.label)), value: num(row.events) })));
+        fillList("detailStatus", (stats.detailStatus ?? []).map((row) => ({ label: escapeHtml(STATUS_LABELS[str(row.label)] ?? str(row.label)), value: num(row.events) })));
+        fillList("detailSkills", (stats.detailSkills ?? []).map((row) => ({ label: escapeHtml(SKILLS_LABELS[str(row.label)] ?? str(row.label)), value: num(row.events) })));
+        fillList("resultActions", (stats.resultActions ?? []).map((row) => ({
+          label: `${escapeHtml(ACTION_LABELS[str(row.label)] ?? str(row.label))} <span class="text-muted-foreground">· ${escapeHtml(QUIZ_LABELS[str(row.quiz)] ?? str(row.quiz))}</span>`,
+          value: num(row.events),
+        })).sort((a, b) => b.value - a.value));
+      };
+
+      const journeyHtml = (journey: Journey) => {
+        const time = new Intl.DateTimeFormat("cs-CZ", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
+        const total = journey.pages.reduce((sum, page) => sum + (page.seconds ?? 0), 0);
+        const pages = journey.pages.map((page) => {
+          const steps = page.steps.length
+            ? `<ol class="mt-1 flex flex-wrap gap-1">${page.steps.map((step) => `<li class="rounded-[3px] bg-lilac/60 px-2 py-0.5 text-xs">${escapeHtml(stepLabel(step.label))} <b>${duration(step.seconds)}</b></li>`).join("")}</ol>`
+            : "";
+          const actions = page.actions.length
+            ? `<p class="mt-1 text-xs text-muted-foreground">${page.actions.map((action) => `⚡ ${escapeHtml(EVENT_LABELS[action.type] ?? action.type)}${action.detail ? `: ${escapeHtml(action.detail)}` : ""}`).join(" · ")}</p>`
+            : "";
+          return `<li class="border-l-2 border-border pl-3">
+            <div class="flex flex-wrap items-baseline justify-between gap-2"><span class="font-semibold">${escapeHtml(pageName(page.path))}</span>
+            <span class="tabular-nums text-muted-foreground">${duration(page.seconds)}${page.scroll !== null ? ` · scroll ${Math.round(page.scroll)} %` : ""}</span></div>
+            ${steps}${actions}
+          </li>`;
+        }).join("");
+        const summary = journey.pages.map((page) => escapeHtml(pageName(page.path))).join(" → ");
+        const place = [journey.city, DEVICE_LABELS[str(journey.device)] ?? journey.device, journey.referrer].filter(Boolean).map(str).map(escapeHtml).join(" · ");
+        const count = journey.pages.length;
+        return `<details class="rounded-[3px] border border-border bg-background/60 p-3">
+          <summary class="cursor-pointer text-sm"><span class="tabular-nums text-muted-foreground">${time.format(new Date(journey.start))}</span>
+            · <b>${count}</b> ${count === 1 ? "stránka" : count < 5 ? "stránky" : "stránek"} · ${duration(total)}
+            <span class="block truncate text-xs text-muted-foreground">${summary}</span></summary>
+          <p class="mt-2 text-xs text-muted-foreground">${place}</p>
+          <ol class="mt-2 space-y-2 text-sm">${pages}</ol>
+        </details>`;
+      };
+
+      const JOURNEYS_NOTE = document.getElementById("journeys-note")?.textContent ?? "";
+      const renderJourneys = () => {
+        const summary = lastJourneys;
+        const note = document.getElementById("journeys-note");
+        if (note) note.textContent = journeysCapped ? `${JOURNEYS_NOTE} Období je tak dlouhé, že cesty počítáme jen z nejnovějších 60 000 záznamů.` : JOURNEYS_NOTE;
+        const pathsBox = document.getElementById("journey-paths");
+        if (pathsBox) {
+          const most = Math.max(1, ...(summary?.paths ?? []).map((path) => path.visits));
+          const arrow = ` <span class="text-muted-foreground">→</span> `;
+          pathsBox.innerHTML = (summary?.paths ?? []).map((path) => `<li>
+            <div class="flex items-baseline justify-between gap-3"><span class="min-w-0 break-words">${path.route.map((key) => escapeHtml(routeLabel(key))).join(arrow)}</span>
+            <span class="shrink-0 font-bold tabular-nums">${fmt(path.visits)}<span class="ml-1 font-normal text-muted-foreground">· ⌀ ${duration(path.seconds)}</span></span></div>
+            <div class="mt-1 h-1.5 rounded-full bg-muted"><div class="h-full rounded-full" style="width:${(path.visits / most) * 100}%;background:${VIEWS}"></div></div>
+          </li>`).join("") || `<li class="text-muted-foreground">Zatím žádná data.</li>`;
+        }
+        const movesBox = document.getElementById("journey-transitions");
+        if (movesBox) {
+          const most = Math.max(1, ...(summary?.transitions ?? []).map((move) => move.visits));
+          movesBox.innerHTML = (summary?.transitions ?? []).map((move) => `<li>
+            <div class="flex items-baseline justify-between gap-3"><span class="min-w-0 break-words">${escapeHtml(routeLabel(move.from))} <span class="text-muted-foreground">→</span> ${escapeHtml(routeLabel(move.to))}</span>
+            <span class="shrink-0 font-bold tabular-nums">${fmt(move.visits)}</span></div>
+            <div class="mt-1 h-1.5 rounded-full bg-muted"><div class="h-full rounded-full" style="width:${(move.visits / most) * 100}%;background:${VISITORS}"></div></div>
+          </li>`).join("") || `<li class="text-muted-foreground">Zatím žádná data.</li>`;
+        }
+        const timesBody = document.getElementById("journey-times");
+        if (timesBody) {
+          timesBody.innerHTML = (summary?.pageTimes ?? []).map((page) => `<tr>
+            <td class="py-2 pr-3">${pathLabel(page.path)}</td>
+            <td class="py-2 pr-3 text-right tabular-nums">${fmt(page.views)}</td>
+            <td class="py-2 pr-3 text-right tabular-nums">${page.timed ? duration(page.average) : "–"}</td>
+            <td class="py-2 text-right font-bold tabular-nums">${page.timed ? duration(page.median) : "–"}</td>
+          </tr>`).join("") || `<tr><td colspan="4" class="py-4 text-muted-foreground">Zatím žádná data.</td></tr>`;
+        }
+        const list = document.getElementById("journey-list");
+        if (list) list.innerHTML = (summary?.recent ?? []).map(journeyHtml).join("") || `<p class="text-sm text-muted-foreground">Zatím žádné návštěvy.</p>`;
       };
 
       const showTooltip = (event: MouseEvent | FocusEvent, html: string) => {
@@ -395,6 +638,8 @@ const panels: Array<{ id: string; title: string; hint?: string; unit: string }> 
         }
 
         drawHeatmap(stats.heatmap ?? []);
+        renderDetailed(stats);
+        renderJourneys();
 
         // eslint-disable-next-line no-unused-vars
         const simple = (rows: Row[] | undefined, valueKey: string, label: (...args: [Row]) => string) =>
@@ -485,6 +730,11 @@ const panels: Array<{ id: string; title: string; hint?: string; unit: string }> 
           }
           if (!response.ok) throw new Error(String(response.status));
           const stats: Stats = await response.json();
+          // The journey summary rides along in the same response but is not a table of rows.
+          const journeys: unknown = Reflect.get(stats, "journeys");
+          lastJourneys = isJourneySummary(journeys) ? journeys : null;
+          const capped: unknown = Reflect.get(stats, "journeyRowsCapped");
+          journeysCapped = capped === true;
           body?.classList.remove("hidden");
           login?.classList.add("hidden");
           render(stats);
