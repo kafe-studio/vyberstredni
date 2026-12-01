@@ -11,17 +11,16 @@ import { sortLabels } from "../lib/school-sort";
 import { OFFER_SORTS } from "../lib/pilot/offers";
 
 /**
- * Pilot version of the interest quiz (not public: not linked, not in the sitemap, noindex).
- * Logic lives in src/lib/pilot/*; the public quiz at /test/ is unchanged.
+ * Detailed interest quiz built on concrete activities (the quick one is /test/). Logic lives in src/lib/pilot/*.
+ * Formerly the pilot at /test-pilot/, which redirects here (src/lib/moved-pages.ts).
  */
 const metadata = {
   title: "Podrobný test zájmů",
-  description: "Neveřejná pilotní verze testu zájmů pro ověření s žáky a kariérovými poradci.",
+  description: "Ohodnoť konkrétní činnosti a zjisti, které obory je opravdu učí a proč ti vyšly. Na konci uvidíš školy s těmito obory po celém Česku.",
 };
 ---
 
 <BaseLayout {metadata} showQuizBanner={false}>
-  <meta slot="head" name="robots" content="noindex, nofollow" />
   <section class="px-6 pb-20 pt-28 md:pt-32">
     <div class="mx-auto max-w-3xl">
       <header class="no-print mb-8 text-center">
@@ -147,8 +146,8 @@ const metadata = {
         </section>
 
         <p class="mt-10 text-xs leading-5 text-muted-foreground">
-          Pilotní verze: mapování oborů na činnosti je ruční a čeká na kontrolu kariérovými poradci. Obory, které ještě
-          nejsou zmapované, test nedoporučuje – najdeš je v <a class="underline" href={withBase("/obory/")}>katalogu oborů</a>.
+          Orientační doporučení, nejde o psychologický test ani odhad šance na přijetí. Obory jsme k činnostem přiřadili
+          ručně podle jejich popisů (Infoabsolvent, u gymnázií a lyceí RVP). Obory, které ještě nejsou zmapované, test nedoporučuje – najdeš je v <a class="underline" href={withBase("/obory/")}>katalogu oborů</a>.
           Vzdálenost je vzdušnou čarou. „Přijímal“ znamená přijaté uchazeče v 1. kole podle dat CERMAT; zápis oboru
           v rejstříku MŠMT ještě neznamená, že se obor v daném roce otevře. Potřeba podpory nemění pořadí oborů ani škol.
         </p>

@@ -1,6 +1,6 @@
 # Pilotní verze testu zájmů
 
-Stránka `/vyberstredni/podrobnytest/` (dříve `/test-pilot/`, přesměrováno; zatím noindex a mimo sitemapu, odkázaná z menu). Veřejný test
+Stránka `/vyberstredni/podrobnytest/` (dříve `/test-pilot/`, přesměrováno; veřejná od 1. 12. 2026: v sitemapě, indexovaná, odkázaná z menu). Veřejný test
 `/vyberstredni/test/` zůstává beze změny. Logika je v `src/lib/pilot/`, stránka v `src/pages/podrobnytest.astro`.
 
 ## Co se oproti současné verzi mění
