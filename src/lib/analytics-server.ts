@@ -35,6 +35,9 @@ export type EventType = (typeof EVENT_TYPES)[number];
 const MAX_PATH = 300;
 const MAX_TEXT = 120;
 const MAX_DATA_KEYS = 12;
+/** Two years, as stated on the privacy page (/ochrana-udaju/). */
+const RETENTION_DAYS = 731;
+const DAY_MS = 86_400_000;
 
 let schemaReady: Promise<void> | null = null;
 
@@ -250,7 +253,10 @@ export const recordEvent = async (request: Request, cf: unknown, input: CollectI
       cleanData(input.data),
     )
     .run();
-  // Nothing is ever deleted: the admin keeps the full history.
+  // Records older than the retention period promised on the privacy page are removed now and then.
+  if (Math.random() < 0.01) {
+    await db.prepare("DELETE FROM visits WHERE ts < ?1").bind(now.getTime() - RETENTION_DAYS * DAY_MS).run();
+  }
   return true;
 };
 

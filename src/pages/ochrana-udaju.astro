@@ -5,108 +5,46 @@ import { siteConfig } from "../config/site";
 
 const metadata = {
   title: "Ochrana osobních údajů",
-  description: "Jaké údaje web Vyber střední zpracovává, proč, jak dlouho a jaká máš práva.",
+  description: "Jaké údaje web Vyber střední zpracovává a jaká máš práva.",
 };
-
-const effectiveDate = "1. 12. 2026";
 ---
 
 <BaseLayout {metadata} showQuizBanner={false}>
   <section class="px-6 pb-20 pt-28">
-    <article class="track-card mx-auto max-w-3xl p-6 sm:p-10 [&_h2]:mt-10 [&_h2]:text-2xl [&_h2]:font-extrabold [&_p]:mt-3 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6 [&_a]:text-primary [&_a]:underline">
+    <article class="track-card mx-auto max-w-3xl p-6 sm:p-10 [&_h2]:mt-8 [&_h2]:text-xl [&_h2]:font-extrabold [&_p]:mt-2 [&_a]:text-primary [&_a]:underline">
       <h1 class="text-4xl font-extrabold">Ochrana osobních údajů</h1>
-      <p class="text-muted-foreground">Platí od {effectiveDate}.</p>
+      <p class="text-muted-foreground">Platí od 1. 12. 2026.</p>
 
+      <h2>Správce</h2>
       <p>
-        Web Vyber střední funguje bez registrace a bez reklamních nebo sledovacích cookies. Nikoho nesledujeme napříč weby
-        ani dny a nic neprodáváme. Tady najdeš přesně, co se při návštěvě zpracovává.
+        {siteConfig.author}, {siteConfig.address},
+        <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>.
       </p>
 
-      <h2>Kdo údaje zpracovává</h2>
+      <h2>Co zpracováváme a proč</h2>
       <p>
-        Správcem je {siteConfig.author}, {siteConfig.address} (nekomerční projekt fyzické osoby).
-        Kontakt: <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>, {siteConfig.phone}.
+        Anonymní statistiku návštěvnosti, abychom mohli web zlepšovat: navštívené stránky a použité funkce, přibližnou
+        polohu podle IP adresy, typ zařízení a prohlížeče. IP adresu neukládáme, jen její denně měněný otisk. Nepoužíváme
+        cookies. Právní základ: oprávněný zájem (čl. 6 odst. 1 písm. f) GDPR). Údaje uchováváme 2 roky.
+      </p>
+      <p>
+        Oblíbené školy, výsledky testů a další nastavení zůstávají jen ve tvém prohlížeči a k nám se neposílají.
+      </p>
+      <p>
+        Když se škola odhlásí z našich e-mailů, uložíme si její adresu, aby jí další e-mail nepřišel (oprávněný zájem).
       </p>
 
-      <h2>Co zůstává jen v tvém prohlížeči</h2>
-      <p>Tyto údaje se ukládají jen do paměti tvého prohlížeče (localStorage a sessionStorage) a k nám se neposílají:</p>
-      <ul>
-        <li>oblíbené školy a obory,</li>
-        <li>odpovědi a výsledky rychlého i podrobného testu zájmů,</li>
-        <li>místo, odkud vybíráš školy (obec nebo poloha zařízení, pokud ji povolíš),</li>
-        <li>potřeba podpory ve škole, pokud ji v podrobném testu vyplníš,</li>
-        <li>drobná nastavení webu (například zobrazení výsledků nebo to, že ti už panel s podporou projektu jednou vyskočil).</li>
-      </ul>
+      <h2>Příjemci</h2>
       <p>
-        Slouží jen k tomu, aby web fungoval tak, jak sis vybral(a), proto k nim nepotřebujeme souhlas. Smažeš je
-        vymazáním dat webu v prohlížeči, výsledky testů i tlačítkem pro nový začátek přímo v testu.
-      </p>
-
-      <h2>Statistika návštěvnosti</h2>
-      <p>
-        Abychom věděli, co lidem pomáhá a co ne, vedeme vlastní anonymizovanou statistiku. Nepoužívá cookies ani nic
-        neukládá do tvého zařízení. U každého zobrazení stránky nebo kliknutí na důležitou funkci zaznamenáme:
-      </p>
-      <ul>
-        <li>adresu stránky, čas a typ akce (například spuštění testu, uložení školy, přidání termínu do kalendáře),</li>
-        <li>web, ze kterého jsi přišel (jen doménu), a případné označení kampaně v odkazu,</li>
-        <li>přibližnou polohu podle IP adresy (země, kraj, město), typ zařízení, prohlížeč, systém, šířku obrazovky a jazyk,</li>
-        <li>u testů obory, které ti vyšly, zvolené oblasti, kraj a dobu vyplňování, u vyhledávání hledaný výraz,</li>
-        <li>
-          jednosměrný otisk (hash) vytvořený z IP adresy, prohlížeče a data. Mění se každý den, takže z něj nejde
-          zjistit IP adresu ani tě poznat další den.
-        </li>
-      </ul>
-      <p>
-        Samotnou IP adresu neukládáme. Nikdy neposíláme statistikám tvé jméno, e-mail, přesnou polohu ani potřebu
-        podpory. Právním základem je náš oprávněný zájem na zlepšování webu (čl. 6 odst. 1 písm. f) GDPR).
-        Záznamy uchováváme bez časového omezení, abychom mohli porovnávat jednotlivé školní roky. Protože z nich nejde
-        poznat konkrétního člověka, nemůžeme tvé záznamy ani dohledat.
-      </p>
-
-      <h2>Kdo se k údajům dostane</h2>
-      <ul>
-        <li>
-          <strong>Cloudflare, Inc.</strong> provozuje servery a databázi, na kterých web běží. Jako každý hosting
-          technicky zpracovává IP adresu, aby ti mohl stránku doručit a chránit web před útoky. Cloudflare je zapojen do
-          rámce EU–USA pro ochranu osobních údajů (Data Privacy Framework).
-        </li>
-        <li>
-          <strong>OpenStreetMap Foundation</strong> (Spojené království) dodává mapové podklady. Když se ti zobrazí mapa,
-          prohlížeč si u ní stáhne obrázky mapy, a ona tak uvidí tvou IP adresu. Pro Spojené království platí rozhodnutí
-          EU o odpovídající ochraně.
-        </li>
-        <li>
-          <strong>Google, Facebook, Instagram, LinkedIn a weby škol</strong> dostanou údaje jen tehdy, když na jejich
-          odkaz sám klikneš (třeba „+ Google“ u dne otevřených dveří nebo navigace ke škole). Dál se řídí jejich
-          vlastními pravidly.
-        </li>
-      </ul>
-      <p>Písma, ikony i mapová knihovna se načítají přímo z našeho webu, ne od dalších firem.</p>
-
-      <h2>Přihlášení do administrace</h2>
-      <p>
-        Jen správce webu se přihlašuje do statistik. K tomu slouží jediná cookie, která je nezbytná pro přihlášení a
-        ostatních návštěvníků se netýká.
-      </p>
-
-      <h2>E-maily školám a odhlášení</h2>
-      <p>
-        Školám občas posíláme e-mail o projektu na kontaktní adresy z veřejného rejstříku škol. Když se někdo
-        z e-mailů odhlásí, uložíme si jeho adresu, čas a zdroj odhlášení, aby už další e-mail nedostal. Tento seznam
-        držíme, dokud e-maily posíláme (oprávněný zájem respektovat odhlášení).
+        Cloudflare, Inc. (hosting, předání do USA v rámci EU–US Data Privacy Framework) a OpenStreetMap Foundation
+        (mapové podklady, Spojené království).
       </p>
 
       <h2>Tvoje práva</h2>
       <p>
-        Máš právo na přístup ke svým údajům, jejich opravu nebo výmaz, omezení zpracování a právo vznést námitku proti
-        zpracování na základě oprávněného zájmu. Stačí napsat na <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>.
-        Pokud si myslíš, že s údaji zacházíme špatně, můžeš si stěžovat u
+        Máš právo na přístup, opravu, výmaz a omezení zpracování a právo vznést námitku. Ozvi se na
+        <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>. Stížnost můžeš podat
         <a href="https://uoou.gov.cz/" target="_blank" rel="noopener">Úřadu pro ochranu osobních údajů</a>.
-      </p>
-      <p>
-        Web je určený i žákům základních škol. Nic od tebe nechceme vyplňovat, nepotřebuješ účet a nemusíš nikomu dávat
-        souhlas.
       </p>
     </article>
   </section>
