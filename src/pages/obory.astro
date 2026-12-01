@@ -184,7 +184,7 @@ const metadata = {
     };
     type Marker = {
       addTo: (...args: [LeafletMap]) => Marker;
-      bindPopup: (...args: [string]) => Marker;
+      bindPopup: (...args: [string, { maxWidth?: number; autoPanPadding?: [number, number] }?]) => Marker;
       remove(): Marker;
     };
     type Leaflet = {
@@ -419,7 +419,12 @@ const metadata = {
           if (school.latitude === null || school.longitude === null) continue;
           const point: [number, number] = [school.latitude, school.longitude];
           points.push(point);
-          markers.push(leaflet.marker(point).bindPopup(`<strong>${escapeHtml(school.name)}</strong>`).addTo(map));
+          // The popup opens the school's page: its name and a button both link there.
+          const href = withBase(`/skoly/${encodeURIComponent(school.id)}/`);
+          const popup = `<a href="${href}" class="block font-bold leading-snug text-ink! hover:text-primary!">${escapeHtml(school.name)}</a>
+            ${school.address ? `<span class="mt-1 block text-xs text-muted-foreground">${escapeHtml(school.address)}</span>` : ""}
+            <a href="${href}" class="mt-2 inline-block rounded-full border border-ink/40 bg-sun px-3 py-1 text-xs font-bold text-ink! no-underline! hover:bg-primary hover:text-white!">Detail školy →</a>`;
+          markers.push(leaflet.marker(point).bindPopup(popup, { maxWidth: 230, autoPanPadding: [56, 40] }).addTo(map));
         }
         const missing = matching.length - points.length;
         if (mapStatus) mapStatus.textContent = missing > 0 ? `${pluralSchools(missing)} bez polohy na mapě.` : "";
