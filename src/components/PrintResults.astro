@@ -1,0 +1,42 @@
+---
+/**
+ * "Save as PDF / print" for quiz results: a button for the screen and a header that only appears on paper.
+ * The browser's print dialog does the rest (it offers "Uložit jako PDF"); the print styles in global.css keep only
+ * the results. Folded parts (<details>) open for the print and close again afterwards.
+ */
+type Props = { title: string; part: "button" | "header" };
+
+const { title, part } = Astro.props;
+---
+
+{part === "button" ? (
+  <button type="button" data-print-results class="btn-outline no-print">🖨️ Uložit do PDF / vytisknout</button>
+) : (
+  <div class="print-only mb-5 border-b-2 border-dashed border-ink/40 pb-3">
+    <p class="font-hand text-3xl font-bold leading-none text-ink">vyber<span class="text-primary">střední</span></p>
+    <p class="mt-2 text-xl font-extrabold text-ink">{title}</p>
+    <p class="text-sm text-muted-foreground"><span data-print-date></span> · jaknaskolu.cz/vyberstredni</p>
+  </div>
+)}
+
+<script>
+  const today = () => new Date().toLocaleDateString("cs-CZ", { day: "numeric", month: "long", year: "numeric" });
+  let opened: HTMLDetailsElement[] = [];
+
+  const preparePrint = () => {
+    for (const element of document.querySelectorAll("[data-print-date]")) element.textContent = `Výsledek ze dne ${today()}`;
+    opened = [...document.querySelectorAll<HTMLDetailsElement>("main details:not([open])")];
+    for (const details of opened) details.open = true;
+  };
+  const restoreAfterPrint = () => {
+    for (const details of opened) details.open = false;
+    opened = [];
+  };
+
+  // Module scripts run once per page load; the listeners cover the button and Ctrl+P alike.
+  window.addEventListener("beforeprint", preparePrint);
+  window.addEventListener("afterprint", restoreAfterPrint);
+  document.addEventListener("click", (event) => {
+    if (event.target instanceof Element && event.target.closest("[data-print-results]")) window.print();
+  });
+</script>

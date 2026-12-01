@@ -6,7 +6,7 @@ const currentPath = Astro.url.pathname;
 const isActive = (href: string) => currentPath.startsWith(withBase(href));
 ---
 
-<nav class="fixed top-0 z-50 w-full border-b-2 border-dashed border-[#c9d8ea] bg-background/90 backdrop-blur-md" aria-label="Hlavní navigace">
+<nav class="no-print fixed top-0 z-50 w-full border-b-2 border-dashed border-[#c9d8ea] bg-background/90 backdrop-blur-md" aria-label="Hlavní navigace">
   <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-3 lg:px-8">
     <a href={withBase("/")} class="font-hand text-[2.1rem] font-bold leading-none text-ink" aria-label={siteConfig.name}>
       vyber<span class="text-primary">střední</span>

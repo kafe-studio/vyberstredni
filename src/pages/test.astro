@@ -4,6 +4,7 @@ export const prerender = true;
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Character, { type CharacterName } from "../components/Character.astro";
 import QuizVariantSwitch from "../components/QuizVariantSwitch.astro";
+import PrintResults from "../components/PrintResults.astro";
 import { siteConfig } from "../config/site";
 import { QUESTIONS as questions } from "../lib/quiz-questions";
 import { REGIONS } from "../lib/regions";
@@ -29,7 +30,7 @@ const stepBackgrounds = Array.from({ length: totalSteps }, (_, index) => backgro
 <BaseLayout {metadata} showQuizBanner={false}>
   <section class="px-6 pb-20 pt-28 md:pt-32">
     <div class="mx-auto max-w-2xl">
-      <header class="mb-8 text-center">
+      <header class="no-print mb-8 text-center">
         <span class="sticker-note -rotate-2 bg-lime">6 otázek, zabere to asi 2 minuty</span>
         <h1 class="mt-4 text-4xl font-extrabold md:text-5xl">Test zájmů</h1>
         <p class="mt-3 text-muted-foreground">Žádné šprtání, žádné špatné odpovědi. Prostě klikej, co tě láká.</p>
@@ -39,7 +40,7 @@ const stepBackgrounds = Array.from({ length: totalSteps }, (_, index) => backgro
           </a>
         </p>
       </header>
-      <QuizVariantSwitch current="quick" />
+      <div class="no-print"><QuizVariantSwitch current="quick" /></div>
 
       <div class="relative">
       <div id="step-companions" class="pointer-events-none absolute -right-60 bottom-0 hidden w-52 xl:block" aria-hidden="true">
@@ -127,26 +128,36 @@ const stepBackgrounds = Array.from({ length: totalSteps }, (_, index) => backgro
       </div>
 
       <div id="results" class="scroll-mt-24" hidden>
+        <PrintResults part="header" title="Test zájmů – rychlý: výsledek" />
+        <div id="shared-banner" class="no-print mb-4 -rotate-1 rounded-[4px] border-2 border-ink bg-sun p-4 text-sm font-semibold text-ink shadow-paper" hidden>
+          👀 Díváš se na výsledek, který ti někdo poslal.
+          <a class="ml-1 text-primary underline" href={withBase("/test/")}>Udělej si vlastní test →</a>
+        </div>
         <div class="track-card relative overflow-hidden bg-lilac p-6 md:p-8 md:pr-56">
           <div class="pointer-events-none absolute -bottom-6 -right-6 hidden w-56 md:block" aria-hidden="true">
             <Character name="duo-hoodie-bun" class="w-full" />
           </div>
           <span class="sticker-note -rotate-2 bg-sun">Hotovo!</span>
           <h2 class="mt-3 text-3xl font-extrabold">Tohle tě nejvíc baví</h2>
-          <p id="interest-hint" class="mt-2 text-sm text-muted-foreground" aria-live="polite" hidden>
+          <p id="interest-hint" class="no-print mt-2 text-sm text-muted-foreground" aria-live="polite" hidden>
             Klepnutím zájem vypneš nebo zapneš – obory a školy se hned přepočítají.
           </p>
           <div id="top-interests" class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Tvoje zájmy – přepínače"></div>
           <p id="results-note" class="mt-4 text-sm text-muted-foreground"></p>
-          <div id="track-hint" class="mt-4 rounded-[3px] bg-sun/60 p-4 text-sm font-semibold text-ink" hidden>
+          <div id="track-hint" class="no-print mt-4 rounded-[3px] bg-sun/60 p-4 text-sm font-semibold text-ink" hidden>
             <p id="track-hint-text"></p>
             <button id="switch-track" type="button" class="btn-primary mt-3 px-4 py-2 text-sm">Ukázat všechny typy škol</button>
           </div>
-          <div class="mt-5 flex flex-wrap gap-3">
+          <div class="no-print mt-5 flex flex-wrap gap-3">
+            <button id="share-results" type="button" class="btn-primary">🔗 Sdílet výsledek</button>
+            <PrintResults part="button" title="Test zájmů – rychlý" />
             <button id="edit-answers" type="button" class="btn-outline">Změnit odpovědi</button>
             <button id="restart" type="button" class="btn-outline">🔄 Začít úplně od nuly</button>
           </div>
-          <p class="mt-3 text-xs text-muted-foreground">Odpovědi i bydliště si pamatuje jen tvůj prohlížeč, dokud je nesmažeš.</p>
+          <p id="share-status" class="no-print mt-3 text-sm font-semibold text-ink" aria-live="polite"></p>
+          <p class="no-print mt-3 text-xs text-muted-foreground">
+            Odpovědi i bydliště si pamatuje jen tvůj prohlížeč, dokud je nesmažeš. Sdílený odkaz obsahuje jen odpovědi z testu – ne bydliště, polohu ani potřebu podpory.
+          </p>
         </div>
 
         <section id="recommended-programs" class="mt-10" hidden>
@@ -157,7 +168,7 @@ const stepBackgrounds = Array.from({ length: totalSteps }, (_, index) => backgro
 
         <div class="mb-4 mt-10 flex flex-wrap items-end justify-between gap-3">
           <h2 class="text-2xl font-extrabold">Školy, které by ti mohly sednout</h2>
-          <label class="flex items-center gap-2 text-sm">
+          <label class="no-print flex items-center gap-2 text-sm">
             <span class="font-medium text-muted-foreground">Řadit podle</span>
             <select id="results-sort" class="rounded-[6px] border-2 border-ink/60 bg-card px-2 py-1.5 font-semibold text-foreground">
               {resultSorts.map((key) => <option value={key}>{sortLabels[key]}</option>)}
@@ -165,7 +176,8 @@ const stepBackgrounds = Array.from({ length: totalSteps }, (_, index) => backgro
           </label>
         </div>
         <div id="recommendations" class="space-y-4"></div>
-        <button id="more-results" type="button" class="btn-outline mt-6 w-full" hidden>Zobrazit další školy</button>
+        <button id="more-results" type="button" class="no-print btn-outline mt-6 w-full" hidden>Zobrazit další školy</button>
+        <p id="results-print-more" class="print-only mt-4 text-sm text-muted-foreground"></p>
         <p class="mt-8 text-xs leading-5 text-muted-foreground">
           Orientační doporučení podle oborů zapsaných v rejstříku MŠMT, nejde o psychologický test ani odhad šance na přijetí.
           Vzdálenost je vzdušnou čarou. Otevření oboru a přijímací podmínky si ověř na webu školy.
@@ -194,6 +206,8 @@ const stepBackgrounds = Array.from({ length: totalSteps }, (_, index) => backgro
     import { isInCzechRepublic } from "../lib/regions";
     import { supportLabels } from "../lib/special-needs";
     import { clearQuiz, clearResultsView, loadQuiz, loadResultsView, saveQuiz, saveResultsView, type SavedHome } from "../lib/quiz-storage";
+    import { decodeQuickAnswers, encodeQuickAnswers, shareLink, sharedParam, shareUrl } from "../lib/share-results";
+    import type { SavedQuiz } from "../lib/quiz-storage";
     import { clickedSchoolLink } from "../lib/return-link";
     import { tuitionChipHtml } from "../lib/tuition";
     import { localToday, openDayChipHtml } from "../lib/school-extras";
@@ -228,6 +242,10 @@ const stepBackgrounds = Array.from({ length: totalSteps }, (_, index) => backgro
       const moreButton = document.getElementById("more-results") as HTMLButtonElement | null;
 
       const answers = new Map<string, string>();
+      // A result someone shared: shown as is and never saved, so it cannot overwrite the visitor's own quiz.
+      const sharedValue = sharedParam();
+      const sharedAnswers = sharedValue ? decodeQuickAnswers(sharedValue) : null;
+      const sharedView = sharedAnswers !== null;
       let currentStep = 0;
       let home: SavedHome | null = null;
       // Whether the results were shown for the current answers; restored results reopen on the next visit.
@@ -284,6 +302,7 @@ const stepBackgrounds = Array.from({ length: totalSteps }, (_, index) => backgro
 
       /** Stores the quiz in this browser until the student resets it. */
       const persist = () => {
+        if (sharedView) return;
         if (answers.size === 0 && !home) {
           clearQuiz();
         } else {
@@ -597,10 +616,16 @@ const stepBackgrounds = Array.from({ length: totalSteps }, (_, index) => backgro
         const next = ranked.slice(shown, shown + PAGE_SIZE);
         recommendationsList.insertAdjacentHTML("beforeend", next.map((school) => renderCard(school)).join(""));
         shown += next.length;
+        const remaining = ranked.length - shown;
         if (moreButton) {
-          const remaining = ranked.length - shown;
           moreButton.hidden = remaining <= 0;
           moreButton.textContent = `Zobrazit další školy (${remaining})`;
+        }
+        const printMore = document.getElementById("results-print-more");
+        if (printMore) {
+          printMore.textContent = remaining > 0
+            ? `Vytištěno ${shown} škol z ${ranked.length}. Celý seznam najdeš na jaknaskolu.cz/vyberstredni/test/.`
+            : "";
         }
       };
 
@@ -816,8 +841,7 @@ const stepBackgrounds = Array.from({ length: totalSteps }, (_, index) => backgro
       resetQuizButton?.addEventListener("click", resetQuiz);
 
       /** Restores the saved quiz: answers, home, commute limit, and the results if they were shown. */
-      const restore = () => {
-        const saved = loadQuiz();
+      const restore = (saved: SavedQuiz | null = loadQuiz()) => {
         if (!saved) return false;
         for (const [questionId, value] of Object.entries(saved.answers)) {
           const step = steps.find((item) => item.dataset.question === questionId);
@@ -879,8 +903,23 @@ const stepBackgrounds = Array.from({ length: totalSteps }, (_, index) => backgro
         return true;
       };
 
-      const restored = restore();
-      if (!startFromHomepage() && !restored) showStep(0, false);
+      const shareStatus = document.getElementById("share-status");
+      document.getElementById("share-results")?.addEventListener("click", () => {
+        if (shareStatus) shareStatus.textContent = "";
+        void shareLink("Můj výsledek – Test zájmů", shareUrl(encodeQuickAnswers(Object.fromEntries(answers)))).then((message) => {
+          if (shareStatus) shareStatus.textContent = message;
+        });
+      });
+
+      if (sharedAnswers) {
+        // Someone else's answers: no editing or resetting here (that would touch the visitor's own quiz).
+        document.getElementById("shared-banner")?.removeAttribute("hidden");
+        for (const id of ["edit-answers", "restart", "reset-quiz"]) document.getElementById(id)?.setAttribute("hidden", "");
+        restore({ answers: sharedAnswers, home: null, maxDistance: "", completed: true, offInterests: [] });
+      } else {
+        const restored = restore();
+        if (!startFromHomepage() && !restored) showStep(0, false);
+      }
     });
   </script>
 </BaseLayout>

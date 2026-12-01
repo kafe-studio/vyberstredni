@@ -3,6 +3,7 @@ export const prerender = true;
 
 import BaseLayout from "../layouts/BaseLayout.astro";
 import QuizVariantSwitch from "../components/QuizVariantSwitch.astro";
+import PrintResults from "../components/PrintResults.astro";
 import { REGIONS } from "../lib/regions";
 import { withBase } from "../lib/urls";
 import { sortLabels } from "../lib/school-sort";
@@ -22,12 +23,12 @@ const metadata = {
   <meta slot="head" name="robots" content="noindex, nofollow" />
   <section class="px-6 pb-20 pt-28 md:pt-32">
     <div class="mx-auto max-w-3xl">
-      <header class="mb-8 text-center">
+      <header class="no-print mb-8 text-center">
         <span class="sticker-note -rotate-2 bg-peach">Zabere to asi 5–8 minut</span>
         <h1 class="mt-4 text-4xl font-extrabold md:text-5xl">Podrobný test zájmů</h1>
         <p class="mt-3 text-muted-foreground">Ohodnoť konkrétní činnosti. Na konci uvidíš obory, které je opravdu učí, a proč ti vyšly.</p>
       </header>
-      <QuizVariantSwitch current="detailed" />
+      <div class="no-print"><QuizVariantSwitch current="detailed" /></div>
 
       <div id="pilot-quiz" class="track-card scroll-mt-24 p-6 md:p-8">
         <div class="mb-6">
@@ -49,15 +50,25 @@ const metadata = {
       </div>
 
       <div id="pilot-results" class="scroll-mt-24" hidden>
+        <PrintResults part="header" title="Podrobný test zájmů: výsledek" />
+        <div id="pilot-shared-banner" class="no-print mb-4 -rotate-1 rounded-[4px] border-2 border-ink bg-sun p-4 text-sm font-semibold text-ink shadow-paper" hidden>
+          👀 Díváš se na výsledek, který ti někdo poslal.
+          <a class="ml-1 text-primary underline" href={withBase("/test-pilot/")}>Udělej si vlastní test →</a>
+        </div>
         <div class="track-card bg-lilac p-6 md:p-8">
           <span class="sticker-note -rotate-2 bg-sun">Hotovo!</span>
           <h2 class="mt-3 text-3xl font-extrabold">Obory, které ti můžou sednout</h2>
           <div id="pilot-status" class="mt-3 text-sm"></div>
-          <div class="mt-5 flex flex-wrap gap-3">
+          <div class="no-print mt-5 flex flex-wrap gap-3">
+            <button id="pilot-share" type="button" class="btn-primary">🔗 Sdílet výsledek</button>
+            <PrintResults part="button" title="Podrobný test zájmů" />
             <button id="pilot-edit" type="button" class="btn-outline">Změnit odpovědi</button>
             <button id="pilot-restart" type="button" class="btn-outline">🔄 Začít znovu</button>
           </div>
-          <p class="mt-3 text-xs text-muted-foreground">Odpovědi si pamatuje jen tvůj prohlížeč.</p>
+          <p id="pilot-share-status" class="no-print mt-3 text-sm font-semibold text-ink" aria-live="polite"></p>
+          <p class="no-print mt-3 text-xs text-muted-foreground">
+            Odpovědi si pamatuje jen tvůj prohlížeč. Sdílený odkaz obsahuje jen odpovědi z testu – ne bydliště, polohu ani potřebu podpory.
+          </p>
         </div>
 
         <ol id="pilot-tips" class="mt-8 space-y-4"></ol>
@@ -78,7 +89,7 @@ const metadata = {
         <section id="pilot-offers-section" class="mt-10">
           <h2 class="text-2xl font-extrabold">Kde se dá studovat</h2>
           <p class="mt-1 text-sm text-muted-foreground">Školy s doporučenými obory. Nejdřív ty s oborem, který ti sedí nejvíc, pak podle vzdálenosti.</p>
-          <div class="mt-4 grid gap-3 rounded-[4px] border border-border bg-card p-4 sm:grid-cols-2">
+          <div class="no-print mt-4 grid gap-3 rounded-[4px] border border-border bg-card p-4 sm:grid-cols-2">
             <label class="block text-sm">
               <span class="mb-1 block font-medium">Kraj</span>
               <select id="pilot-region" class="w-full rounded-[6px] border-2 border-ink/60 bg-white px-2 py-2">
@@ -121,7 +132,7 @@ const metadata = {
           </div>
           <div class="mt-4 flex flex-wrap items-end justify-between gap-3">
             <p id="pilot-offers-note" class="text-sm text-muted-foreground" aria-live="polite"></p>
-            <label class="flex items-center gap-2 text-sm">
+            <label class="no-print flex items-center gap-2 text-sm">
               <span class="font-medium text-muted-foreground">Řadit podle</span>
               <select id="pilot-sort" class="rounded-[6px] border-2 border-ink/60 bg-card px-2 py-1.5 font-semibold text-foreground">
                 {OFFER_SORTS.map((key) => <option value={key}>{sortLabels[key]}</option>)}
@@ -129,7 +140,8 @@ const metadata = {
             </label>
           </div>
           <ul id="pilot-offers" class="mt-3 space-y-4"></ul>
-          <button id="pilot-more" type="button" class="btn-outline mt-4 w-full" hidden>Zobrazit další školy</button>
+          <button id="pilot-more" type="button" class="no-print btn-outline mt-4 w-full" hidden>Zobrazit další školy</button>
+          <p id="pilot-print-more" class="print-only mt-3 text-sm text-muted-foreground"></p>
         </section>
 
         <p class="mt-10 text-xs leading-5 text-muted-foreground">
@@ -202,7 +214,16 @@ const metadata = {
       type Grid,
       type SkillArea,
     } from "../lib/pilot/skills";
-    import { clearPilotState, emptyPilotState, loadPilotState, savePilotState, type PilotState } from "../lib/pilot/storage";
+    import {
+      clearPilotState,
+      decodePilotShare,
+      emptyPilotState,
+      encodePilotShare,
+      loadPilotState,
+      savePilotState,
+      type PilotState,
+    } from "../lib/pilot/storage";
+    import { shareLink, sharedParam, shareUrl } from "../lib/share-results";
     import towns from "../data/towns.json";
 
     type Step =
@@ -229,10 +250,16 @@ const metadata = {
       if (!quiz || !results || !stepBox || !(backButton instanceof HTMLButtonElement) || !(nextButton instanceof HTMLButtonElement)) return;
       if (!(skipButton instanceof HTMLButtonElement)) return;
 
-      let state: PilotState = loadPilotState() ?? emptyPilotState();
+      // A result someone shared: shown as is and never saved, so it cannot overwrite the visitor's own quiz.
+      const sharedValue = sharedParam();
+      const sharedState = sharedValue ? decodePilotShare(sharedValue) : null;
+      const sharedView = sharedState !== null;
+      let state: PilotState = sharedState ?? loadPilotState() ?? emptyPilotState();
       let index = 0;
 
-      const save = () => savePilotState(state);
+      const save = () => {
+        if (!sharedView) savePilotState(state);
+      };
       const loadData = () => Promise.all([
         loadSchools(),
         loadSchoolPrograms(),
@@ -493,8 +520,8 @@ const metadata = {
       };
 
       const statusHtml = (result: ProgramRecommendation) => {
-        const refineButton = `<button type="button" data-refine class="btn-primary mt-3 px-4 py-2 text-sm">Upřesnit odpovědi</button>`;
-        const catalog = `<a class="btn-outline mt-3 px-4 py-2 text-sm" href="${withBase("/obory/")}">Procházet katalog oborů</a>`;
+        const refineButton = `<button type="button" data-refine class="no-print btn-primary mt-3 px-4 py-2 text-sm">Upřesnit odpovědi</button>`;
+        const catalog = `<a class="no-print btn-outline mt-3 px-4 py-2 text-sm" href="${withBase("/obory/")}">Procházet katalog oborů</a>`;
         if (result.status === "none") {
           return `<div class="rounded-[3px] bg-sun/60 p-4 font-semibold text-ink"><p>Máme málo podkladů pro dobrý tip. Ohodnoť víc činností nebo přidej další oblast – případně projdi katalog.</p><div class="flex flex-wrap gap-3">${refineButton}${catalog}</div></div>`;
         }
@@ -611,6 +638,12 @@ const metadata = {
         const remaining = offers.length - shownOffers;
         moreButton.hidden = remaining <= 0;
         moreButton.textContent = `Zobrazit další školy (${remaining})`;
+        const printMore = document.getElementById("pilot-print-more");
+        if (printMore) {
+          printMore.textContent = remaining > 0
+            ? `Vytištěno ${shownOffers} škol z ${offers.length}. Celý seznam najdeš na jaknaskolu.cz/vyberstredni/test-pilot/.`
+            : "";
+        }
       };
 
       const renderOffers = () => {
@@ -800,6 +833,20 @@ const metadata = {
         renderStep();
         quiz.scrollIntoView({ behavior: "smooth", block: "start" });
       });
+
+      const shareStatus = document.getElementById("pilot-share-status");
+      document.getElementById("pilot-share")?.addEventListener("click", () => {
+        if (shareStatus) shareStatus.textContent = "";
+        void shareLink("Můj výsledek – Podrobný test zájmů", shareUrl(encodePilotShare(state))).then((message) => {
+          if (shareStatus) shareStatus.textContent = message;
+        });
+      });
+      if (sharedView) {
+        // Someone else's answers: no editing or resetting here (that would touch the visitor's own quiz).
+        document.getElementById("pilot-shared-banner")?.removeAttribute("hidden");
+        document.getElementById("pilot-edit")?.setAttribute("hidden", "");
+        document.getElementById("pilot-restart")?.setAttribute("hidden", "");
+      }
 
       if (state.completed) {
         index = flow().length - 1;

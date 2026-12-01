@@ -298,3 +298,21 @@ html.reveal-ready .reveal.active {
     padding: 1.5rem;
   }
 }
+
+/*
+ * Printing / "Uložit jako PDF": only the content, on white paper. Site chrome (menu, footer, support panel) and
+ * anything marked .no-print is left out; cards stay whole on a page and keep their playful stickers.
+ */
+@media print {
+  @page { margin: 14mm 12mm; }
+  html, body { background: #fff !important; }
+  body { font-size: 11pt; }
+  .notebook-margin, #support, .no-print { display: none !important; }
+  main section { padding-top: 0 !important; padding-bottom: 0 !important; }
+  .school-card, .track-card, .print-keep { break-inside: avoid; box-shadow: none !important; transform: none !important; }
+  .school-card::before { display: none; }
+  a { color: inherit !important; text-decoration: none !important; }
+  details > summary { list-style: none; }
+  .print-only { display: block !important; }
+}
+.print-only { display: none; }
