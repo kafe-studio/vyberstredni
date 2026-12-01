@@ -18,7 +18,7 @@ export default defineConfig({
   }),
   integrations: [
     // The pilot quiz is not public yet: keep it out of the sitemap (the page itself is noindex).
-    sitemap({ filter: (page) => !page.includes("/test-pilot/") }),
+    sitemap({ filter: (page) => !page.includes("/podrobnytest/") }),
     icon(),
   ],
   markdown: {

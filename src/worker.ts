@@ -1,5 +1,6 @@
 import { handle } from "@astrojs/cloudflare/handler";
 import { ONE_CLICK_UNSUBSCRIBE_PATH, handleOneClickUnsubscribe } from "./lib/unsubscribe";
+import { movedPageRedirect } from "./lib/moved-pages";
 
 const PRIMARY_HOST = "jaknaskolu.cz";
 const BASE_PATH = "/vyberstredni";
@@ -19,6 +20,8 @@ const redirectFor = (url: URL): string | null => {
 export default {
   fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const moved = movedPageRedirect(url);
+    if (moved) return Response.redirect(moved, 301);
     const target = redirectFor(url);
     if (target) return Response.redirect(target, 301);
     if (url.pathname === ONE_CLICK_UNSUBSCRIBE_PATH) return handleOneClickUnsubscribe(request);

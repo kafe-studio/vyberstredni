@@ -45,5 +45,5 @@ export const siteConfig = {
   ],
   quizLink: { text: "Test zájmů", href: "/test/" },
   /** The longer quiz built on concrete activities, next to the main quiz button. */
-  detailedQuizLink: { text: "Podrobný test", href: "/test-pilot/" },
+  detailedQuizLink: { text: "Podrobný test", href: "/podrobnytest/" },
 };

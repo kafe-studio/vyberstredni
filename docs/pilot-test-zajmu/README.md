@@ -1,7 +1,7 @@
 # Pilotní verze testu zájmů
 
-Neveřejná stránka `/vyberstredni/test-pilot/` (noindex, mimo sitemapu, nikde neodkázaná). Veřejný test
-`/vyberstredni/test/` zůstává beze změny. Logika je v `src/lib/pilot/`, stránka v `src/pages/test-pilot.astro`.
+Stránka `/vyberstredni/podrobnytest/` (dříve `/test-pilot/`, přesměrováno; zatím noindex a mimo sitemapu, odkázaná z menu). Veřejný test
+`/vyberstredni/test/` zůstává beze změny. Logika je v `src/lib/pilot/`, stránka v `src/pages/podrobnytest.astro`.
 
 ## Co se oproti současné verzi mění
 
