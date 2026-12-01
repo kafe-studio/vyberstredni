@@ -32,26 +32,5 @@
       "database_name": "vyberstredni",
       "database_id": "dd30d9b9-b8c3-43e0-8b30-c21a7ad480cc"
     }
-  ],
-  "env": {
-    // Private preview for the author (Worker "vyberstredni-preview"), unlisted and noindex via a zone rule.
-    // Build and deploy: CLOUDFLARE_ENV=preview npm run build && npx wrangler deploy
-    // Its own database, so preview visits never reach the production statistics.
-    "preview": {
-      "routes": [{ "pattern": "jaknaskolu.georgeduckling.com", "custom_domain": true }],
-      "ratelimits": [
-        {
-          "name": "LOGIN_RATE_LIMITER",
-          "namespace_id": "4202",
-          "simple": { "limit": 5, "period": 60 }
-        }
-      ],
-      "d1_databases": [
-        {
-          "binding": "DB",
-          "database_name": "vyberstredni-preview"
-        }
-      ]
-    }
-  }
+  ]
 }
