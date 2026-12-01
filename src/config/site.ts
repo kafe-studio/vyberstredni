@@ -12,7 +12,9 @@ export const siteConfig = {
   ogImage: "/og-image.png",
   phone: "+420 739 238 874",
   email: "kacirek.jiri@gmail.com",
-  address: "",
+  /** Postal address of the operator (a private person, non-commercial project, no IČO for this site). */
+  address: "Šlikova 1220/47, 169 00 Praha 6",
+  privacyLink: { text: "Ochrana osobních údajů", href: "/ochrana-udaju/" },
   /** Donation account; the QR image (QR Platba) encodes the same IBAN. */
   support: {
     account: "670100-2232934629/6210",

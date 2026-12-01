@@ -52,7 +52,11 @@ const { showQuizBanner = true } = Astro.props;
       <address class="not-italic" aria-labelledby="footer-contact-heading">
         <h2 id="footer-contact-heading" class="text-xs font-bold uppercase tracking-widest text-white/50">Kontakt</h2>
         <ul class="mt-4 space-y-2 text-sm">
-          <li class="font-semibold text-white">{siteConfig.author}</li>
+          <li>
+            <span class="block font-semibold text-white">{siteConfig.author}</span>
+            <span class="block text-white/70">{siteConfig.address}</span>
+            <span class="block text-xs text-white/50">nekomerční projekt fyzické osoby</span>
+          </li>
           <li>
             <a href={siteConfig.operator.url} target="_blank" rel="noopener" class="text-sun hover:underline">{siteConfig.operator.name}</a>
           </li>
@@ -100,7 +104,8 @@ const { showQuizBanner = true } = Astro.props;
     </div>
     <div class="border-t border-white/10 px-6 py-5 text-center text-xs text-white/50">
       &copy; {new Date().getFullYear()} {siteConfig.author}, <a href={siteConfig.operator.url} target="_blank" rel="noopener" class="underline hover:text-white">{siteConfig.operator.name}</a> · Data: MŠMT, CERMAT, ČŠI, ČÚZK ·
-      Ilustrace: <a href="https://www.freepik.com" target="_blank" rel="noopener" class="underline hover:text-white">Designed by Freepik</a>
+      Ilustrace: <a href="https://www.freepik.com" target="_blank" rel="noopener" class="underline hover:text-white">Designed by Freepik</a> ·
+      <a href={withBase(siteConfig.privacyLink.href)} class="underline hover:text-white">{siteConfig.privacyLink.text}</a>
     </div>
   </div>
 </footer>

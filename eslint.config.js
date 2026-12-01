@@ -8,7 +8,7 @@ import globals from "globals";
 /** @type {import("eslint").Linter.Config[]} */
 export default [
   {
-    ignores: ["dist/**", ".astro/**", "node_modules/**"],
+    ignores: ["dist/**", ".astro/**", "node_modules/**", "public/vendor/**"],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

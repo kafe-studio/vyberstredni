@@ -5,6 +5,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Character from "../components/Character.astro";
 import { currentProgramGroups, schoolSnapshotDate, schoolSource } from "../data/schools";
 import { programLevel } from "../lib/interest-test";
+import { withBase } from "../lib/urls";
 import { REGIONS } from "../lib/regions";
 
 /** Plain-language label for the level letter (and gymnázium length) in a program code. */
@@ -151,8 +152,8 @@ const metadata = {
     </div>
   </section>
 
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href={withBase("/vendor/leaflet-1.9.4/leaflet.css")} />
+  <script is:inline src={withBase("/vendor/leaflet-1.9.4/leaflet.js")}></script>
   <div id="program-data" data-programs={JSON.stringify(programCatalog)} hidden></div>
   <script>
     import { withBase } from "../lib/urls";
