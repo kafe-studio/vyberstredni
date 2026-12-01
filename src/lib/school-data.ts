@@ -28,6 +28,10 @@ export type SchoolSummary = {
   longitude: number | null;
   /** Announced open days as ISO dates, sorted; past ones are filtered out in the browser. */
   openDays: string[];
+  /** The school's own wording about its open days when it says more than the dates (times, registration), else "". */
+  openDaysNote: string;
+  /** "web" when the open days come from the school's website instead of its Infoabsolvent card, else "". */
+  openDaysSource: string;
 };
 
 export type CatalogProgram = { code: string; name: string; isPhasingOut: boolean };

@@ -12,7 +12,14 @@ export type AdmissionInfo = {
   criteria: string[] | null;
 };
 
-export type OpenDays = { text: string; dates: string[] };
+export type OpenDays = {
+  text: string;
+  dates: string[];
+  /** "web" when the dates come from the school's own website (its card announced none still to come). */
+  source?: string;
+  /** The page on the school's website where the dates were found. */
+  url?: string;
+};
 
 export type SchoolExtras = {
   redIzo: string;

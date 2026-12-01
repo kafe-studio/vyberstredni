@@ -37,7 +37,7 @@ export const pageKindOf = (path: string): PageKind => {
 /** Actions shown inside a journey next to the page they happened on. */
 const JOURNEY_ACTIONS = new Set([
   "quiz_start", "quiz_complete", "quiz_reset", "detail_start", "detail_complete", "detail_reset",
-  "share", "print", "shared_open", "search", "directions", "favorite", "outbound", "program_view",
+  "share", "print", "shared_open", "calendar", "search", "directions", "favorite", "outbound", "program_view",
 ]);
 
 const MAX_SECONDS = 3600;

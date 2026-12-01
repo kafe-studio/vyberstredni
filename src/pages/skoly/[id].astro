@@ -202,9 +202,33 @@ const metadata = {
             <p id="open-days-past" class="mt-2 text-sm text-muted-foreground" hidden>
               Ohlášené dny otevřených dveří už proběhly. Další termíny najdeš na webu školy.
             </p>
+            {extras.openDays.dates.length > 0 && (
+              <div
+                id="open-days-calendar"
+                class="mt-3 flex flex-wrap items-center gap-2 text-sm"
+                data-calendar-school={JSON.stringify({
+                  id: school.id,
+                  name: school.name,
+                  address: school.address,
+                  website: school.website,
+                  openDays: extras.openDays.dates,
+                  openDaysNote: openDaysNote(extras.openDays) ?? "",
+                  openDaysSource: extras.openDays.source ?? "",
+                })}
+                hidden
+              >
+                <span class="font-semibold">Do kalendáře:</span>
+                <a id="open-days-google" href="https://calendar.google.com/calendar/" class="rounded-full border border-ink/30 bg-card px-3 py-1 font-semibold hover:bg-sun" target="_blank" rel="noopener">📅 Google Kalendář</a>
+                <button id="open-days-ics" type="button" class="rounded-full border border-ink/30 bg-card px-3 py-1 font-semibold hover:bg-sun">⬇️ Stáhnout .ics</button>
+              </div>
+            )}
             <p class="mt-3 text-xs leading-5 text-muted-foreground">
-              Údaje nahlásila škola na <a class="underline" href={infoabsolventCardUrl} target="_blank" rel="noreferrer">Infoabsolvent.cz (NPI ČR)</a>, staženo {extrasFetchedLabel}.
-              Čas a případnou registraci ověř na webu školy.
+              {extras.openDays.source === "web" ? (
+                <>Termíny jsme našli na <a class="underline" href={extras.openDays.url} target="_blank" rel="noreferrer">webu školy</a>, staženo {extrasFetchedLabel} – Infoabsolvent.cz žádný nadcházející neuvádí.</>
+              ) : (
+                <>Údaje nahlásila škola na <a class="underline" href={infoabsolventCardUrl} target="_blank" rel="noreferrer">Infoabsolvent.cz (NPI ČR)</a>, staženo {extrasFetchedLabel}.</>
+              )}
+              {" "}Čas a případnou registraci ověř na webu školy.
             </p>
           </section>
         )}
@@ -568,6 +592,7 @@ const metadata = {
     import { tuitionBadge } from "../../lib/tuition";
     import { enableWageChartHover } from "../../lib/wage-chart-hover";
     import { localToday } from "../../lib/school-extras";
+    import { downloadIcs, googleCalendarUrl, icsCalendar, openDayEvents, type CalendarSchool } from "../../lib/calendar";
 
     enableWageChartHover();
 
@@ -823,6 +848,24 @@ const metadata = {
         upcoming[0]?.classList.replace("bg-card", "bg-sun");
         const pastNote = document.getElementById("open-days-past");
         if (pastNote) pastNote.hidden = upcoming.length > 0;
+      }
+      // Calendar links for the upcoming open days: Google for the next one, an .ics file with all of them.
+      const calendarBox = document.getElementById("open-days-calendar");
+      const calendarData = calendarBox?.dataset.calendarSchool;
+      if (calendarBox && calendarData) {
+        const calendarSchool: CalendarSchool = JSON.parse(calendarData);
+        const events = openDayEvents([calendarSchool], localToday());
+        const googleLink = document.getElementById("open-days-google");
+        if (events[0] && googleLink instanceof HTMLAnchorElement) {
+          calendarBox.hidden = false;
+          googleLink.href = googleCalendarUrl(events[0]);
+          if (events.length > 1) googleLink.textContent = "📅 Google Kalendář (nejbližší)";
+          googleLink.addEventListener("click", () => track("calendar", { kind: "google", where: "detail" }));
+          document.getElementById("open-days-ics")?.addEventListener("click", () => {
+            track("calendar", { kind: "ics", where: "detail", events: events.length });
+            downloadIcs(icsCalendar(events, `Den otevřených dveří – ${calendarSchool.name}`), `den-otevrenych-dveri-${calendarSchool.id}.ics`);
+          });
+        }
       }
       googleDirections?.addEventListener("click", () => track("directions", { fromHome: homeKnown }));
       selectA?.addEventListener("change", renderComparison);

@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-11-24",
+ "fetchedAt": "2026-12-01",
  "sources": {
   "infoabsolvent": {
    "label": "Infoabsolvent.cz (NPI ČR)",
@@ -186,6 +186,7 @@
     "dates": [
      "2026-11-21",
      "2026-12-10",
+     "2027-01-07",
      "2027-01-16",
      "2027-01-21"
     ]
@@ -437,8 +438,12 @@
   "msmt-151038546": {
    "redIzo": "651037026",
    "openDays": {
-    "text": "říjen 2026_termíny na wwww.acga.cz, listopad 2026_termíny na wwww.acga.cz, leden 2026_termíny na wwww.acga.cz",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-07"
+    ],
+    "source": "web",
+    "url": "http://www.gymnazium-amazon.cz/pro-zajemce/den-otevrenych-dveri"
    },
    "admissions": {
     "79-41-K/41": {
@@ -633,8 +638,12 @@
   "msmt-110036514": {
    "redIzo": "600005305",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-02"
+    ],
+    "source": "web",
+    "url": "http://www.praha.educanet.cz"
    },
    "admissions": {
     "79-41-K/41": {
@@ -812,7 +821,19 @@
   },
   "msmt-250002043": {
    "redIzo": "691018782",
-   "openDays": null,
+   "openDays": {
+    "text": "",
+    "dates": [
+     "2026-12-02",
+     "2026-12-03",
+     "2026-12-07",
+     "2026-12-09",
+     "2026-12-14",
+     "2026-12-21"
+    ],
+    "source": "web",
+    "url": "https://www.fostra.cz/dny-otevrenych-dveri"
+   },
    "admissions": {},
    "social": {
     "facebook": "https://www.facebook.com/SkolyFostra",
@@ -881,8 +902,14 @@
   "msmt-151040753": {
    "redIzo": "651040744",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-05",
+     "2026-12-15",
+     "2027-01-09"
+    ],
+    "source": "web",
+    "url": "https://gape.cz/2026/12/01/dny-otevrenych-dveri-3/"
    },
    "admissions": {
     "82-41-M/05": {
@@ -1105,7 +1132,15 @@
    "redIzo": "600005178",
    "openDays": {
     "text": "GEVO S: 7.10.,10.11.,8.12.,5.1.27, 16.1., 24.1., GEVO JM: 13.10., 10.11. 29.11., 10.1.27, 24.1.",
-    "dates": []
+    "dates": [
+     "2026-10-07",
+     "2026-10-13",
+     "2026-11-10",
+     "2026-11-29",
+     "2026-12-08",
+     "2027-01-16",
+     "2027-01-24"
+    ]
    },
    "admissions": {
     "79-41-K/41": {
@@ -1140,12 +1175,17 @@
   "msmt-108000877": {
    "redIzo": "600005950",
    "openDays": {
-    "text": "12. 10. 2026, 3. 11. 2026, 11. 11. 2026",
+    "text": "",
     "dates": [
-     "2026-10-12",
-     "2026-11-03",
-     "2026-11-11"
-    ]
+     "2026-12-02",
+     "2026-12-03",
+     "2026-12-07",
+     "2026-12-09",
+     "2026-12-14",
+     "2026-12-21"
+    ],
+    "source": "web",
+    "url": "https://www.fostra.cz/dny-otevrenych-dveri"
    },
    "admissions": {
     "79-41-K/41": {
@@ -1222,10 +1262,12 @@
   "msmt-061388246": {
    "redIzo": "600005691",
    "openDays": {
-    "text": "25. 11. 2026, 46400",
+    "text": "",
     "dates": [
-     "2026-11-25"
-    ]
+     "2027-01-12"
+    ],
+    "source": "web",
+    "url": "https://gjk.cz/den-otevrenych-dveri/"
    },
    "admissions": {
     "79-41-K/41": {
@@ -1324,6 +1366,20 @@
    "openDays": {
     "text": "19., 24. 11., 1., 3., 8., 10., 15., 17. 12., 5., 7., 12., 14., 19., 21., 26. 1. 2027",
     "dates": [
+     "2026-11-19",
+     "2026-11-24",
+     "2026-12-01",
+     "2026-12-03",
+     "2026-12-08",
+     "2026-12-10",
+     "2026-12-15",
+     "2026-12-17",
+     "2027-01-05",
+     "2027-01-07",
+     "2027-01-12",
+     "2027-01-14",
+     "2027-01-19",
+     "2027-01-21",
      "2027-01-26"
     ]
    },
@@ -1342,7 +1398,16 @@
   },
   "msmt-181136953": {
    "redIzo": "691016836",
-   "openDays": null,
+   "openDays": {
+    "text": "",
+    "dates": [
+     "2026-12-17",
+     "2027-01-28",
+     "2027-02-18"
+    ],
+    "source": "web",
+    "url": "http://www.gymnaziumkudykampus.cz"
+   },
    "admissions": {},
    "social": {
     "instagram": "https://www.instagram.com/gymnazium.kudykampus"
@@ -1493,11 +1558,12 @@
   "msmt-049366629": {
    "redIzo": "600005208",
    "openDays": {
-    "text": "24.11.2025, 19.1.2026",
+    "text": "",
     "dates": [
-     "2025-11-24",
-     "2026-01-19"
-    ]
+     "2027-01-18"
+    ],
+    "source": "web",
+    "url": "http://www.gymnazium-opatov.cz/index.php/dulezite-informace/1696-den-otevrenych-dveri-gymnazia-opatov-2701"
    },
    "admissions": {
     "79-41-K/41": {
@@ -1659,8 +1725,12 @@
   "msmt-181033666": {
    "redIzo": "600001873",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-21"
+    ],
+    "source": "web",
+    "url": "https://www.gmhs.cz/gymnazium/den-otevrenych-dveri.html"
    },
    "admissions": {
     "79-41-K/81": {
@@ -1966,8 +2036,12 @@
   "msmt-108001270": {
    "redIzo": "600006131",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-02"
+    ],
+    "source": "web",
+    "url": "https://gymcak.cz/den-otevrenych-dveri-3/"
    },
    "admissions": {
     "79-41-K/41": {
@@ -2118,10 +2192,12 @@
   "msmt-000335479": {
    "redIzo": "600005348",
    "openDays": {
-    "text": "8.1.2026",
+    "text": "",
     "dates": [
-     "2026-01-08"
-    ]
+     "2027-01-07"
+    ],
+    "source": "web",
+    "url": "http://www.gybu.cz/aktualni-informace/den-otevrenych-dveri"
    },
    "admissions": {
     "79-43-K/61": {
@@ -2472,8 +2548,12 @@
   "msmt-108001342": {
    "redIzo": "600006115",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-07"
+    ],
+    "source": "web",
+    "url": "http://www.ceskolipska.cz/uchazeci-273/dny-otevrenych-dveri-285"
    },
    "admissions": {
     "79-41-K/41": {
@@ -2666,8 +2746,11 @@
    "openDays": {
     "text": "1. a 2. 12. 2027, 8. a 9. 12. 2027, 15. a 16.12. 2027",
     "dates": [
+     "2027-12-01",
      "2027-12-02",
+     "2027-12-08",
      "2027-12-09",
+     "2027-12-15",
      "2027-12-16"
     ]
    },
@@ -2699,8 +2782,13 @@
   "msmt-000638552": {
    "redIzo": "600004741",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-02",
+     "2027-01-13"
+    ],
+    "source": "web",
+    "url": "http://www.shs.cz/dny-otevrenych-dveri/"
    },
    "admissions": {
     "65-42-M/01": {
@@ -3009,8 +3097,15 @@
   "msmt-016499671": {
    "redIzo": "600006026",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-09",
+     "2027-01-13",
+     "2027-01-20",
+     "2027-02-10"
+    ],
+    "source": "web",
+    "url": "http://www.skolabohnice.cz/"
    },
    "admissions": {
     "79-41-K/41": {
@@ -3136,8 +3231,15 @@
    "openDays": {
     "text": "1.10.,15.10.,5.11.,26.11.2026,21.1.,15.2.2027 SŠ, 13.10.,24.11.2026,12.1.,2.2.,17.2.2027 GY",
     "dates": [
+     "2026-10-01",
+     "2026-10-13",
+     "2026-10-15",
+     "2026-11-05",
      "2026-11-24",
      "2026-11-26",
+     "2027-01-12",
+     "2027-01-21",
+     "2027-02-02",
      "2027-02-15",
      "2027-02-17"
     ]
@@ -3279,8 +3381,12 @@
   "msmt-049232886": {
    "redIzo": "600005593",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-14"
+    ],
+    "source": "web",
+    "url": "https://mensagymnazium.cz/mensa-gymnazium-o-p-s-porada-pro-uchazece-o-studium-ve-skolnim-roce-2027-2028-dny-otevrenych-dveri-6-10-2026-18-11-2026-a-14-1-2027/"
    },
    "admissions": {
     "79-41-K/81": {
@@ -3493,8 +3599,12 @@
   "msmt-000638501": {
    "redIzo": "600005941",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-08"
+    ],
+    "source": "web",
+    "url": "http://www.oahovorcovicka.cz/pro-rodice-verejnost-a-media/aktuality/dny-otevrenych-dveri/"
    },
    "admissions": {
     "63-41-M/02": {
@@ -3645,8 +3755,12 @@
   "msmt-110002008": {
    "redIzo": "600004929",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-13"
+    ],
+    "source": "web",
+    "url": "https://www.oa-kubelikova.cz/kalendar/den-otevrenych-dveri-3/"
    },
    "admissions": {
     "63-41-M/02": {
@@ -3972,8 +4086,12 @@
   "msmt-041194462": {
    "redIzo": "600005551",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-19"
+    ],
+    "source": "web",
+    "url": "https://www.oegp.cz/cs/blog/2026/11/23/den-otevrenych-dveri-v-utery-19-ledna-2027/"
    },
    "admissions": {
     "79-43-K/61": {
@@ -4917,8 +5035,14 @@
   "msmt-108001571": {
    "redIzo": "600006433",
    "openDays": {
-    "text": "2. prosince 2026 10:00–18:00 hod., 6. ledna 2027 13:00–18:00 hod., 3. února 2027 13:00–18:00 hod.",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-02",
+     "2027-01-06",
+     "2027-02-03"
+    ],
+    "source": "web",
+    "url": "https://www.sou-cakovice.cz/?page_id=3387"
    },
    "admissions": {
     "65-51-E/02": {
@@ -5317,8 +5441,12 @@
   "msmt-045248001": {
    "redIzo": "600005674",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-18"
+    ],
+    "source": "web",
+    "url": "https://stredniskoladrtinova.cz/den-otevrenych-dveri/"
    },
    "admissions": {
     "68-43-M/01": {
@@ -5351,8 +5479,12 @@
   "msmt-000639028": {
    "redIzo": "600005101",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-03"
+    ],
+    "source": "web",
+    "url": "https://www.souhair.cz"
    },
    "admissions": {
     "69-51-H/01": {
@@ -5408,8 +5540,14 @@
   "msmt-014891531": {
    "redIzo": "600005259",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-12",
+     "2027-01-09",
+     "2027-01-23"
+    ],
+    "source": "web",
+    "url": "http://www.ohradni.cz/index.php?view=article&layout=edit&id=17:dny-otevrenych-dveri-sou-ohradni&catid=10"
    },
    "admissions": {
     "23-51-H/01": {
@@ -5722,7 +5860,11 @@
    "redIzo": "600004783",
    "openDays": {
     "text": "23.11 a 8.12. (pondělí a úterý) kdykoliv od 14:30 , 13.1. (středa) kdykoliv od 14:30 do 17:30., 4.2. (čtvrtek) kdykoliv od 14:30 do 17:30.",
-    "dates": []
+    "dates": [
+     "2026-12-08",
+     "2027-01-13",
+     "2027-02-04"
+    ]
    },
    "admissions": {
     "18-20-M/01": {
@@ -5833,6 +5975,7 @@
    "openDays": {
     "text": "21.10., 12. 12. 2026, 13. 1. 2027, 10. 2. 2027",
     "dates": [
+     "2026-10-21",
      "2026-12-12",
      "2027-01-13",
      "2027-02-10"
@@ -5872,8 +6015,13 @@
   "msmt-000638358": {
    "redIzo": "600005071",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-02",
+     "2027-01-12"
+    ],
+    "source": "web",
+    "url": "https://spsgocar.cz/dny-otevrenych-dveri/"
    },
    "admissions": {
     "36-47-M/01": {
@@ -5958,8 +6106,12 @@
   "msmt-181059568": {
    "redIzo": "691006989",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-04"
+    ],
+    "source": "web",
+    "url": "https://zahradnickaskola.cz/pro-uchazece/den-otevrenych-dveri/"
    },
    "admissions": {
     "41-52-H/01": {
@@ -6045,8 +6197,12 @@
   "msmt-150078137": {
    "redIzo": "650075684",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-08"
+    ],
+    "source": "web",
+    "url": "https://wlyceum.cz/clanek-o-dni-otevrenych-dveri/"
    },
    "admissions": {
     "78-42-M/06": {
@@ -6843,12 +6999,12 @@
   "msmt-000013757": {
    "redIzo": "600006654",
    "openDays": {
-    "text": "1.10.2026 , 20.10.2026, 4.11.2026",
+    "text": "",
     "dates": [
-     "2026-10-01",
-     "2026-10-20",
-     "2026-11-04"
-    ]
+     "2026-12-05"
+    ],
+    "source": "web",
+    "url": "http://www.medialnigrafika.cz/aktuality/zveme-vas-na-dod-1-rijna-od-14-do-18-hod"
    },
    "admissions": {
     "34-53-L/01": {
@@ -7441,8 +7597,12 @@
   "msmt-014891409": {
    "redIzo": "600006174",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-05"
+    ],
+    "source": "web",
+    "url": "https://www.ssemi.cz/dny-otevrenych-dveri/"
    },
    "admissions": {
     "26-52-H/01": {
@@ -7759,8 +7919,14 @@
   "msmt-110030982": {
    "redIzo": "600020665",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-12",
+     "2027-01-13",
+     "2027-02-04"
+    ],
+    "source": "web",
+    "url": "http://www.szspraha1.cz/dny-otevrenych-dveri"
    },
    "admissions": {
     "79-41-K/41": {
@@ -7874,10 +8040,12 @@
   "msmt-200001027": {
    "redIzo": "680000011",
    "openDays": {
-    "text": "27. 11. 2026",
+    "text": "",
     "dates": [
-     "2026-11-27"
-    ]
+     "2026-12-11"
+    ],
+    "source": "web",
+    "url": "https://www.skolamv.cz/uchazeci/den-otevrenych-dveri.html?view=article&id=556&catid=165"
    },
    "admissions": {
     "68-42-L/01": {
@@ -8058,8 +8226,12 @@
   "msmt-181016117": {
    "redIzo": "600021106",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-14"
+    ],
+    "source": "web",
+    "url": "https://www.skolaroos.cz/pozvanka-na-den-otevrenych-dveri-2/"
    },
    "admissions": {
     "78-62-C/02": {
@@ -8610,10 +8782,12 @@
   "msmt-000558974": {
    "redIzo": "600013421",
    "openDays": {
-    "text": "9.1.2026",
+    "text": "",
     "dates": [
-     "2026-01-09"
-    ]
+     "2027-01-09"
+    ],
+    "source": "web",
+    "url": "https://www.gymelg.cz/uchazec/dny-otevrenych-dveri"
    },
    "admissions": {
     "79-41-K/41": {
@@ -9167,11 +9341,13 @@
   "msmt-102191565": {
    "redIzo": "600014070",
    "openDays": {
-    "text": "5.11.2026, 12.1.2026",
+    "text": "",
     "dates": [
-     "2026-01-12",
-     "2026-11-05"
-    ]
+     "2027-01-09",
+     "2027-01-12"
+    ],
+    "source": "web",
+    "url": "http://www.gym-tisnov.cz/den-otevrenych-dveri"
    },
    "admissions": {
     "79-41-K/41": {
@@ -9665,8 +9841,12 @@
   "msmt-130001422": {
    "redIzo": "600171086",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-08"
+    ],
+    "source": "web",
+    "url": "https://www.issho.cz/zajemci-o-studium/dny-otevrenych-dveri"
    },
    "admissions": {
     "23-52-H/01": {
@@ -9756,7 +9936,11 @@
    "openDays": {
     "text": "9.10, 10.10., 21.11., 27.11., 4.12. 2026, 9.1., 5.2.2027",
     "dates": [
+     "2026-10-10",
+     "2026-11-21",
+     "2026-11-27",
      "2026-12-04",
+     "2027-01-09",
      "2027-02-05"
     ]
    },
@@ -9870,8 +10054,12 @@
   "msmt-062157213": {
    "redIzo": "600013430",
    "openDays": {
-    "text": "podle jednotlivých oddělení",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-07"
+    ],
+    "source": "web",
+    "url": "https://konzervatorbrno.eu/?page_id=1345"
    },
    "admissions": {
     "82-44-P/01": {
@@ -10040,8 +10228,12 @@
   "msmt-150020091": {
    "redIzo": "600024997",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-02-04"
+    ],
+    "source": "web",
+    "url": "https://www.skolaelpis.cz/den-otevrenych-dveri-5/"
    },
    "admissions": {
     "78-62-C/01": {
@@ -10298,6 +10490,7 @@
     "text": "8.12.2026, 7. a 19.1.2027, 10.2.2027",
     "dates": [
      "2026-12-08",
+     "2027-01-07",
      "2027-01-19",
      "2027-02-10"
     ]
@@ -10321,8 +10514,12 @@
   "msmt-000566829": {
    "redIzo": "650071409",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-16"
+    ],
+    "source": "web",
+    "url": "http://www.mesos.cz/uchazec/dny-otevrenych-dveri/"
    },
    "admissions": {
     "18-20-M/01": {
@@ -10415,8 +10612,12 @@
   "msmt-102007942": {
    "redIzo": "600013243",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-09"
+    ],
+    "source": "web",
+    "url": "http://www.skolablansko.cz/dny-otevrenych-dveri"
    },
    "admissions": {
     "53-41-M/03": {
@@ -10871,8 +11072,13 @@
   "msmt-110025831": {
    "redIzo": "600013669",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-02",
+     "2027-01-07"
+    ],
+    "source": "web",
+    "url": "https://brno.educanet.cz/dny-otevrenych-dveri/"
    },
    "admissions": {
     "18-20-M/01": {
@@ -11879,8 +12085,12 @@
   "msmt-060552255": {
    "redIzo": "600013766",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-09"
+    ],
+    "source": "web",
+    "url": "http://www.ssposbrno.cz/aktuality/dny-otevrenych-dveri-28-11-2026-a-9-1-2027~n1026"
    },
    "admissions": {
     "29-53-H/01": {
@@ -11996,8 +12206,12 @@
   "msmt-107870789": {
    "redIzo": "600014231",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-23"
+    ],
+    "source": "web",
+    "url": "https://www.spsbv.cz/"
    },
    "admissions": {
     "23-51-H/01": {
@@ -12110,7 +12324,9 @@
     },
     "78-42-M/03": {
      "unifiedExam": "ČJ a M",
-     "exams": [],
+     "exams": [
+      "oral"
+     ],
      "criteria": [
       "body za prospěch",
       "bez špatných známek",
@@ -12856,8 +13072,13 @@
   "msmt-107870941": {
    "redIzo": "600015793",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-18",
+     "2026-12-22"
+    ],
+    "source": "web",
+    "url": "https://www.ssmk.eu/9-aktualne-ze-skoly/1189-dod-1"
    },
    "admissions": {
     "41-55-E/01": {
@@ -13013,8 +13234,15 @@
   "msmt-000053155": {
    "redIzo": "600014614",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-04",
+     "2026-12-05",
+     "2027-01-15",
+     "2027-01-16"
+    ],
+    "source": "web",
+    "url": "https://www.sosbzenec.cz/pro-uchazece/dny-otevrenych-dveri/"
    },
    "admissions": {
     "29-51-E/01": {
@@ -13266,6 +13494,7 @@
    "openDays": {
     "text": "27. a 28.11.2026 - 10.00-17.00 hod., 8.1.2027 - , 14.00-17.00 hod., 9.1.2027 - 10.00-17.00 hod., 20.1.2027 - 14.00-17.00 hod.",
     "dates": [
+     "2026-11-27",
      "2026-11-28",
      "2027-01-08",
      "2027-01-09",
@@ -13545,11 +13774,12 @@
   "msmt-107871173": {
    "redIzo": "600015670",
    "openDays": {
-    "text": "13.11.2026, 14.11.2026",
+    "text": "",
     "dates": [
-     "2026-11-13",
-     "2026-11-14"
-    ]
+     "2027-01-09"
+    ],
+    "source": "web",
+    "url": "https://ssp-vyskov.cz/dny-otevrenych-dveri"
    },
    "admissions": {
     "23-51-H/01": {
@@ -13690,6 +13920,9 @@
     "text": "17. 10. 2026, 27. a 28. 11.. 2026, 9. 1., 4. 2. 2027",
     "dates": [
      "2026-10-17",
+     "2026-11-27",
+     "2026-11-28",
+     "2027-01-09",
      "2027-02-04"
     ]
    },
@@ -14247,12 +14480,12 @@
   "msmt-000566756": {
    "redIzo": "600013944",
    "openDays": {
-    "text": "8. 10. 2026, 4. 11. 2026, 9. 2. 2026",
+    "text": "",
     "dates": [
-     "2026-02-09",
-     "2026-10-08",
-     "2026-11-04"
-    ]
+     "2027-02-09"
+    ],
+    "source": "web",
+    "url": "https://www.ssudbrno.cz/"
    },
    "admissions": {
     "82-41-M/01": {
@@ -14347,8 +14580,12 @@
   "msmt-110300025": {
    "redIzo": "600025047",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-10"
+    ],
+    "source": "web",
+    "url": "https://www.kamenomlynska.cz/den-otevrenych-dveri-na-zss"
    },
    "admissions": {
     "66-51-E/01": {
@@ -14932,10 +15169,12 @@
   "msmt-060061812": {
    "redIzo": "600008801",
    "openDays": {
-    "text": "6. 1. 2026, Individuálně kdykoliv po dohodě s vedením školy.",
+    "text": "",
     "dates": [
-     "2026-01-06"
-    ]
+     "2027-01-06"
+    ],
+    "source": "web",
+    "url": "http://www.gymta.cz/cz/pro-uchazece-o-studium/prijimaci-rizeni/den-otevrenych-dveri"
    },
    "admissions": {
     "79-41-K/41": {
@@ -15136,8 +15375,12 @@
   "msmt-060064765": {
    "redIzo": "600008819",
    "openDays": {
-    "text": "leden 2027",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-13"
+    ],
+    "source": "web",
+    "url": "http://www.gym-so.cz/prijimaci-rizeni-1/den-otevrenych-dveri/den-otevrenych-dveri-13-1-2027-179cs.html"
    },
    "admissions": {
     "79-41-K/41": {
@@ -15792,8 +16035,12 @@
   "msmt-000073130": {
    "redIzo": "600170284",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-23"
+    ],
+    "source": "web",
+    "url": "https://www.isshnevkovice.cz/uvod/aktualni-sdeleni/dny-otevrenych-dveri.html"
    },
    "admissions": {
     "23-51-H/01": {
@@ -15875,8 +16122,12 @@
   "msmt-000073041": {
    "redIzo": "600008274",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-27"
+    ],
+    "source": "web",
+    "url": "https://www.sos-jh.cz/dny-otevrenych-dveri/"
    },
    "admissions": {
     "29-51-E/01": {
@@ -16168,8 +16419,17 @@
   "msmt-108054021": {
    "redIzo": "600008592",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-02",
+     "2027-01-15",
+     "2027-01-16",
+     "2027-02-12",
+     "2027-02-13",
+     "2027-02-17"
+    ],
+    "source": "web",
+    "url": "http://www.sou-pi.cz"
    },
    "admissions": {
     "23-51-E/01": {
@@ -16357,8 +16617,13 @@
   "msmt-000513156": {
    "redIzo": "600170276",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-04",
+     "2027-01-07"
+    ],
+    "source": "web",
+    "url": "http://www.sosehl.cz/index.php/pro-uchazece/dny-otevrenych-dveri"
    },
    "admissions": {
     "26-51-H/01": {
@@ -16486,12 +16751,13 @@
   "msmt-110150309": {
    "redIzo": "600008169",
    "openDays": {
-    "text": "16.10.2026, 17.10.2026, 18.10.2026",
+    "text": "",
     "dates": [
-     "2026-10-16",
-     "2026-10-17",
-     "2026-10-18"
-    ]
+     "2026-12-11",
+     "2027-02-10"
+    ],
+    "source": "web",
+    "url": "https://www.soscb.cz"
    },
    "admissions": {
     "41-04-M/01": {
@@ -17106,12 +17372,12 @@
   "msmt-060650770": {
    "redIzo": "600020291",
    "openDays": {
-    "text": "19. 9. 2026, 17. 10. 2026, 7. 11. 2026, 21.11. 202",
+    "text": "",
     "dates": [
-     "2026-09-19",
-     "2026-10-17",
-     "2026-11-07"
-    ]
+     "2027-01-09"
+    ],
+    "source": "web",
+    "url": "http://www.srs-vodnany.cz/dny-otevrenych-dveri/"
    },
    "admissions": {
     "41-43-M/01": {
@@ -17384,8 +17650,12 @@
   "msmt-108054101": {
    "redIzo": "600008550",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-11"
+    ],
+    "source": "web",
+    "url": "http://www.szespisek.cz/cs/den-otevrenych-dveri"
    },
    "admissions": {
     "16-01-M/01": {
@@ -17686,8 +17956,13 @@
   "msmt-060074281": {
    "redIzo": "600008118",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-02",
+     "2027-02-11"
+    ],
+    "source": "web",
+    "url": "https://stredniskola.cz/2026/02/den-otevrenych-dveri-se-11-unora-z-duvodu-jarnich-prazdnin-nekona/"
    },
    "admissions": {
     "18-20-M/01": {
@@ -18899,8 +19174,12 @@
   "msmt-110150031": {
    "redIzo": "600008193",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-12"
+    ],
+    "source": "web",
+    "url": "https://spsautocb.cz/pro-uchazece/"
    },
    "admissions": {
     "23-51-H/01": {
@@ -19331,8 +19610,12 @@
   "msmt-000519324": {
    "redIzo": "600008975",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-10"
+    ],
+    "source": "web",
+    "url": "http://www.gymas.cz/cs/aktuality/den-otevrenych-dveri-10-12-2026"
    },
    "admissions": {
     "79-41-K/81": {
@@ -20828,8 +21111,12 @@
   "msmt-102943541": {
    "redIzo": "600015891",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-09"
+    ],
+    "source": "web",
+    "url": "http://www.agts.cz/vyznamne-akce-skoly/den-otevrenych-dveri-agts-nacvik-pz"
    },
    "admissions": {
     "23-51-E/01": {
@@ -20927,12 +21214,13 @@
   "msmt-000179434": {
    "redIzo": "600170730",
    "openDays": {
-    "text": "26.9.2026, 3.10.2026, 27.11.2026",
+    "text": "",
     "dates": [
-     "2026-09-26",
-     "2026-10-03",
-     "2026-11-27"
-    ]
+     "2027-01-15",
+     "2027-01-16"
+    ],
+    "source": "web",
+    "url": "http://www.akademie-svetla.cz/pro-uchazece/dny-otevrenych-dveri/"
    },
    "admissions": {
     "28-58-H/01": {
@@ -21367,12 +21655,12 @@
   "msmt-102943524": {
    "redIzo": "600015874",
    "openDays": {
-    "text": "6. 11. 2026, 27. 11. 2026, 28. 11. 2026",
+    "text": "",
     "dates": [
-     "2026-11-06",
-     "2026-11-27",
-     "2026-11-28"
-    ]
+     "2027-01-07"
+    ],
+    "source": "web",
+    "url": "http://www.ga-te.cz/dny-otevrenych-dveri"
    },
    "admissions": {
     "23-68-H/01": {
@@ -21634,8 +21922,12 @@
   "msmt-000584118": {
    "redIzo": "691007551",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-27"
+    ],
+    "source": "web",
+    "url": "https://www.gpacov.cz/novinky/prijimaci-zkousky-a-den-otevrenych-dveri-2027/"
    },
    "admissions": {
     "79-41-K/61": {
@@ -24486,8 +24778,13 @@
   "msmt-151014507": {
    "redIzo": "651014271",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-11",
+     "2027-02-01"
+    ],
+    "source": "web",
+    "url": "http://www.bpa-praha.cz/"
    },
    "admissions": {
     "68-42-M/01": {
@@ -24960,8 +25257,12 @@
   "msmt-062062883": {
    "redIzo": "600011771",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-05"
+    ],
+    "source": "web",
+    "url": "http://www.hotelovka.cz"
    },
    "admissions": {
     "63-41-M/01": {
@@ -25044,7 +25345,12 @@
    "redIzo": "600012891",
    "openDays": {
     "text": "18.11. (Vrchlabí), 24. 11. (Hostinné), 12. 1. (Hostinné), 13. 1. Vrchlabí",
-    "dates": []
+    "dates": [
+     "2026-11-18",
+     "2026-11-24",
+     "2027-01-12",
+     "2027-01-13"
+    ]
    },
    "admissions": {
     "53-41-H/01": {
@@ -26195,11 +26501,12 @@
   "msmt-015062848": {
    "redIzo": "600011828",
    "openDays": {
-    "text": "14.11.2026, 23.1. 2026",
+    "text": "",
     "dates": [
-     "2026-01-23",
-     "2026-11-14"
-    ]
+     "2027-01-23"
+    ],
+    "source": "web",
+    "url": "https://www.hradebni.cz/dny-otevrenych-dveri"
    },
    "admissions": {
     "23-51-H/01": {
@@ -26832,7 +27139,13 @@
    "openDays": {
     "text": "7.11.,11.11.,21.11.,28.11. 2026, 9.1.,16.1.,23.1.,6.2.17.2. 2027",
     "dates": [
+     "2026-11-07",
+     "2026-11-11",
+     "2026-11-21",
      "2026-11-28",
+     "2027-01-09",
+     "2027-01-16",
+     "2027-01-23",
      "2027-02-17"
     ]
    },
@@ -26999,8 +27312,13 @@
   "msmt-062690400": {
    "redIzo": "600024024",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-22",
+     "2027-01-23"
+    ],
+    "source": "web",
+    "url": "https://www.sspphk.cz/aktuality/dny-otevrenych-dveri-detail-209"
    },
    "admissions": {
     "23-51-E/01": {
@@ -27821,8 +28139,13 @@
   "msmt-110013450": {
    "redIzo": "600024016",
    "openDays": {
-    "text": "aktuálně na www.neslhk",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-07",
+     "2027-01-15"
+    ],
+    "source": "web",
+    "url": "https://neslhk.com/den-otevrenych-dveri-na-stredni-skole/"
    },
    "admissions": {
     "29-51-E/01": {
@@ -28487,8 +28810,12 @@
   "msmt-000081850": {
    "redIzo": "600010414",
    "openDays": {
-    "text": "14 .1. 2027",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-14"
+    ],
+    "source": "web",
+    "url": "http://gymtan.cz/pro-uchazece/ctyrlete-studium/den-otevrenych-dveri-4"
    },
    "admissions": {
     "79-41-K/81": {
@@ -28692,8 +29019,13 @@
   "msmt-108036421": {
    "redIzo": "691000093",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-02",
+     "2027-01-13"
+    ],
+    "source": "web",
+    "url": "http://www.ohsturnov.cz/zborovska-519/uchazeci/den-otevrenych-dveri"
    },
    "admissions": {
     "23-51-H/01": {
@@ -29541,11 +29873,13 @@
   "msmt-110030745": {
    "redIzo": "600019713",
    "openDays": {
-    "text": "15.01.2026, 16.01.2026",
+    "text": "",
     "dates": [
-     "2026-01-15",
-     "2026-01-16"
-    ]
+     "2027-01-15",
+     "2027-01-16"
+    ],
+    "source": "web",
+    "url": "https://www.libereckazdravka.cz/studium/dny-otevrenych-dveri/"
    },
    "admissions": {
     "53-41-H/01": {
@@ -30949,8 +31283,12 @@
   "msmt-000845388": {
    "redIzo": "600017541",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-08"
+    ],
+    "source": "web",
+    "url": "https://www.b-g.cz/zivot-na-bigy/novinky/?i=den-otevrenych-dveri-826"
    },
    "admissions": {
     "79-41-K/41": {
@@ -31077,8 +31415,12 @@
   "msmt-150009810": {
    "redIzo": "650007557",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-15"
+    ],
+    "source": "web",
+    "url": "https://www.gymnaziumbma.cz"
    },
    "admissions": {
     "79-41-K/41": {
@@ -31266,8 +31608,12 @@
   "msmt-000601918": {
    "redIzo": "600017249",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-19"
+    ],
+    "source": "web",
+    "url": "https://www.ghlucin.cz/den-otevrenych-dveri"
    },
    "admissions": {
     "79-41-K/41": {
@@ -31870,8 +32216,12 @@
   "msmt-130002330": {
    "redIzo": "600171256",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-26"
+    ],
+    "source": "web",
+    "url": "http://www.hotelovkafren.cz"
    },
    "admissions": {
     "29-54-H/01": {
@@ -32297,8 +32647,12 @@
   "msmt-000842761": {
    "redIzo": "600017508",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-08"
+    ],
+    "source": "web",
+    "url": "https://www.mgo.cz/jj/ostatni-prispevky/2613-den-otevrenych-dveri-8-12-2026.html"
    },
    "admissions": {
     "79-41-K/41": {
@@ -32554,11 +32908,12 @@
   "msmt-000602094": {
    "redIzo": "600017460",
    "openDays": {
-    "text": "19.11.2026, 19.1.2026",
+    "text": "",
     "dates": [
-     "2026-01-19",
-     "2026-11-19"
-    ]
+     "2027-01-19"
+    ],
+    "source": "web",
+    "url": "https://www.oa-poruba.cz/den-otevrenych-dveri"
    },
    "admissions": {
     "18-20-M/01": {
@@ -32810,8 +33165,14 @@
   "msmt-110012151": {
    "redIzo": "600017567",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-12",
+     "2027-01-10",
+     "2027-02-03"
+    ],
+    "source": "web",
+    "url": "https://www.ssp-prigo.cz"
    },
    "admissions": {
     "43-41-M/01": {
@@ -32892,8 +33253,12 @@
   "msmt-045235686": {
    "redIzo": "600016358",
    "openDays": {
-    "text": "24.listopadu 2026, 12. ledna 2027",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-12"
+    ],
+    "source": "web",
+    "url": "http://www.primmat.cz/chci-na-primmat/dny-otevrenych-dveri"
    },
    "admissions": {
     "63-41-M/01": {
@@ -33023,8 +33388,13 @@
   "msmt-060801743": {
    "redIzo": "600016412",
    "openDays": {
-    "text": "kdykoliv po dohodě",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-08",
+     "2027-01-07"
+    ],
+    "source": "web",
+    "url": "https://www.ssosfm.cz"
    },
    "admissions": {
     "68-43-M/01": {
@@ -33049,11 +33419,12 @@
   "msmt-110012437": {
    "redIzo": "600017401",
    "openDays": {
-    "text": "25. 11. 2026, 13. 11. 2026",
+    "text": "",
     "dates": [
-     "2026-11-13",
-     "2026-11-25"
-    ]
+     "2027-01-13"
+    ],
+    "source": "web",
+    "url": "http://www.podnikatelskaskola.cz"
    },
    "admissions": {
     "34-41-M/01": {
@@ -33488,8 +33859,12 @@
   "msmt-007880103": {
    "redIzo": "600171191",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-02"
+    ],
+    "source": "web",
+    "url": "http://www.sosfm.cz"
    },
    "admissions": {
     "23-51-H/01": {
@@ -33589,8 +33964,14 @@
   "msmt-110025172": {
    "redIzo": "600016633",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-05",
+     "2027-01-07",
+     "2027-01-13"
+    ],
+    "source": "web",
+    "url": "https://www.dakol-karvina.cz/cz/dny-otevrenych-dveri/"
    },
    "admissions": {
     "23-51-H/01": {
@@ -33894,8 +34275,14 @@
   "msmt-110500032": {
    "redIzo": "691000662",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-09",
+     "2027-01-15",
+     "2027-01-16"
+    ],
+    "source": "web",
+    "url": "https://www.spstz.cz"
    },
    "admissions": {
     "23-51-E/01": {
@@ -34144,8 +34531,12 @@
   "msmt-000601489": {
    "redIzo": "600016552",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-12"
+    ],
+    "source": "web",
+    "url": "http://www.stavha.cz/clanek?nazev=dny-otevrenych-dveri-a-dalsi-akce&id=7"
    },
    "admissions": {
     "36-47-M/01": {
@@ -34664,8 +35055,12 @@
   "msmt-110010086": {
    "redIzo": "600020061",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-02"
+    ],
+    "source": "web",
+    "url": "https://www.szsopava.cz/dny-otevrenych-dveri-2/"
    },
    "admissions": {
     "53-41-H/01": {
@@ -34905,8 +35300,13 @@
   "msmt-108046141": {
    "redIzo": "600016803",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-09",
+     "2027-01-13"
+    ],
+    "source": "web",
+    "url": "http://www.sepsstud.cz/dny-otevrenych-dveri"
    },
    "admissions": {
     "23-51-H/01": {
@@ -35012,8 +35412,12 @@
   "msmt-110022289": {
    "redIzo": "600016242",
    "openDays": {
-    "text": "12/2026, 03/2027",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-10"
+    ],
+    "source": "web",
+    "url": "https://www.ssgos.cz/den-otevrenych-dveri-a-9-rocnik-souteze-podbeskydsky-jester/"
    },
    "admissions": {
     "29-53-H/01": {
@@ -35589,6 +35993,7 @@
    "openDays": {
     "text": "20.11. a 21.11. 2026, 13.1.2027",
     "dates": [
+     "2026-11-20",
      "2026-11-21",
      "2027-01-13"
     ]
@@ -36367,8 +36772,10 @@
    "openDays": {
     "text": "13.11.-14.11.2026, 11.12.2026, 15.1.-16.1.2027",
     "dates": [
+     "2026-11-13",
      "2026-11-14",
      "2026-12-11",
+     "2027-01-15",
      "2027-01-16"
     ]
    },
@@ -36396,8 +36803,13 @@
   "msmt-000850365": {
    "redIzo": "600017711",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-11",
+     "2027-01-13"
+    ],
+    "source": "web",
+    "url": "https://www.ssur.cz/pro-uchazece/den-otevrenych-dveri"
    },
    "admissions": {
     "82-41-M/05": {
@@ -36424,12 +36836,13 @@
   "msmt-013644301": {
    "redIzo": "600016307",
    "openDays": {
-    "text": "20.11.2026, 21.11.2026, 7.1.2026",
+    "text": "",
     "dates": [
-     "2026-01-07",
-     "2026-11-20",
-     "2026-11-21"
-    ]
+     "2027-01-07",
+     "2027-01-14"
+    ],
+    "source": "web",
+    "url": "http://www.ssremesel.cz/chci-studovat/dny-otevrenych-dveri"
    },
    "admissions": {
     "23-51-E/01": {
@@ -36646,8 +37059,13 @@
   "msmt-130001601": {
    "redIzo": "600171230",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-15",
+     "2027-01-19"
+    ],
+    "source": "web",
+    "url": "https://www.stredniskola-sucha.cz/dny-otevrenych-dveri"
    },
    "admissions": {
     "69-51-H/01": {
@@ -36857,8 +37275,12 @@
   "msmt-181096633": {
    "redIzo": "651040060",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-08"
+    ],
+    "source": "web",
+    "url": "http://www.montyskola.cz"
    },
    "admissions": {
     "78-42-M/06": {
@@ -36920,8 +37342,14 @@
   "msmt-110017854": {
    "redIzo": "600016625",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-05",
+     "2027-01-07",
+     "2027-01-13"
+    ],
+    "source": "web",
+    "url": "https://www.dakol-karvina.cz/cz/dny-otevrenych-dveri/"
    },
    "admissions": {
     "23-51-E/01": {
@@ -37246,12 +37674,13 @@
   "msmt-110012186": {
    "redIzo": "600015297",
    "openDays": {
-    "text": "5.11.2026, 25.11.2026, 3.2.2026",
+    "text": "",
     "dates": [
-     "2026-02-03",
-     "2026-11-05",
-     "2026-11-25"
-    ]
+     "2027-01-24",
+     "2027-02-07"
+    ],
+    "source": "web",
+    "url": "https://artecon.cz/praha/zajemci-o-studium/dny-otevrenych-dveri/"
    },
    "admissions": {
     "66-52-H/01": {
@@ -37335,6 +37764,7 @@
    "openDays": {
     "text": "8.1. – 9.1.2027 v Olomouci",
     "dates": [
+     "2027-01-08",
      "2027-01-09"
     ]
    },
@@ -37420,8 +37850,12 @@
   "msmt-000842818": {
    "redIzo": "600017842",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-05"
+    ],
+    "source": "web",
+    "url": "http://www.gjb-spgs.cz/novinky/den-otevrenych-dveri-5-prosince-2026-program"
    },
    "admissions": {
     "79-41-K/41": {
@@ -39320,8 +39754,12 @@
   "msmt-000842907": {
    "redIzo": "600017869",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-08"
+    ],
+    "source": "web",
+    "url": "http://www.spsslipnik.cz/aktuality-udalosti/priprav-se-na-talentove-zkousky"
    },
    "admissions": {
     "36-47-M/01": {
@@ -39473,8 +39911,12 @@
   "msmt-110010221": {
    "redIzo": "600020096",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-03"
+    ],
+    "source": "web",
+    "url": "http://www.szssumperk.cz"
    },
    "admissions": {
     "53-41-M/03": {
@@ -40510,6 +40952,7 @@
     "text": "25.-26.11.2026, 29.1.-30.1.2027",
     "dates": [
      "2026-11-26",
+     "2027-01-29",
      "2027-01-30"
     ]
    },
@@ -40792,8 +41235,12 @@
   "msmt-108013669": {
    "redIzo": "600017958",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-16"
+    ],
+    "source": "web",
+    "url": "http://www.sstovacov.cz/aktuality/dny-otevrenych-dveri"
    },
    "admissions": {
     "33-56-E/01": {
@@ -41479,8 +41926,13 @@
   "msmt-061222402": {
    "redIzo": "600012298",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-10",
+     "2027-01-06"
+    ],
+    "source": "web",
+    "url": "https://www.agys.cz/pro-uchazece/den-otevrenych-dveri/"
    },
    "admissions": {
     "79-41-K/41": {
@@ -42372,8 +42824,13 @@
   "msmt-049314661": {
    "redIzo": "600013031",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-15",
+     "2027-01-16"
+    ],
+    "source": "web",
+    "url": "https://www.oa-chocen.cz/dny-otevrenych-dveri/"
    },
    "admissions": {
     "29-54-H/01": {
@@ -42843,8 +43300,12 @@
   "msmt-015028216": {
    "redIzo": "600171833",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-16"
+    ],
+    "source": "web",
+    "url": "http://www.spslan.cz/pro-verejnost/dny-otevrenych-dveri"
    },
    "admissions": {
     "23-52-H/01": {
@@ -43137,6 +43598,7 @@
     "text": "27.11-28.11.2026, 8.1.-9.1.2027",
     "dates": [
      "2026-11-28",
+     "2027-01-08",
      "2027-01-09"
     ]
    },
@@ -43267,7 +43729,9 @@
     "text": "6 a 7. 11. 2026, 27. a 28. 11. 2026, 6. 1. a 4. 2. 2027, Lze domluvit prohlídku i mimo uvedené termíny.",
     "dates": [
      "2026-11-07",
+     "2026-11-27",
      "2026-11-28",
+     "2027-01-06",
      "2027-02-04"
     ]
    },
@@ -43939,8 +44403,12 @@
   "msmt-000654949": {
    "redIzo": "600013171",
    "openDays": {
-    "text": "26.11.25 14:00-16:30, 29.11.25 8:30-11:30 hod., 16.1.26 14.00-16:30 hod., 17.1.26 8:30-11:30 hod.",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-02"
+    ],
+    "source": "web",
+    "url": "https://www.skola-zamberk.cz/aktuality/den-otevrenych-dveri-prijdte-se-podivat-jak-to-u-nas-vypada"
    },
    "admissions": {
     "23-55-H/01": {
@@ -44154,7 +44622,9 @@
    "openDays": {
     "text": "16. a 17. 10. 2026, 11. a 12. 12. 2026, 15. 1. 2027",
     "dates": [
+     "2026-10-16",
      "2026-10-17",
+     "2026-12-11",
      "2026-12-12",
      "2027-01-15"
     ]
@@ -44213,8 +44683,13 @@
   "msmt-130001694": {
    "redIzo": "600170993",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-04",
+     "2026-12-05"
+    ],
+    "source": "web",
+    "url": "https://www.technickavm.cz/novinky/dny-otevrenych-dveri-4/"
    },
    "admissions": {
     "23-51-H/01": {
@@ -44607,6 +45082,7 @@
    "openDays": {
     "text": "6. 11. a 7.11.2026, 5.12.2026, 16.1.2027",
     "dates": [
+     "2026-11-06",
      "2026-11-07",
      "2026-12-05",
      "2027-01-16"
@@ -44640,8 +45116,12 @@
   "msmt-041263936": {
    "redIzo": "600012379",
    "openDays": {
-    "text": "Kdykoliv po telefonické domluvě",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-15"
+    ],
+    "source": "web",
+    "url": "https://www.soupardubice.cz"
    },
    "admissions": {
     "26-51-H/02": {
@@ -44729,8 +45209,12 @@
   "msmt-110010353": {
    "redIzo": "600019837",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-09"
+    ],
+    "source": "web",
+    "url": "http://www.szsuo.cz/uchazeci/dny-otevrenych-dveri"
    },
    "admissions": {
     "53-41-M/03": {
@@ -45235,11 +45719,12 @@
   "msmt-108005631": {
    "redIzo": "600009751",
    "openDays": {
-    "text": "20.11.2026, 14:00 - 17:00, 16.1.2026, 8:00 - 12:00",
+    "text": "",
     "dates": [
-     "2026-01-16",
-     "2026-11-20"
-    ]
+     "2027-01-16"
+    ],
+    "source": "web",
+    "url": "http://www.gblovice.cz"
    },
    "admissions": {
     "79-41-K/41": {
@@ -45521,6 +46006,7 @@
    "openDays": {
     "text": "23.11. - 27.11.2026",
     "dates": [
+     "2026-11-23",
      "2026-11-27"
     ]
    },
@@ -45952,6 +46438,7 @@
    "openDays": {
     "text": "6.11. a 7.11.2026, 10.12.2026, 15.1.2027",
     "dates": [
+     "2026-11-06",
      "2026-11-07",
      "2026-12-10",
      "2027-01-15"
@@ -48097,7 +48584,14 @@
   },
   "msmt-181080206": {
    "redIzo": "600027937",
-   "openDays": null,
+   "openDays": {
+    "text": "",
+    "dates": [
+     "2026-12-02"
+    ],
+    "source": "web",
+    "url": "https://zsdd.cz/2-12-2026-den-otevrenych-dveri-prakticka-skola-dvouleta/"
+   },
    "admissions": {},
    "social": {
     "instagram": "https://www.instagram.com/zsdd_nymburk_oficialni"
@@ -48110,6 +48604,7 @@
     "dates": [
      "2026-11-26",
      "2026-12-03",
+     "2027-01-16",
      "2027-01-21"
     ]
    },
@@ -48470,8 +48965,12 @@
   "msmt-000068861": {
    "redIzo": "600007421",
    "openDays": {
-    "text": "leden 2027",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-13"
+    ],
+    "source": "web",
+    "url": "http://www.gmh.cz/dod"
    },
    "admissions": {
     "79-41-K/41": {
@@ -48654,8 +49153,12 @@
   "msmt-108052958": {
    "redIzo": "600007766",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-27"
+    ],
+    "source": "web",
+    "url": "https://www.gyri.cz/dny-otevrenych-dveri/"
    },
    "admissions": {
     "79-41-K/41": {
@@ -48818,11 +49321,12 @@
   "msmt-061924041": {
    "redIzo": "600007243",
    "openDays": {
-    "text": "19.11.2026, 19.1.2026",
+    "text": "",
     "dates": [
-     "2026-01-19",
-     "2026-11-19"
-    ]
+     "2027-01-19"
+    ],
+    "source": "web",
+    "url": "http://www.gymcaslav.cz"
    },
    "admissions": {
     "79-41-K/41": {
@@ -48912,8 +49416,12 @@
   "msmt-000068802": {
    "redIzo": "600007120",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-13"
+    ],
+    "source": "web",
+    "url": "https://gcbrod.cz/pro-uchazece/den-otevrenych-dveri/"
    },
    "admissions": {
     "79-41-K/41": {
@@ -49129,7 +49637,17 @@
   },
   "msmt-061662356": {
    "redIzo": "600006794",
-   "openDays": null,
+   "openDays": {
+    "text": "",
+    "dates": [
+     "2026-12-12",
+     "2027-01-10",
+     "2027-01-16",
+     "2027-02-03"
+    ],
+    "source": "web",
+    "url": "https://www.prigo.cz/akce-pro-uchazece/"
+   },
    "admissions": {},
    "social": {}
   },
@@ -49366,8 +49884,12 @@
   "msmt-110450311": {
    "redIzo": "600006778",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-02"
+    ],
+    "source": "web",
+    "url": "https://www.oaneveklov.cz/a/dny-otevrenych-dveri"
    },
    "admissions": {
     "63-41-M/01": {
@@ -49719,8 +50241,12 @@
   "msmt-181100291": {
    "redIzo": "600021947",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-11"
+    ],
+    "source": "web",
+    "url": "http://www.specialniskolalysa.cz"
    },
    "admissions": {
     "78-62-C/02": {
@@ -49823,8 +50349,15 @@
   "msmt-110451015": {
    "redIzo": "600020207",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-10",
+     "2026-12-23",
+     "2027-01-03",
+     "2027-01-12"
+    ],
+    "source": "web",
+    "url": "http://www.shskladno.cz/5-otazky-a-odpovedi"
    },
    "admissions": {
     "65-42-M/01": {
@@ -49944,8 +50477,11 @@
    "openDays": {
     "text": "13.11. - 14.11. 2026 , 10.12. - 11.12.2026, 8.1.- 9.1.2027",
     "dates": [
+     "2026-11-13",
      "2026-11-14",
+     "2026-12-10",
      "2026-12-11",
+     "2027-01-08",
      "2027-01-09"
     ]
    },
@@ -50118,12 +50654,12 @@
   "msmt-110036778": {
    "redIzo": "600007294",
    "openDays": {
-    "text": "14.10.2026, 21.11.2026, 16.1.2026",
+    "text": "",
     "dates": [
-     "2026-01-16",
-     "2026-10-14",
-     "2026-11-21"
-    ]
+     "2027-01-16"
+    ],
+    "source": "web",
+    "url": "https://soskh.cz/kalendar-akci/den-otevrenych-dveri-leden/"
    },
    "admissions": {
     "23-51-H/01": {
@@ -52081,8 +52617,13 @@
   "msmt-107820251": {
    "redIzo": "600170179",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-13",
+     "2027-01-21"
+    ],
+    "source": "web",
+    "url": "https://www.spgsmb.cz/2026/10/srdecne-vas-zveme-na-dny-otevrenych-dveri/"
    },
    "admissions": {
     "29-54-H/01": {
@@ -52394,8 +52935,13 @@
   "msmt-000069108": {
    "redIzo": "600007821",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-05",
+     "2027-01-07"
+    ],
+    "source": "web",
+    "url": "https://www.spspb.cz/2026/09/18/dny-otevrenych-dveri-2/"
    },
    "admissions": {
     "18-20-M/01": {
@@ -53048,6 +53594,7 @@
     "dates": [
      "2026-11-06",
      "2026-11-27",
+     "2027-01-08",
      "2027-01-23"
     ]
    },
@@ -54777,7 +55324,9 @@
     "text": "23.10.2026, 20.11.-21.11.2026, 15.1.-16.1.2027",
     "dates": [
      "2026-10-23",
+     "2026-11-20",
      "2026-11-21",
+     "2027-01-15",
      "2027-01-16"
     ]
    },
@@ -54962,12 +55511,13 @@
   "msmt-108011020": {
    "redIzo": "600014321",
    "openDays": {
-    "text": "13.11.2026, 14.11.2026, 15.1.2026",
+    "text": "",
     "dates": [
-     "2026-01-15",
-     "2026-11-13",
-     "2026-11-14"
-    ]
+     "2027-01-15",
+     "2027-01-16"
+    ],
+    "source": "web",
+    "url": "https://www.gjpsosslavicin.cz/dny-otevrenych-dveri/"
    },
    "admissions": {
     "23-68-H/01": {
@@ -55052,12 +55602,12 @@
   "msmt-102519951": {
    "redIzo": "600015050",
    "openDays": {
-    "text": "20.11.2026, 21.11.2026, 15.1.2026",
+    "text": "",
     "dates": [
-     "2026-01-15",
-     "2026-11-20",
-     "2026-11-21"
-    ]
+     "2027-01-15"
+    ],
+    "source": "web",
+    "url": "https://www.gymhol.cz/dny-otevrenych-dveri/"
    },
    "admissions": {
     "79-41-K/41": {
@@ -55191,12 +55741,12 @@
   "msmt-102319928": {
    "redIzo": "600014339",
    "openDays": {
-    "text": "13.11.2026, 14.11.2026, 15.1.2026",
+    "text": "",
     "dates": [
-     "2026-01-15",
-     "2026-11-13",
-     "2026-11-14"
-    ]
+     "2027-01-15"
+    ],
+    "source": "web",
+    "url": "https://www.gymnazium-vk.cz/dny-otevrenych-dveri"
    },
    "admissions": {
     "79-41-K/41": {
@@ -55248,8 +55798,12 @@
   "msmt-108011119": {
    "redIzo": "600014398",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-15"
+    ],
+    "source": "web",
+    "url": "https://www.gjszlin.cz/dod"
    },
    "admissions": {
     "79-41-K/41": {
@@ -55857,8 +56411,14 @@
   "msmt-103031529": {
    "redIzo": "600025624",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-04",
+     "2027-01-15",
+     "2027-02-04"
+    ],
+    "source": "web",
+    "url": "https://www.ouholesov.cz/2026/11/09/dny-otevrenych-dveri-na-odbornem-ucilisti-4/"
    },
    "admissions": {
     "41-52-E/01": {
@@ -56246,6 +56806,7 @@
    "openDays": {
     "text": "4. a 5.12. 2026, 11.12.2026, 15.1.2027",
     "dates": [
+     "2026-12-04",
      "2026-12-05",
      "2026-12-11",
      "2027-01-15"
@@ -56302,8 +56863,11 @@
    "openDays": {
     "text": "6.11.,7.11.2026, 27.11.,28.11.2026, 22.1.,23.1.2027",
     "dates": [
+     "2026-11-06",
      "2026-11-07",
+     "2026-11-27",
      "2026-11-28",
+     "2027-01-22",
      "2027-01-23"
     ]
    },
@@ -56473,8 +57037,12 @@
   "msmt-150017090": {
    "redIzo": "600019136",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-15"
+    ],
+    "source": "web",
+    "url": "http://www.soustavebnizlin.cz/pro-uchazece/dny-otevrenych-dveri/"
    },
    "admissions": {
     "36-67-E/01": {
@@ -56500,9 +57068,15 @@
    "openDays": {
     "text": "20. a 21. 11. 2026, 15. 1. 2027 - Dny otevř. dveří, 2. 12. 2026 - Noc alchymistů, 13.,20.,27.1.,3.,10.,17.2.2027 - Konzultační odpol",
     "dates": [
+     "2026-11-20",
      "2026-11-21",
      "2026-12-02",
+     "2027-01-13",
      "2027-01-15",
+     "2027-01-20",
+     "2027-01-27",
+     "2027-02-03",
+     "2027-02-10",
      "2027-02-17"
     ]
    },
@@ -57133,8 +57707,11 @@
    "openDays": {
     "text": "4.12. + 5.12. 2026, 15.1. + 16.1. 2027, 12.2.+ 13.2. 2027",
     "dates": [
+     "2026-12-04",
      "2026-12-05",
+     "2027-01-15",
      "2027-01-16",
+     "2027-02-12",
      "2027-02-13"
     ]
    },
@@ -57722,8 +58299,10 @@
    "openDays": {
     "text": "27. a 28.11.2026, 11.12.2026 Zažij techniku jinak,Den středoškolákem, 15. a 16.1.2027",
     "dates": [
+     "2026-11-27",
      "2026-11-28",
      "2026-12-11",
+     "2027-01-15",
      "2027-01-16"
     ]
    },
@@ -57956,6 +58535,7 @@
     "dates": [
      "2026-11-05",
      "2026-11-21",
+     "2027-01-15",
      "2027-01-16",
      "2027-02-02"
     ]
@@ -58169,8 +58749,12 @@
   "msmt-102519986": {
    "redIzo": "600015076",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-04"
+    ],
+    "source": "web",
+    "url": "https://www.vetkm.cz/pro-uchazece/den-otevrenych-dveri/"
    },
    "admissions": {
     "43-41-M/01": {
@@ -58216,8 +58800,17 @@
   "msmt-102531021": {
    "redIzo": "600015106",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-04",
+     "2026-12-05",
+     "2027-01-15",
+     "2027-01-16",
+     "2027-02-05",
+     "2027-02-06"
+    ],
+    "source": "web",
+    "url": "http://www.potravinarska-skola.cz/pro-uchazece/dny-otevrenych-dveri/"
    },
    "admissions": {
     "29-41-M/01": {
@@ -58275,8 +58868,12 @@
   "msmt-181127491": {
    "redIzo": "600025756",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-20"
+    ],
+    "source": "web",
+    "url": "http://www.zsctverka.cz/cs/den-otevrenych-dveri/a-265/"
    },
    "admissions": {
     "78-62-C/01": {
@@ -58447,9 +59044,9 @@
   "msmt-000081825": {
    "redIzo": "600010287",
    "openDays": {
-    "text": "24. 11. 2026, 19. 01. 2027",
+    "text": "1.12. 14.30 - 17.30 hod., 19. 1. 2027 - 14.30 - 17.00 hod.",
     "dates": [
-     "2026-11-24",
+     "2026-12-01",
      "2027-01-19"
     ]
    },
@@ -58567,8 +59164,12 @@
   "msmt-110020707": {
    "redIzo": "600011062",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-22"
+    ],
+    "source": "web",
+    "url": "https://www.gtgm.cz/index.php/uchazec/prehled/den-otevrenych-dveri-2"
    },
    "admissions": {
     "79-41-K/41": {
@@ -58897,8 +59498,12 @@
   "msmt-000082198": {
    "redIzo": "600011267",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-13"
+    ],
+    "source": "web",
+    "url": "http://www.gspsd.cz"
    },
    "admissions": {
     "79-41-K/41": {
@@ -58970,8 +59575,12 @@
   "msmt-000081884": {
    "redIzo": "600010911",
    "openDays": {
-    "text": "leden 2027",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-12"
+    ],
+    "source": "web",
+    "url": "https://www.gymlovo.cz/pro-uchazece/dny-otevrenych-dveri"
    },
    "admissions": {
     "79-41-K/41": {
@@ -59422,8 +60031,12 @@
   "msmt-061357294": {
    "redIzo": "600011011",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2027-01-08"
+    ],
+    "source": "web",
+    "url": "https://www.oazszatec.cz/dny-otevrenych-dveri/"
    },
    "admissions": {
     "26-52-H/01": {
@@ -60660,8 +61273,14 @@
   "msmt-181118891": {
    "redIzo": "691014612",
    "openDays": {
-    "text": "20. října 2026, 19. listopadu 2026, 15. prosince 2027; 12. ledna 2027; 28. ledna 2027",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-15",
+     "2027-01-12",
+     "2027-01-28"
+    ],
+    "source": "web",
+    "url": "https://www.spslitvinov.cz/a/dny-otevrenych-dveri"
    },
    "admissions": {
     "23-51-H/01": {
@@ -61077,8 +61696,12 @@
   "msmt-000082201": {
    "redIzo": "600011348",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-12"
+    ],
+    "source": "web",
+    "url": "https://spsul.cz/dny-otevrenych-dveri/"
    },
    "admissions": {
     "26-51-H/02": {
@@ -61205,11 +61828,12 @@
   "msmt-107850427": {
    "redIzo": "600011305",
    "openDays": {
-    "text": "23. - 24. 11. 2026, 9.1.2026",
+    "text": "",
     "dates": [
-     "2026-01-09",
-     "2026-11-24"
-    ]
+     "2027-01-09"
+    ],
+    "source": "web",
+    "url": "https://www.skola-agc.cz/dny-otevrenych-dveri"
    },
    "admissions": {
     "26-51-H/01": {
@@ -61263,6 +61887,7 @@
     "dates": [
      "2026-11-04",
      "2026-12-02",
+     "2027-01-12",
      "2027-01-23"
     ]
    },
@@ -62540,11 +63165,12 @@
   "msmt-047274689": {
    "redIzo": "600020355",
    "openDays": {
-    "text": "21.11.2026, 21.1.2026",
+    "text": "",
     "dates": [
-     "2026-01-21",
-     "2026-11-21"
-    ]
+     "2027-01-21"
+    ],
+    "source": "web",
+    "url": "https://www.prumkadc.cz/pro-uchazece/dny-otevrenych-dveri"
    },
    "admissions": {
     "23-41-M/01": {
@@ -62591,11 +63217,13 @@
   "msmt-108006972": {
    "redIzo": "600020428",
    "openDays": {
-    "text": "10.12.2025, 12.1.2026",
+    "text": "",
     "dates": [
-     "2025-12-10",
-     "2026-01-12"
-    ]
+     "2026-12-09",
+     "2027-01-11"
+    ],
+    "source": "web",
+    "url": "https://www.vos-sosmost.cz/index.php/stredni-odborna-skola/uchazec/dny-otevrenych-dveri-sos/"
    },
    "admissions": {
     "53-41-M/03": {
@@ -62808,8 +63436,15 @@
   "msmt-108043690": {
    "redIzo": "600010767",
    "openDays": {
-    "text": "viz web školy",
-    "dates": []
+    "text": "",
+    "dates": [
+     "2026-12-11",
+     "2027-01-15",
+     "2027-01-22",
+     "2027-02-12"
+    ],
+    "source": "web",
+    "url": "https://www.skolaekonom.cz/stredni-skola/registrace"
    },
    "admissions": {
     "63-41-M/01": {

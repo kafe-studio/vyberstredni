@@ -4,6 +4,7 @@ import type { CatalogProgram, SchoolSummary } from "../lib/school-data";
 import { REGIONS, regionFromRegister, type Region } from "../lib/regions";
 import { classifySupport, type SupportType } from "../lib/special-needs";
 import { tuitionNotes, tuitionOf } from "../lib/tuition";
+import { openDaysNote, type OpenDays } from "../lib/school-extras";
 
 const tuitionNote = (founderCode: string) => {
   const tuition = tuitionOf(founderCode);
@@ -189,8 +190,8 @@ export const catalogPrograms = (programs: readonly SchoolProgram[]): CatalogProg
     .map(({ code, name, isPhasingOut }) => ({ code, name, isPhasingOut }));
 };
 
-const openDaysById = new Map<string, string[]>(
-  Object.entries(schoolExtras.schools).map(([id, extras]) => [id, extras.openDays?.dates ?? []]),
+const openDaysById = new Map<string, OpenDays | null>(
+  Object.entries(schoolExtras.schools).map(([id, extras]) => [id, extras.openDays]),
 );
 
 export const toSchoolSummary = (school: School): SchoolSummary => ({
@@ -215,7 +216,9 @@ export const toSchoolSummary = (school: School): SchoolSummary => ({
   website: school.website,
   latitude: school.latitude,
   longitude: school.longitude,
-  openDays: openDaysById.get(school.id) ?? [],
+  openDays: openDaysById.get(school.id)?.dates ?? [],
+  openDaysNote: openDaysNote(openDaysById.get(school.id) ?? null) ?? "",
+  openDaysSource: openDaysById.get(school.id)?.source ?? "",
 });
 
 export const schoolsByName = [...schools].sort((left, right) => left.name.localeCompare(right.name, "cs"));

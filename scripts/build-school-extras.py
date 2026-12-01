@@ -5,13 +5,14 @@ Sources:
   * Infoabsolvent.cz school card (https://www.infoabsolvent.cz/Skoly/Skola/<RED-IZO>), run by NPI ČR from what the
     schools report: "Den otevřených dveří" dates and, per program, the admission exams and "Jiná kritéria přijímání"
     (e.g. "body za prospěch" = points for school report grades).
-  * The school's own website from the MŠMT register: links to its Facebook, Instagram, YouTube and TikTok profiles.
+  * The school's own website from the MŠMT register: links to its Facebook, Instagram, YouTube and TikTok profiles,
+    and open-day dates for schools whose card announces none still to come (marked "source": "web").
 
 Pages are fetched politely (Infoabsolvent one request per second; school websites a few at a time, each host once)
 and cached in .cache/data-sources/. Only facts are stored; wording for the pages is in src/lib/school-extras.ts.
 
 Usage:
-  python scripts/build-school-extras.py [--refresh] [--skip-social]
+  python scripts/build-school-extras.py [--refresh | --refresh-cards] [--skip-social]
 """
 
 from __future__ import annotations
@@ -85,8 +86,26 @@ def parse_open_days(page: str) -> dict | None:
     if not match:
         return None
     text = clean(match.group(1))
-    dates = sorted({date(int(y), int(m), int(d)).isoformat() for d, m, y in DATE.findall(text) if 1 <= int(m) <= 12 and 1 <= int(d) <= 31})
-    return {"text": text, "dates": dates}
+    return {"text": text, "dates": card_dates(text, date.today())}
+
+
+# "7. a 21. 1. 2027", "7., 14. 1.": a day whose month and year come with the next date.
+SHARED_MONTH_DAY = re.compile(r"(?<![\d.])(?<!\d\.\s)(?<!\d\.\s\s)(\d{1,2})\.\s*(?:a|,|\+|&)\s*(?=(?:\d{1,2}\.\s*(?:a|,|\+|&)\s*)*\d{1,2}\.\s*(\d{1,2})\.(?:\s*(\d{4}))?)")
+
+
+def card_dates(text: str, today: date) -> list[str]:
+    """Dates in the card's text: full ones, ones without a year ("7. 1."), and days sharing the next date's month."""
+    found: set[str] = set()
+    candidates = [(int(d), int(m), int(y) if y else None) for d, m, y in WEB_DATE.findall(text)]
+    candidates += [(int(d), int(m), int(y) if y else None) for d, m, y in SHARED_MONTH_DAY.findall(text)]
+    # The plain full-date pattern also catches dates glued to a previous one ("6.2.17.2. 2027").
+    candidates += [(int(d), int(m), int(y)) for d, m, y in DATE.findall(text)]
+    for day, month, year in candidates:
+        try:
+            found.add(date(year or season_year(month, today), month, day).isoformat())
+        except ValueError:
+            continue
+    return sorted(found)
 
 
 def parse_admissions(page: str) -> dict[str, dict]:
@@ -163,6 +182,112 @@ def fetch_socials(schools: list[dict], refresh: bool) -> dict[str, dict[str, str
     return {school_id: {network: url for network, url in links.items() if url not in shared} for school_id, links in results.items()}
 
 
+# --- open days from school websites -------------------------------------------------------------------------------
+
+OPEN_DAY_WEB_CACHE = CACHE / "school-websites-open-days"
+OPEN_DAY_PHRASE = re.compile(r"\b(?:dn[yíeů]|den|dnech|dni)\s+otev[řr]en[ýyé]ch\s+dve[řr][ií]|\bDOD\b", re.I)
+OPEN_DAY_LINK = re.compile(r'<a\b[^>]*href="([^"#]+)"[^>]*>(.*?)</a>', re.I | re.S)
+OPEN_DAY_LINK_HINT = re.compile(r"otev[řr]en|\bdod\b|den-otevrenych|dny-otevrenych", re.I)
+MONTH_NAMES = {
+    "ledna": 1, "února": 2, "března": 3, "dubna": 4, "května": 5, "června": 6,
+    "července": 7, "srpna": 8, "září": 9, "října": 10, "listopadu": 11, "prosince": 12,
+}
+WEB_DATE = re.compile(r"(?<![\d.])(\d{1,2})\.\s*(\d{1,2})\.(?:\s*(\d{4}))?(?![\d])")
+WEB_DATE_WORD = re.compile(r"(?<![\d.])(\d{1,2})\.\s*(" + "|".join(MONTH_NAMES) + r")(?:\s+(\d{4}))?", re.I)
+# Text after the phrase that still belongs to it; dates further away are usually other events.
+PHRASE_WINDOW = 220
+# Where the text moves on to another event, the window ends.
+OTHER_EVENT = re.compile(
+    r"přijíma[cč]|nanečisto|zkouš|maturit|absolutori|opravn|ples|zápis|prázdnin|vysvědčen|třídní schůz|konzultac|jarmark|"
+    r"soutěž|pokračovat ve čtení|číst dál|dnes je|svátek",
+    re.I,
+)
+
+
+def page_text(page: str) -> str:
+    page = re.sub(r"<(script|style|noscript)\b.*?</\1>", " ", page, flags=re.S | re.I)
+    return re.sub(r"\s+", " ", clean(page))
+
+
+def season_year(month: int, today: date) -> int:
+    """Dates without a year belong to the current admissions season (September to August)."""
+    start = today.year if today.month >= 9 else today.year - 1
+    return start if month >= 9 else start + 1
+
+
+def open_day_dates(text: str, today: date) -> list[str]:
+    # Open days run from autumn to early spring; later dates near the phrase are mostly exams.
+    last = date(season_year(4, today), 4, 30)
+    found: set[str] = set()
+    for phrase in OPEN_DAY_PHRASE.finditer(text):
+        window = text[phrase.start(): phrase.end() + PHRASE_WINDOW]
+        other = OTHER_EVENT.search(window, phrase.end() - phrase.start())
+        if other:
+            window = window[: other.start()]
+        candidates = [(int(d), int(m), int(y) if y else None) for d, m, y in WEB_DATE.findall(window)]
+        candidates += [(int(d), MONTH_NAMES[m.lower()], int(y) if y else None) for d, m, y in WEB_DATE_WORD.findall(window)]
+        for day, month, year in candidates:
+            if not (1 <= month <= 12 and 1 <= day <= 31):
+                continue
+            try:
+                value = date(year or season_year(month, today), month, day)
+            except ValueError:
+                continue
+            # Today's date on a website is mostly a "today is…" widget or the date of a news post.
+            if today < value <= last:
+                found.add(value.isoformat())
+    return sorted(found)
+
+
+def open_day_links(page: str, base_url: str) -> list[str]:
+    host = urllib.parse.urlparse(base_url).netloc.removeprefix("www.")
+    links: list[str] = []
+    for href, label in OPEN_DAY_LINK.findall(page):
+        if not (OPEN_DAY_LINK_HINT.search(href) or OPEN_DAY_LINK_HINT.search(clean(label))):
+            continue
+        url = urllib.parse.urljoin(base_url, html.unescape(href))
+        parsed = urllib.parse.urlparse(url)
+        if parsed.scheme not in ("http", "https") or parsed.netloc.removeprefix("www.") != host:
+            continue
+        if re.search(r"\.(pdf|jpe?g|png|docx?)$", parsed.path, re.I) or url in links:
+            continue
+        links.append(url)
+    return links[:3]
+
+
+def fetch_web_open_days(schools: list[dict], cards: dict[str, dict], refresh: bool) -> dict[str, dict]:
+    """Open days from the school's website for schools whose card has no date from today on."""
+    today = date.today()
+
+    def needs(school: dict) -> bool:
+        open_days = (cards.get(school["id"]) or {}).get("openDays") or {}
+        return not any(day >= today.isoformat() for day in open_days.get("dates", []))
+
+    def one(school: dict) -> tuple[str, dict | None]:
+        url = website_url(school.get("website", ""))
+        if not url:
+            return school["id"], None
+        folder = OPEN_DAY_WEB_CACHE / school["id"]
+        home = fetch(url, folder / "home.html", refresh=refresh, timeout=20)
+        if home == MISSING:
+            return school["id"], None
+        pages = [(url, home)]
+        for index, link in enumerate(open_day_links(home, url)):
+            page = fetch(link, folder / f"link-{index}.html", refresh=refresh, timeout=20)
+            if page != MISSING:
+                pages.append((link, page))
+        for page_url, page in reversed(pages):
+            dates = open_day_dates(page_text(page), today)
+            if dates:
+                return school["id"], {"dates": dates[:6], "url": page_url}
+        return school["id"], None
+
+    todo = [school for school in schools if needs(school)]
+    print(f"{len(todo)} schools without an upcoming open day on Infoabsolvent; checking their websites", flush=True)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        return {school_id: found for school_id, found in pool.map(one, todo) if found}
+
+
 # --- main ------------------------------------------------------------------------------------------------------------
 
 
@@ -170,6 +295,8 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--refresh", action="store_true")
     parser.add_argument("--skip-social", action="store_true")
+    parser.add_argument("--refresh-cards", action="store_true", help="re-download only the Infoabsolvent cards")
+    parser.add_argument("--skip-web-open-days", action="store_true")
     args = parser.parse_args()
     register = json.loads(SCHOOLS.read_text(encoding="utf-8"))
     schools = register["schools"]
@@ -177,8 +304,9 @@ def main() -> None:
     cards: dict[str, dict] = {}
     for index, school in enumerate(schools, start=1):
         target = CARD_CACHE / f"{school['redIzo']}.html"
-        cached = target.exists() and not args.refresh
-        page = fetch(CARD_URL.format(red_izo=school["redIzo"]), target, refresh=args.refresh)
+        refresh_card = args.refresh or args.refresh_cards
+        cached = target.exists() and not refresh_card
+        page = fetch(CARD_URL.format(red_izo=school["redIzo"]), target, refresh=refresh_card)
         if not cached:
             time.sleep(REQUEST_DELAY)
         if index % 100 == 0:
@@ -188,6 +316,10 @@ def main() -> None:
         cards[school["id"]] = {"openDays": parse_open_days(page), "admissions": parse_admissions(page)}
 
     socials = {} if args.skip_social else fetch_socials(schools, args.refresh)
+    web_open_days = {} if args.skip_web_open_days else fetch_web_open_days(schools, cards, args.refresh)
+    for school_id, found in web_open_days.items():
+        card = cards.setdefault(school_id, {"openDays": None, "admissions": {}})
+        card["openDays"] = {"text": "", "dates": found["dates"], "source": "web", "url": found["url"]}
 
     payload = {
         "fetchedAt": date.today().isoformat(),
@@ -206,7 +338,8 @@ def main() -> None:
     OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     values = payload["schools"].values()
     print(
-        f"{len(cards)} cards, {sum(1 for s in values if s['openDays'] and s['openDays']['dates'])} with open-day dates, "
+        f"{len(cards)} cards, {sum(1 for s in values if s['openDays'] and s['openDays']['dates'])} with open-day dates "
+        f"({len(web_open_days)} from school websites), "
         f"{sum(1 for s in values if any('prospěch' in c for a in s['admissions'].values() for c in (a['criteria'] or [])))} counting grades, "
         f"{sum(1 for s in values if s['social'])} with social profiles -> {OUT.relative_to(ROOT)}"
     )

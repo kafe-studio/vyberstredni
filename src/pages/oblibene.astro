@@ -40,6 +40,27 @@ const metadata = {
         <Character name="bun" class="mx-auto h-44 w-auto md:h-52" />
       </div>
 
+      <section id="favorite-calendar" class="track-card relative mb-10 overflow-hidden bg-sun/30 p-6 md:p-8" aria-labelledby="favorite-calendar-heading" hidden>
+        <span class="sticker-note -rotate-2 bg-sky">Nezmeškej je!</span>
+        <h2 id="favorite-calendar-heading" class="mt-3 text-2xl font-extrabold md:text-3xl">📅 Dny otevřených dveří tvých škol</h2>
+        <p class="mt-2 text-muted-foreground">Termíny škol, které máš uložené srdíčkem. Ulož si je do kalendáře, ať ti žádný neuteče.</p>
+        <div class="mt-5 flex flex-wrap items-center gap-3">
+          <button id="favorite-calendar-download" type="button" class="btn-primary">⬇️ Stáhnout kalendář (.ics)</button>
+          <span id="favorite-calendar-count" class="text-sm font-semibold text-ink"></span>
+        </div>
+        <details class="mt-3 text-sm">
+          <summary class="cursor-pointer font-semibold text-primary">Jak ho dostat do Google Kalendáře?</summary>
+          <ol class="mt-2 list-decimal space-y-1 pl-5">
+            <li>Stáhni si kalendář tlačítkem výš.</li>
+            <li>Na počítači otevři <a class="underline" href="https://calendar.google.com/calendar/r/settings/export" target="_blank" rel="noopener">Google Kalendář → Nastavení → Import a export</a>.</li>
+            <li>Vyber stažený soubor, zvol kalendář a klikni na <b>Importovat</b>.</li>
+          </ol>
+          <p class="mt-2 text-muted-foreground">Na iPhonu stačí stažený soubor otevřít. Na mobilu s Androidem použij odkazy „+ Google“ u jednotlivých termínů. Soubor funguje i v Outlooku a Apple Kalendáři; když ho naimportuješ znovu, termíny se nezdvojí.</p>
+        </details>
+        <ol id="favorite-calendar-list" class="mt-6 space-y-3"></ol>
+        <p id="favorite-calendar-missing" class="mt-4 text-sm text-muted-foreground" hidden></p>
+      </section>
+
       <section id="favorite-programs-section" aria-labelledby="favorite-programs-heading" hidden>
         <h2 id="favorite-programs-heading" class="mb-4 text-2xl font-extrabold">Obory</h2>
         <div id="favorite-program-grid" class="grid gap-4 md:grid-cols-2 xl:grid-cols-3"></div>
@@ -66,7 +87,9 @@ const metadata = {
       type SchoolProgramsById,
       type SchoolSummary,
     } from "../lib/school-data";
-    import { localToday, openDayChipHtml } from "../lib/school-extras";
+    import { formatOpenDay, localToday, openDayChipHtml } from "../lib/school-extras";
+    import { downloadIcs, googleCalendarUrl, icsCalendar, openDayEvents, type OpenDayEvent } from "../lib/calendar";
+    import { track } from "../lib/analytics";
 
     /** Schools listed on a program card; the rest are on the Obory page. */
     const SCHOOLS_PER_PROGRAM = 6;
@@ -146,9 +169,64 @@ const metadata = {
           </article>`;
       };
 
+      const calendarSection = document.getElementById("favorite-calendar");
+      const calendarList = document.getElementById("favorite-calendar-list");
+      const calendarCount = document.getElementById("favorite-calendar-count");
+      const calendarMissing = document.getElementById("favorite-calendar-missing");
+      let calendarEvents: OpenDayEvent[] = [];
+
+      const plural = (count: number, one: string, few: string, many: string) => (count === 1 ? one : count > 1 && count < 5 ? few : many);
+
+      /** Upcoming open days of the saved schools, with a calendar file and a Google link for each day. */
+      const renderCalendar = (items: SchoolSummary[]) => {
+        if (!calendarSection || !calendarList) return;
+        calendarEvents = openDayEvents(items, localToday());
+        calendarSection.hidden = items.length === 0;
+        const withDays = new Set(calendarEvents.map((event) => event.schoolId));
+        const download = document.getElementById("favorite-calendar-download");
+        if (download instanceof HTMLButtonElement) download.disabled = calendarEvents.length === 0;
+        if (calendarCount) {
+          calendarCount.textContent = calendarEvents.length
+            ? `${calendarEvents.length} ${plural(calendarEvents.length, "termín", "termíny", "termínů")} z ${withDays.size} ${plural(withDays.size, "školy", "škol", "škol")}`
+            : "Žádná z tvých škol zatím nadcházející termín neohlásila.";
+        }
+        const byId = new Map(items.map((school) => [school.id, school]));
+        calendarList.innerHTML = calendarEvents.map((event, index) => {
+          const school = byId.get(event.schoolId);
+          const href = withBase(`/skoly/${encodeURIComponent(school?.id ?? "")}/`);
+          const tilt = index % 2 ? "rotate-1" : "-rotate-1";
+          return `<li class="flex flex-wrap items-center gap-3 rounded-[4px] bg-card p-3 shadow-paper">
+            <span class="sticker-note ${tilt} bg-peach text-lg">${escapeHtml(formatOpenDay(event.date))}</span>
+            <span class="order-last min-w-0 basis-full sm:order-none sm:basis-0 sm:flex-1">
+              <a class="font-semibold text-ink hover:text-primary" href="${href}">${escapeHtml(school?.name ?? event.title)}</a>
+              ${school?.openDaysNote ? `<span class="block text-xs text-muted-foreground">Škola uvádí: ${escapeHtml(school.openDaysNote)}</span>` : ""}
+              ${school?.openDaysSource === "web" ? `<span class="block text-xs text-muted-foreground">Termín z webu školy</span>` : ""}
+            </span>
+            <a class="ml-auto rounded-full border border-ink/30 bg-card px-3 py-1 text-sm font-semibold hover:bg-sun" data-google-calendar href="${escapeHtml(googleCalendarUrl(event))}" target="_blank" rel="noopener">+ Google</a>
+          </li>`;
+        }).join("");
+        const missing = items.filter((school) => !withDays.has(school.id));
+        if (calendarMissing) {
+          calendarMissing.hidden = missing.length === 0;
+          calendarMissing.innerHTML = missing.length
+            ? `Bez ohlášeného termínu: ${missing.map((school) => `<a class="underline" href="${withBase(`/skoly/${encodeURIComponent(school.id)}/`)}">${escapeHtml(school.name)}</a>`).join(", ")}. Mrkni na jejich web.`
+            : "";
+        }
+      };
+
+      document.getElementById("favorite-calendar-download")?.addEventListener("click", () => {
+        if (!calendarEvents.length) return;
+        track("calendar", { kind: "ics", where: "favorites", events: calendarEvents.length });
+        downloadIcs(icsCalendar(calendarEvents, "Dny otevřených dveří – moje školy"), "dny-otevrenych-dveri.ics");
+      });
+      calendarList?.addEventListener("click", (event) => {
+        if (event.target instanceof Element && event.target.closest("[data-google-calendar]")) track("calendar", { kind: "google", where: "favorites" });
+      });
+
       const render = () => {
         const saved = new Set(getFavorites());
         const items = schools.filter((school) => saved.has(school.id));
+        renderCalendar(items);
         const programCodes = getFavoritePrograms();
         if (favoriteTotal) favoriteTotal.textContent = String(items.length + programCodes.length);
         if (status) status.textContent = "";

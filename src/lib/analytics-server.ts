@@ -27,6 +27,8 @@ export const EVENT_TYPES = [
   "share",
   "print",
   "shared_open",
+  // Open days added to a calendar (Google link or .ics download) from a school page or the favourites.
+  "calendar",
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
