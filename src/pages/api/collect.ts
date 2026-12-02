@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { env } from "cloudflare:workers";
 import { isAuthorizedAdminRequest } from "../../lib/admin";
 import { recordEvent } from "../../lib/analytics-server";
 
@@ -8,7 +9,14 @@ const noContent = () => new Response(null, { status: 204, headers: { "cache-cont
 /** Receives anonymous page views and events from the site's own pages (navigator.sendBeacon). */
 export const POST: APIRoute = async ({ request }) => {
   const origin = request.headers.get("origin");
-  if (origin && new URL(origin).host !== new URL(request.url).host) return noContent();
+  // "null" (sandboxed or privacy contexts) and other unparsable origins are not ours either.
+  if (origin && (!URL.canParse(origin) || new URL(origin).host !== new URL(request.url).host)) return noContent();
+  // A script flooding the endpoint is dropped quietly (beacons ignore the answer anyway).
+  const limiter = env.COLLECT_RATE_LIMITER;
+  if (limiter) {
+    const { success } = await limiter.limit({ key: `collect:${request.headers.get("cf-connecting-ip") ?? "unknown"}` });
+    if (!success) return noContent();
+  }
   // The admin's own browsing would skew the numbers.
   if (await isAuthorizedAdminRequest(request)) return noContent();
 

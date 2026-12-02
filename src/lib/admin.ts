@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import { timingSafeEqual } from "node:crypto";
-import { withBase } from "./urls";
+import { safeDecode, withBase } from "./urls";
 
 export const ADMIN_SESSION_COOKIE = "vyberstredni-admin-session";
 export const ADMIN_SESSION_TTL_SECONDS = 60 * 60 * 8;
@@ -106,7 +106,7 @@ export const getAdminSessionFromRequest = (request: Request) => {
   const cookies = cookieHeader.split(";").map((entry) => entry.trim());
   const match = cookies.find((entry) => entry.startsWith(`${ADMIN_SESSION_COOKIE}=`));
   const value = match ? match.slice(`${ADMIN_SESSION_COOKIE}=`.length) : null;
-  return value ? decodeURIComponent(value) : null;
+  return value ? safeDecode(value) : null;
 };
 
 export const isAuthorizedAdminRequest = async (request: Request) => {

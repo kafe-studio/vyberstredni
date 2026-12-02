@@ -211,7 +211,7 @@ const detailPanels: Array<{ id: string; title: string; hint?: string; unit: stri
   </section>
 
   <script>
-    import { withBase } from "../../lib/urls";
+    import { safeDecode, withBase } from "../../lib/urls";
     import { escapeHtml, loadSchools } from "../../lib/school-data";
     import { categoryLabels, isCategory } from "../../lib/interest-test";
     import { isSupportType, supportLabels } from "../../lib/special-needs";
@@ -314,7 +314,7 @@ const detailPanels: Array<{ id: string; title: string; hint?: string; unit: stri
       const pathLabel = (path: string) => {
         const local = path.replace(/^\/vyberstredni/, "") || "/";
         const school = /^\/skoly\/([^/]+)\/?$/.exec(local);
-        if (school?.[1]) return schoolLink(decodeURIComponent(school[1]));
+        if (school?.[1]) return schoolLink(safeDecode(school[1]));
         return `<a class="hover:text-primary hover:underline" href="${escapeHtml(path)}">${escapeHtml(local)}</a>`;
       };
 
@@ -328,7 +328,7 @@ const detailPanels: Array<{ id: string; title: string; hint?: string; unit: stri
       const pageName = (path: string) => {
         const local = path.replace(/^\/vyberstredni/, "") || "/";
         const school = /^\/skoly\/([^/]+)\/?$/.exec(local);
-        if (school?.[1]) return schoolName(decodeURIComponent(school[1]));
+        if (school?.[1]) return schoolName(safeDecode(school[1]));
         return routeLabel(path);
       };
 

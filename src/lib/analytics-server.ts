@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import { safeDecode } from "./urls";
 import { buildJourneys, pageKindOf, summarizeJourneys, type JourneyRow } from "./journeys";
 
 /**
@@ -146,7 +147,7 @@ export const parseUserAgent = (ua: string) => {
 export const classifyPath = (path: string) => {
   const local = path.replace(/^\/vyberstredni/, "") || "/";
   const school = /^\/skoly\/([^/]+)\/?$/.exec(local);
-  if (school) return { pageKind: "school", schoolId: decodeURIComponent(school[1] ?? "") };
+  if (school) return { pageKind: "school", schoolId: safeDecode(school[1] ?? "") };
   return { pageKind: pageKindOf(path), schoolId: null };
 };
 

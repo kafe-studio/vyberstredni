@@ -24,6 +24,12 @@
       "namespace_id": "4201",
       // At most 5 admin login attempts per minute per IP (per Cloudflare location).
       "simple": { "limit": 5, "period": 60 }
+    },
+    {
+      "name": "COLLECT_RATE_LIMITER",
+      "namespace_id": "4202",
+      // Visit statistics: at most 120 events per minute per IP, so a script cannot flood the database.
+      "simple": { "limit": 120, "period": 60 }
     }
   ],
   "d1_databases": [

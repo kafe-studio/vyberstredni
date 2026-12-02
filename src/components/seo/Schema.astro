@@ -52,4 +52,5 @@ if (type === "WebSite") {
 }
 ---
 
-<script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+<!-- "<" escaped so no text in the data (e.g. "</script>" in a name) can close the script element. -->
+<script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, "\\u003c")} />
