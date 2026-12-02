@@ -42,6 +42,7 @@ export const siteConfig = {
   navLinks: [
     { text: "Školy", href: "/skoly/" },
     { text: "Obory", href: "/obory/" },
+    { text: "Mapa oborů", href: "/mapa/" },
     { text: "Oblíbené", href: "/oblibene/" },
   ],
   quizLink: { text: "Rychlý test zájmů", href: "/test/" },

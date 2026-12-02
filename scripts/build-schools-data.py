@@ -38,6 +38,8 @@ from pathlib import Path
 REGISTER_URL = "https://lkod-ftp.msmt.gov.cz/00022985/88a7c12b-6084-4e47-8b50-46097c6e683f/RSSZ-cela-CR.jsonld"
 DIRECTORY_URL = "https://isv.gov.cz/rssz/api/v1/sub/export/ADRESAR/CSV"
 RUIAN_QUERY_URL = "https://ags.cuzk.gov.cz/arcgis/rest/services/RUIAN/Prohlizeci_sluzba_nad_daty_RUIAN/MapServer/1/query"
+# Okresy (layer 15): name and NUTS/LAU code, the same code the register gives in "adresa.okres".
+RUIAN_DISTRICTS_URL = "https://ags.cuzk.gov.cz/arcgis/rest/services/RUIAN/Prohlizeci_sluzba_nad_daty_RUIAN/MapServer/15/query"
 INSPECTION_URL = "https://opendata.csicr.cz/Transformation/Download/139/Distribution"
 CERMAT_YEAR = 2026
 ADMISSION_URL = f"https://data.cermat.gov.cz/files/files/JPZ/agregovana_data_skoly/PZ{CERMAT_YEAR}_kolo1_skolobory_vysledky.xlsx"
@@ -318,6 +320,32 @@ def load_coordinates(codes: list[int], cache: Path, refresh: bool) -> dict[int, 
     return known
 
 
+def load_districts(cache: Path, refresh: bool) -> dict[str, str]:
+    """District (okres) names by their NUTS/LAU code, e.g. CZ0422 → Chomutov."""
+    if cache.exists() and not refresh:
+        return json.loads(cache.read_text(encoding="utf-8"))
+    params = urllib.parse.urlencode({"where": "1=1", "outFields": "nazev,nutslau", "returnGeometry": "false", "f": "json"})
+    request = urllib.request.Request(f"{RUIAN_DISTRICTS_URL}?{params}", headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(request, timeout=120) as response:
+        payload = json.loads(response.read())
+    districts = {
+        feature["attributes"]["nutslau"]: feature["attributes"]["nazev"]
+        for feature in payload.get("features", [])
+        if feature["attributes"].get("nutslau")
+    }
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    cache.write_text(json.dumps(districts, ensure_ascii=False, indent=1), encoding="utf-8")
+    return districts
+
+
+def district_of(address: dict | None, districts: dict[str, str]) -> str:
+    """Okres of an address; Prague is one district (the register codes it by obvod, CZ0101 = Praha 1)."""
+    code = (address or {}).get("okres") or ""
+    if code.startswith("CZ010"):
+        return "Hlavní město Praha"
+    return districts.get(code, "")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--cache-dir", default=str(ROOT / ".cache" / "data-sources"))
@@ -398,6 +426,7 @@ def main() -> None:
             "towns": towns,
         }
 
+    districts = load_districts(cache / "ruian-okresy.json", args.refresh)
     codes = [location_address(e, c).get("kodRUIAN") for e, c in raw]
     coordinates = load_coordinates([code for code in codes if code], cache / "ruian-coordinates.json", args.refresh)
 
@@ -439,6 +468,7 @@ def main() -> None:
             "name": " ".join(entity["uplnyNazev"].split()),
             "region": entity["kraj"],
             "town": town_of(place) or town_of(entity.get("adresa")),
+            "district": district_of(place, districts) or district_of(entity.get("adresa"), districts),
             "type": SCHOOL_KINDS[component["druh"]],
             "officialTypeCode": component["druh"],
             "redIzo": red_izo,
@@ -486,6 +516,7 @@ def main() -> None:
         "exportedAt": export_date,
         "schoolCount": len(schools),
         "coordinateSource": RUIAN_QUERY_URL.rsplit("/query", 1)[0],
+        "districtSource": RUIAN_DISTRICTS_URL.rsplit("/query", 1)[0],
         "coordinateCount": sum(school["latitude"] is not None for school in schools),
         "inspectionSource": INSPECTION_URL,
         "inspectionCount": sum(school["inspection"] is not None for school in schools),

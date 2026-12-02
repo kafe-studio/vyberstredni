@@ -1,0 +1,310 @@
+---
+export const prerender = true;
+
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { REGIONS } from "../lib/regions";
+import { withBase } from "../lib/urls";
+import { schoolSnapshotDate, schoolSource } from "../data/schools";
+
+const metadata = {
+  title: "Mapa oborů",
+  description: "Velká mapa středních škol v Česku: vyber jeden nebo víc oborů, kraj a okres a uvidíš, kde se dají studovat.",
+};
+---
+
+<BaseLayout {metadata}>
+  <section class="px-4 pb-16 pt-28 sm:px-6 md:pt-32">
+    <div class="mx-auto max-w-7xl">
+      <header class="mb-6">
+        <span class="sticker-note -rotate-2 bg-mint text-ink">🗺️ Celé Česko</span>
+        <h1 class="mt-4 text-4xl font-extrabold md:text-6xl">Mapa oborů</h1>
+        <p class="mt-3 max-w-2xl text-lg text-muted-foreground">
+          Vyber jeden nebo víc oborů a uvidíš na mapě všechny školy, kde se dají studovat. Zúžit to můžeš na kraj a okres.
+        </p>
+      </header>
+
+      <div class="grid gap-4 lg:grid-cols-[22rem_minmax(0,1fr)]">
+        <aside class="track-card flex flex-col gap-4 p-4 lg:max-h-[calc(100vh-8rem)] lg:overflow-hidden" aria-label="Filtry mapy">
+          <div class="grid grid-cols-2 gap-2 lg:grid-cols-1">
+            <label class="block text-sm">
+              <span class="mb-1 block font-semibold">Kraj</span>
+              <select id="map-region" class="w-full rounded-[6px] border-2 border-ink/60 bg-card px-2 py-2">
+                <option value="">Celé Česko</option>
+                {REGIONS.map((region) => <option value={region}>{region}</option>)}
+              </select>
+            </label>
+            <label class="block text-sm">
+              <span class="mb-1 block font-semibold">Okres</span>
+              <select id="map-district" class="w-full rounded-[6px] border-2 border-ink/60 bg-card px-2 py-2">
+                <option value="">Všechny okresy</option>
+              </select>
+            </label>
+          </div>
+
+          <div>
+            <div class="flex items-baseline justify-between gap-2">
+              <p class="text-sm font-semibold">Vybrané obory</p>
+              <button id="map-clear" type="button" class="text-xs font-semibold text-primary underline" hidden>Zrušit výběr</button>
+            </div>
+            <ul id="map-selected" class="mt-2 flex flex-wrap gap-1.5" aria-live="polite"></ul>
+            <p id="map-selected-empty" class="mt-1 text-sm text-muted-foreground">Zatím žádný. Zaškrtni obory níže.</p>
+          </div>
+
+          <div class="flex min-h-0 flex-1 flex-col">
+            <label class="block">
+              <span class="mb-1 block text-sm font-semibold">Obory</span>
+              <input id="map-search" type="search" placeholder="Hledej obor, např. kuchař, IT…" autocomplete="off"
+                class="w-full rounded-[6px] border-2 border-ink/60 bg-card px-3 py-2 text-foreground placeholder:text-muted-foreground" />
+            </label>
+            <p id="map-program-count" class="mt-2 text-xs text-muted-foreground" aria-live="polite">Načítám obory…</p>
+            <ul id="map-programs" class="mt-1 max-h-72 space-y-0.5 overflow-y-auto pr-1 lg:max-h-none lg:flex-1"></ul>
+          </div>
+        </aside>
+
+        <div>
+          <div class="relative overflow-hidden rounded-[4px] border-2 border-ink/70 shadow-paper">
+            <div id="schools-map" class="h-[65vh] w-full bg-muted lg:h-[calc(100vh-8rem)]" role="region" aria-label="Mapa škol"></div>
+            <p id="map-summary" class="pointer-events-none absolute right-3 top-3 z-[500] max-w-[70%] text-right rounded-[3px] bg-card/95 px-3 py-2 text-sm font-semibold text-ink shadow-paper" aria-live="polite">Načítám školy…</p>
+          </div>
+          <p class="mt-3 text-xs leading-5 text-muted-foreground">
+            Zdroj: <a class="underline" href={schoolSource} target="_blank" rel="noreferrer">Rejstřík škol MŠMT</a>, stav k {schoolSnapshotDate};
+            okresy a polohy škol: RÚIAN (ČÚZK). Obor zapsaný v rejstříku škola nemusí každý rok otevírat, ověř si to na jejím webu.
+            Mapa: © OpenStreetMap.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <link rel="stylesheet" href={withBase("/vendor/leaflet-1.9.4/leaflet.css")} />
+  <script is:inline src={withBase("/vendor/leaflet-1.9.4/leaflet.js")}></script>
+  <script>
+    import { withBase } from "../lib/urls";
+    import { escapeHtml, loadSchoolPrograms, loadSchools, type SchoolSummary } from "../lib/school-data";
+
+    /* eslint-disable no-unused-vars */
+    type LatLng = [number, number];
+    type LeafletMap = {
+      fitBounds: (...args: [LatLng[], { padding: [number, number]; maxZoom: number; animate: boolean }]) => LeafletMap;
+      setView: (...args: [LatLng, number]) => LeafletMap;
+      invalidateSize(): void;
+    };
+    type CircleMarker = {
+      addTo: (...args: [LeafletMap]) => CircleMarker;
+      bindPopup: (...args: [string, { maxWidth?: number; autoPanPadding?: [number, number] }?]) => CircleMarker;
+      remove(): CircleMarker;
+    };
+    type CircleOptions = { radius: number; color: string; weight: number; fillColor: string; fillOpacity: number };
+    type Leaflet = {
+      map: (...args: [HTMLElement, { zoomControl: boolean; preferCanvas: boolean; scrollWheelZoom: boolean }]) => LeafletMap;
+      tileLayer: (...args: [string, { attribution: string; maxZoom: number }]) => { addTo: (...args: [LeafletMap]) => void };
+      circleMarker: (...args: [LatLng, CircleOptions]) => CircleMarker;
+    };
+    /* eslint-enable no-unused-vars */
+    type WindowWithLeaflet = Window & { L?: Leaflet };
+
+    type Program = { code: string; name: string; schoolIds: Set<string> };
+
+    /** Distinct marker colours for the selected programs, in the order they were picked (then repeated). */
+    const COLORS = ["#d9493f", "#2f6fdf", "#2e9e5b", "#e08a00", "#8a4fd8", "#0f9fb0", "#c2408f", "#6b7a1f"];
+    const CZECHIA: LatLng[] = [[48.55, 12.09], [51.06, 18.86]];
+
+    const regionSelect = document.getElementById("map-region");
+    const districtSelect = document.getElementById("map-district");
+    const searchInput = document.getElementById("map-search");
+    const programList = document.getElementById("map-programs");
+    const programCount = document.getElementById("map-program-count");
+    const selectedList = document.getElementById("map-selected");
+    const selectedEmpty = document.getElementById("map-selected-empty");
+    const clearButton = document.getElementById("map-clear");
+    const summary = document.getElementById("map-summary");
+    const mapElement = document.getElementById("schools-map");
+    const leaflet = (window as WindowWithLeaflet).L;
+    const REGION_VALUES = regionSelect instanceof HTMLSelectElement ? [...regionSelect.options].map((option) => option.value) : [];
+
+    const params = new URLSearchParams(window.location.search);
+    let selected: string[] = params.getAll("obor");
+    let region = params.get("kraj") ?? "";
+    let district = params.get("okres") ?? "";
+
+    let schools: SchoolSummary[] = [];
+    let programs = new Map<string, Program>();
+    /** School id → current (not phasing-out) program codes. */
+    let codesBySchool = new Map<string, Set<string>>();
+    let markers: CircleMarker[] = [];
+
+    const normalize = (value: string) => value.toLocaleLowerCase("cs").normalize("NFD").replace(/[̀-ͯ]/g, "");
+    const plural = (count: number, one: string, few: string, many: string) =>
+      `${count} ${count === 1 ? one : count > 1 && count < 5 ? few : many}`;
+    const colorOf = (code: string) => COLORS[selected.indexOf(code) % COLORS.length] ?? COLORS[0];
+
+    const map = mapElement && leaflet ? leaflet.map(mapElement, { zoomControl: true, preferCanvas: true, scrollWheelZoom: true }) : null;
+    if (map && leaflet) {
+      leaflet.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        maxZoom: 19,
+      }).addTo(map);
+      map.fitBounds(CZECHIA, { padding: [8, 8], maxZoom: 8, animate: false });
+    } else if (summary) {
+      summary.textContent = "Mapu se nepodařilo načíst.";
+    }
+
+    const inArea = (school: SchoolSummary) => (!region || school.region === region) && (!district || school.district === district);
+
+    const syncUrl = () => {
+      const next = new URLSearchParams();
+      for (const code of selected) next.append("obor", code);
+      if (region) next.set("kraj", region);
+      if (district) next.set("okres", district);
+      const query = next.toString();
+      history.replaceState(history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
+    };
+
+    const fillDistricts = () => {
+      if (!(districtSelect instanceof HTMLSelectElement)) return;
+      const names = [...new Set(schools.filter((school) => !region || school.region === region).map((school) => school.district))]
+        .filter(Boolean)
+        .sort((left, right) => left.localeCompare(right, "cs"));
+      if (district && !names.includes(district)) district = "";
+      districtSelect.replaceChildren(new Option("Všechny okresy", ""), ...names.map((name) => new Option(name, name)));
+      districtSelect.value = district;
+    };
+
+    const renderSelected = () => {
+      if (!selectedList) return;
+      selectedList.innerHTML = selected.map((code) => {
+        const program = programs.get(code);
+        return `<li><button type="button" data-remove="${escapeHtml(code)}" class="inline-flex items-center gap-1.5 rounded-full border border-ink/30 bg-card px-2.5 py-1 text-xs font-semibold text-ink hover:bg-sun" title="Odebrat obor">
+          <span class="size-3 shrink-0 rounded-full" style="background:${colorOf(code)}" aria-hidden="true"></span>${escapeHtml(program?.name ?? code)} <span aria-hidden="true">×</span><span class="sr-only">odebrat</span></button></li>`;
+      }).join("");
+      if (selectedEmpty) selectedEmpty.hidden = selected.length > 0;
+      if (clearButton) clearButton.hidden = selected.length === 0;
+    };
+
+    /** Programs taught in the chosen area, with their school count there; selected ones first. */
+    const renderPrograms = () => {
+      if (!programList) return;
+      const query = searchInput instanceof HTMLInputElement ? normalize(searchInput.value.trim()) : "";
+      const area = new Set(schools.filter(inArea).map((school) => school.id));
+      const rows = [...programs.values()]
+        .map((program) => ({ program, count: [...program.schoolIds].filter((id) => area.has(id)).length }))
+        .filter(({ program, count }) => (count > 0 || selected.includes(program.code)) &&
+          (!query || normalize(program.name).includes(query) || program.code.includes(query)))
+        .sort((left, right) =>
+          Number(selected.includes(right.program.code)) - Number(selected.includes(left.program.code)) ||
+          left.program.name.localeCompare(right.program.name, "cs"));
+      if (programCount) programCount.textContent = `${plural(rows.length, "obor", "obory", "oborů")}${region || district ? " v tomhle území" : ""}`;
+      programList.innerHTML = rows.map(({ program, count }) => {
+        const checked = selected.includes(program.code);
+        return `<li><label class="flex cursor-pointer items-start gap-2 rounded-[3px] px-2 py-1.5 text-sm hover:bg-sun/40${checked ? " bg-sun/50" : ""}">
+          <input type="checkbox" class="mt-0.5 size-4 shrink-0" data-code="${escapeHtml(program.code)}"${checked ? " checked" : ""} />
+          <span class="min-w-0"><span class="font-semibold">${escapeHtml(program.name)}</span>
+          <span class="block text-xs text-muted-foreground">${escapeHtml(program.code)} · ${plural(count, "škola", "školy", "škol")}</span></span>
+        </label></li>`;
+      }).join("");
+    };
+
+    const renderMap = () => {
+      if (!map || !leaflet) return;
+      markers.forEach((marker) => marker.remove());
+      markers = [];
+      const area = schools.filter(inArea);
+      const shown = selected.length
+        ? area.filter((school) => selected.some((code) => codesBySchool.get(school.id)?.has(code)))
+        : area;
+      const points: LatLng[] = [];
+      for (const school of shown) {
+        if (school.latitude === null || school.longitude === null) continue;
+        const point: LatLng = [school.latitude, school.longitude];
+        points.push(point);
+        const taught = selected.filter((code) => codesBySchool.get(school.id)?.has(code));
+        const color = taught[0] ? colorOf(taught[0]) : "#6b7280";
+        const href = withBase(`/skoly/${encodeURIComponent(school.id)}/`);
+        const programLines = taught.map((code) => `<li class="flex items-start gap-1.5"><span class="mt-1 size-2.5 shrink-0 rounded-full" style="background:${colorOf(code)}"></span>${escapeHtml(programs.get(code)?.name ?? code)}</li>`).join("");
+        const popup = `<a href="${href}" class="block font-bold leading-snug text-ink! hover:text-primary!">${escapeHtml(school.name)}</a>
+          <span class="mt-1 block text-xs text-muted-foreground">${escapeHtml(school.town)} · okres ${escapeHtml(school.district)}</span>
+          ${programLines ? `<ul class="mt-2 space-y-0.5 text-xs">${programLines}</ul>` : ""}
+          <a href="${href}" class="mt-2 inline-block rounded-full border border-ink/40 bg-sun px-3 py-1 text-xs font-bold text-ink! no-underline! hover:bg-primary hover:text-white!">Detail školy →</a>`;
+        markers.push(leaflet.circleMarker(point, {
+          radius: selected.length ? 6 + Math.min(taught.length - 1, 3) * 2 : 4,
+          color: "#ffffff",
+          weight: selected.length ? 2 : 1,
+          fillColor: color,
+          fillOpacity: selected.length ? 0.95 : 0.55,
+        }).bindPopup(popup, { maxWidth: 250, autoPanPadding: [56, 40] }).addTo(map));
+      }
+      if (summary) {
+        const where = district ? `okres ${district}` : region || "celé Česko";
+        summary.textContent = selected.length
+          ? `${plural(shown.length, "škola", "školy", "škol")} s vybranými obory · ${where}`
+          : `${plural(shown.length, "škola", "školy", "škol")} · ${where}. Vyber obory a obarvíme školy, kde se učí.`;
+      }
+      map.invalidateSize();
+      if (points.length) map.fitBounds(points, { padding: [32, 32], maxZoom: 12, animate: false });
+      else map.fitBounds(CZECHIA, { padding: [8, 8], maxZoom: 8, animate: false });
+    };
+
+    const update = () => {
+      syncUrl();
+      renderSelected();
+      renderPrograms();
+      renderMap();
+    };
+
+    const toggle = (code: string, on: boolean) => {
+      selected = on ? [...selected.filter((item) => item !== code), code] : selected.filter((item) => item !== code);
+      update();
+    };
+
+    programList?.addEventListener("change", (event) => {
+      const box = event.target;
+      if (box instanceof HTMLInputElement && box.dataset.code) toggle(box.dataset.code, box.checked);
+    });
+    selectedList?.addEventListener("click", (event) => {
+      const button = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-remove]") : null;
+      if (button?.dataset.remove) toggle(button.dataset.remove, false);
+    });
+    clearButton?.addEventListener("click", () => {
+      selected = [];
+      update();
+    });
+    searchInput?.addEventListener("input", renderPrograms);
+    regionSelect?.addEventListener("change", () => {
+      if (regionSelect instanceof HTMLSelectElement) region = regionSelect.value;
+      district = "";
+      fillDistricts();
+      update();
+    });
+    districtSelect?.addEventListener("change", () => {
+      if (districtSelect instanceof HTMLSelectElement) district = districtSelect.value;
+      update();
+    });
+
+    Promise.all([loadSchools(), loadSchoolPrograms()])
+      .then(([loadedSchools, programsById]) => {
+        schools = loadedSchools;
+        codesBySchool = new Map();
+        programs = new Map();
+        for (const school of schools) {
+          const codes = new Set<string>();
+          for (const program of programsById[school.id] ?? []) {
+            if (program.isPhasingOut) continue;
+            codes.add(program.code);
+            const entry = programs.get(program.code) ?? { code: program.code, name: program.name, schoolIds: new Set<string>() };
+            entry.schoolIds.add(school.id);
+            programs.set(program.code, entry);
+          }
+          codesBySchool.set(school.id, codes);
+        }
+        selected = selected.filter((code) => programs.has(code));
+        if (!REGION_VALUES.includes(region)) region = "";
+        if (regionSelect instanceof HTMLSelectElement) regionSelect.value = region;
+        fillDistricts();
+        update();
+      })
+      .catch(() => {
+        if (summary) summary.textContent = "Školy se nepodařilo načíst. Zkus stránku obnovit.";
+      });
+
+  </script>
+</BaseLayout>

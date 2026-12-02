@@ -64,6 +64,8 @@ export type School = {
   region: SchoolRegion;
   /** Municipality (Prague by district), used for search and for home locations in the quiz. */
   town: string;
+  /** Okres from RÚIAN (Prague is one: "Hlavní město Praha"). */
+  district: string;
   /** Set for schools meant for pupils with disabilities or special educational needs. */
   support: SupportType | null;
   inspection: SchoolInspection | null;
@@ -133,6 +135,7 @@ export const schools: School[] = officialSchools.schools.map((record) => {
     name: record.name,
     region,
     town: record.town ?? "",
+    district: record.district ?? "",
     support: classifySupport(record.name, currentCodes),
     inspection: record.inspection ?? null,
     dormitory: record.dormitory ?? null,
@@ -199,6 +202,7 @@ export const toSchoolSummary = (school: School): SchoolSummary => ({
   name: school.name,
   region: school.region,
   town: school.town,
+  district: school.district,
   support: school.support,
   dormitory: dormitoryLabel(school.dormitory, school.town),
   type: school.type,

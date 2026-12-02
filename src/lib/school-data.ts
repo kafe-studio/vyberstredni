@@ -8,6 +8,8 @@ export type SchoolSummary = {
   name: string;
   region: string;
   town: string;
+  /** Okres (Prague is one: "Hlavní město Praha"). */
+  district: string;
   support: SupportType | null;
   /** The school's own domov mládeže or internát ("Domov mládeže, 135 lůžek"), "" without one. */
   dormitory: string;
