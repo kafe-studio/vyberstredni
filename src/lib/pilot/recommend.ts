@@ -1,4 +1,4 @@
-import { ACTIVITIES, ACTIVITY_IDS, type ActivityId, type Rating, type Ratings } from "./activities";
+import { ACTIVITIES, ACTIVITY_IDS, areaOfActivity, type ActivityId, type Rating, type Ratings } from "./activities";
 import { ACTIVITY_SKILL_USE, FOLLOW_UP_GROUPS, PROGRAM_PROFILES, type ProgramProfile } from "./program-activities";
 import type { SkillArea } from "./skills";
 
@@ -162,6 +162,8 @@ export type RecommendInput = {
   stage: Stage;
   /** Mapped programs to consider; defaults to the whole pilot mapping. Pass the catalog's codes to skip closed ones. */
   availableCodes?: ReadonlySet<string>;
+  /** Chosen areas in the order of priority (first = priority 1); empty or missing = no priority. */
+  areaPriority?: readonly string[];
 };
 
 const AMBIGUITY_GAP = 0.1;
@@ -179,21 +181,47 @@ const byFit = (left: ProgramFit, right: ProgramFit) =>
   right.liked.length - left.liked.length ||
   left.code.localeCompare(right.code);
 
-/** Ranks the mapped programs. The study track only orders the tips (preferred kind first), it hides nothing. */
-export const recommendPrograms = ({ ratings, track, stage, availableCodes }: RecommendInput): ProgramRecommendation => {
+/**
+ * Priority of a program: the best (lowest) priority among the areas of its core activities. Programs whose core lies
+ * outside the chosen areas come after all of them.
+ */
+export const programPriority = (code: string, areaPriority: readonly string[] = []) => {
+  let best = areaPriority.length;
+  for (const activity of PROGRAM_PROFILES[code]?.main ?? []) {
+    const index = areaPriority.indexOf(areaOfActivity(activity)?.id ?? "");
+    if (index !== -1 && index < best) best = index;
+  }
+  return best;
+};
+
+/**
+ * Ranks the mapped programs. The study track orders the tips first (preferred kind first, it hides nothing), then the
+ * priority of the areas: each chosen area gets a place for its best program, in the order of priority, and the free
+ * places go to the best remaining fits. Within one priority the fit decides.
+ */
+export const recommendPrograms = ({ ratings, track, stage, availableCodes, areaPriority = [] }: RecommendInput): ProgramRecommendation => {
   const fits = Object.entries(PROGRAM_PROFILES)
     .filter(([code]) => isOpenForStage(code, stage) && (!availableCodes || availableCodes.has(code)))
     .map(([code, profile]) => programFit(code, profile, ratings, track))
     .filter((fit): fit is ProgramFit => fit !== null);
 
-  const qualified = fits
-    .filter((fit) => fit.qualifies)
-    .sort((left, right) => (track === "any" ? 0 : Number(right.matchesTrack) - Number(left.matchesTrack)) || byFit(left, right));
-  const tips = qualified.slice(0, MAX_TIPS);
+  const byTrack = (left: ProgramFit, right: ProgramFit) =>
+    track === "any" ? 0 : Number(right.matchesTrack) - Number(left.matchesTrack);
+  const priority = (fit: ProgramFit) => programPriority(fit.code, areaPriority);
+  const qualified = fits.filter((fit) => fit.qualifies).sort((left, right) => byTrack(left, right) || byFit(left, right));
+
+  const picked = new Set<ProgramFit>();
+  areaPriority.forEach((_, index) => {
+    const best = qualified.find((fit) => !picked.has(fit) && priority(fit) === index);
+    if (best && picked.size < MAX_TIPS) picked.add(best);
+  });
+  for (const fit of qualified) if (picked.size < MAX_TIPS) picked.add(fit);
+  const tips = [...picked].sort((left, right) => byTrack(left, right) || priority(left) - priority(right) || byFit(left, right));
+
   const tipCodes = new Set(tips.map((tip) => tip.code));
   const partial = fits
     .filter((fit) => !tipCodes.has(fit.code) && fit.likedCore.length > 0 && fit.score >= MIN_TIP_SCORE / 2)
-    .sort(byFit)
+    .sort((left, right) => priority(left) - priority(right) || byFit(left, right))
     .slice(0, MAX_TIPS);
 
   const answeredCount = ACTIVITY_IDS.filter((activity) => typeof ratings[activity] === "number").length;
@@ -264,7 +292,7 @@ export type EndingAlternative = {
  * than MAX_TIPS tips end that way, the free places go to programs of that ending whose core activities the student
  * likes, or which share a core activity with a tip (the same field number alone is not enough: Klempíř is no
  * alternative to Strojírenství for a student who likes CAD and maths). Main-tip fits first, then other liked core,
- * then programs related to a better tip; core activities the student rated low rule a program out.
+ * each by the priority of its areas, then programs related to a better tip; core activities the student rated low rule a program out.
  */
 export const endingAlternatives = (input: RecommendInput, tips: readonly ProgramFit[], ending: Ending): EndingAlternative[] => {
   if (ending === "all") return [];
@@ -296,6 +324,7 @@ export const endingAlternatives = (input: RecommendInput, tips: readonly Program
     .filter((item) => liked(item) > 0 || item.relatedTip !== null)
     .sort((left, right) =>
       liked(right) - liked(left) ||
+      programPriority(left.code, input.areaPriority) - programPriority(right.code, input.areaPriority) ||
       tipRank(left.relatedTip) - tipRank(right.relatedTip) ||
       (left.fit && right.fit ? byFit(left.fit, right.fit) : Number(right.fit !== null) - Number(left.fit !== null)) ||
       left.code.localeCompare(right.code))

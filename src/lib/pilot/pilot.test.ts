@@ -12,6 +12,7 @@ import {
   matchesEnding,
   MAX_TIPS,
   programFit,
+  programPriority,
   programSkillUse,
   recommendPrograms,
   refinementActivities,
@@ -321,5 +322,28 @@ describe("switching the ending to výuční list when the tips end with maturita
     const carTips = recommendPrograms(carInput).tips;
     const matching = carTips.filter((tip) => matchesEnding(tip.code, "vyucni")).length;
     expect(endingAlternatives(carInput, carTips, "vyucni")).toHaveLength(Math.max(0, MAX_TIPS - matching));
+  });
+});
+
+describe("areas chosen by priority", () => {
+  const ratings: Ratings = { programming: 3, pcNetworks: 3, carRepair: 3, carElectronics: 3, machineCare: 2 };
+  const ranked = (areaPriority: string[]) => run(ratings, { areaPriority }).tips.map((tip) => programPriority(tip.code, areaPriority));
+
+  it("puts the programs of priority 1 first, then priority 2", () => {
+    for (const areaPriority of [["cars", "computers"], ["computers", "cars"]]) {
+      const priorities = ranked(areaPriority);
+      expect(priorities[0]).toBe(0);
+      expect(priorities).toEqual([...priorities].sort((left, right) => left - right));
+      expect(priorities).toContain(1);
+    }
+  });
+
+  it("keeps the same tips in fit order without a priority", () => {
+    expect(run(ratings).tips.map((tip) => tip.code)).toEqual(run(ratings, { areaPriority: [] }).tips.map((tip) => tip.code));
+  });
+
+  it("rates a program by the best priority among its core areas", () => {
+    expect(programPriority(AUTOELEKTRIKAR, ["electro", "cars"])).toBe(0);
+    expect(programPriority(AUTOELEKTRIKAR, ["food"])).toBe(1);
   });
 });

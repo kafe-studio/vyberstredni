@@ -195,6 +195,7 @@ const metadata = {
       recommendPrograms,
       refinementActivities,
       matchesEnding,
+      programPriority,
       tipReason,
       type EndingAlternative,
       type ProgramFit,
@@ -307,7 +308,8 @@ const metadata = {
       /** The steps for the current answers: rating screens for the chosen areas, follow-ups, optional tasks. */
       const flow = (): Step[] => {
         const steps: Step[] = [{ kind: "areas" }];
-        for (const area of AREAS) if (state.areas.includes(area.id)) steps.push({ kind: "rate", area: area.id });
+        // Rating screens follow the priority the student gave the areas.
+        for (const area of state.areas) steps.push({ kind: "rate", area });
         steps.push({ kind: "school" });
         if (state.refine.length) steps.push({ kind: "refine" });
         steps.push({ kind: "skillsIntro" });
@@ -351,11 +353,12 @@ const metadata = {
         if (stepLabel) stepLabel.textContent = `Krok ${index + 1} z ${steps.length}`;
 
         if (step.kind === "areas") {
-          stepBox.innerHTML = `<h2 class="text-2xl font-bold" tabindex="-1">Co tě aspoň trochu láká?</h2>
-            <p class="mt-1 text-sm text-muted-foreground">Vyber klidně víc oblastí. U každé pak ohodnotíš pár konkrétních činností.</p>
-            <div class="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Oblasti">
-              ${AREAS.map((area) => `<button type="button" data-area="${area.id}" aria-pressed="${state.areas.includes(area.id)}" class="flex items-center gap-2 rounded-[4px] border border-border bg-card p-3 text-left text-sm font-semibold text-ink shadow-paper hover:bg-lilac aria-pressed:bg-sun"><span aria-hidden="true" class="text-xl">${area.icon}</span>${escapeHtml(area.label)}</button>`).join("")}
+          stepBox.innerHTML = `<h2 class="text-2xl font-bold" tabindex="-1">Co tě láká? Klikej podle priority</h2>
+            <p class="mt-1 text-sm text-muted-foreground">Nejdřív to, co tě láká nejvíc (priorita 1), pak další (priorita 2) a tak dál. Podle pořadí seřadíme obory. Dalším kliknutím oblast zrušíš.</p>
+            <div class="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Oblasti podle priority">
+              ${AREAS.map((area) => `<button type="button" data-area="${area.id}" aria-pressed="${state.areas.includes(area.id)}" class="relative flex items-center gap-2 rounded-[4px] border border-border bg-card p-3 pr-10 text-left text-sm font-semibold text-ink shadow-paper hover:bg-lilac aria-pressed:bg-sun"><span aria-hidden="true" class="text-xl">${area.icon}</span>${escapeHtml(area.label)}<span data-priority class="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full bg-ink text-sm font-extrabold text-white" hidden></span></button>`).join("")}
             </div>`;
+          paintPriorities();
           nextButton.disabled = state.areas.length === 0;
         } else if (step.kind === "rate") {
           const area = AREAS.find((item) => item.id === step.area);
@@ -437,6 +440,21 @@ const metadata = {
         if (quiz.getBoundingClientRect().top < navbar) quiz.scrollIntoView({ behavior: "smooth", block: "start" });
       };
 
+      /** Numbers the chosen areas 1, 2, 3… in the order they were clicked. */
+      const paintPriorities = () => {
+        for (const button of stepBox.querySelectorAll<HTMLButtonElement>("[data-area]")) {
+          const position = state.areas.indexOf(button.dataset.area ?? "");
+          const badge = button.querySelector<HTMLElement>("[data-priority]");
+          button.setAttribute("aria-pressed", String(position !== -1));
+          if (badge) {
+            badge.hidden = position === -1;
+            badge.textContent = position === -1 ? "" : String(position + 1);
+          }
+          const label = AREAS.find((area) => area.id === button.dataset.area)?.label ?? "";
+          button.setAttribute("aria-label", position === -1 ? label : `${label}, priorita ${position + 1}`);
+        }
+      };
+
       stepBox.addEventListener("click", (event) => {
         const target = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("[data-area]") : null;
         const area = target?.dataset.area;
@@ -444,7 +462,7 @@ const metadata = {
         if (state.areas.length === 0 && !sharedView) trackEvent("detail_start");
         state.areas = state.areas.includes(area) ? state.areas.filter((item) => item !== area) : [...state.areas, area];
         state.completed = false;
-        target.setAttribute("aria-pressed", String(state.areas.includes(area)));
+        paintPriorities();
         nextButton.disabled = state.areas.length === 0;
         save();
       });
@@ -552,6 +570,7 @@ const metadata = {
         return `<li class="school-card border-l-8 ${look.edge} p-5 pt-7 before:hidden">
           <span class="sticker-note absolute -top-4 right-4 z-[2] ${look.rotate} ${look.bg} text-lg shadow-paper">${look.badge} Tip ${position}</span>
           <p class="text-xs font-bold uppercase tracking-widest text-muted-foreground">${escapeHtml(endingLabel(tip.code))}</p>
+          ${priorityChip(tip.code)}
           <a class="mt-1 block font-display text-xl font-extrabold leading-snug text-ink hover:text-primary" href="${programPageUrl(tip.code)}">${escapeHtml(programName(tip.code))} <span class="text-sm font-semibold text-muted-foreground">${escapeHtml(tip.code)}</span></a>
           <p class="mt-3 -rotate-[0.5deg] rounded-[3px] bg-lime/40 px-3 py-2 font-semibold text-ink">💡 Proč: ${escapeHtml(tipReason(tip))}</p>
           ${offTrack ? `<p class="mt-1 text-xs font-semibold text-muted-foreground">Jiný typ školy, než jsi vybral/a – ukazujeme ho, protože ti obsahem sedí.</p>` : ""}
@@ -563,6 +582,14 @@ const metadata = {
             <a class="text-muted-foreground underline" href="${programSourceUrl(tip.code, profile.source)}" target="_blank" rel="noopener">Zdroj: ${profile.source === "infoabsolvent" ? "Infoabsolvent" : "RVP"}</a>
           </p>
         </li>`;
+      };
+
+      /** "Priorita 1 · 💻 Počítače": the chosen area the tip belongs to (its best priority). */
+      const priorityChip = (code: string) => {
+        const position = programPriority(code, state.areas);
+        const area = AREAS.find((item) => item.id === state.areas[position]);
+        if (!area) return "";
+        return `<p class="mt-1"><span class="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-0.5 text-xs font-bold text-white">Priorita ${position + 1} · ${area.icon} ${escapeHtml(area.label)}</span></p>`;
       };
 
       const statusHtml = (result: ProgramRecommendation) => {
@@ -577,7 +604,7 @@ const metadata = {
         if (result.status === "ambiguous") {
           return `<div class="rounded-[3px] bg-sun/40 p-4 text-ink"><p>Podobně ti sedí víc oborů. Pár upřesňujících otázek pomůže vybrat.</p>${refineButton}</div>`;
         }
-        return `<p class="text-muted-foreground">${result.tips.length === 1 ? "Na tvé odpovědi sedí hlavně jeden obor." : `Nahoře je obor, který ti sedí nejvíc. Ke každému píšeme, proč vyšel.`}</p>`;
+        return `<p class="text-muted-foreground">${result.tips.length === 1 ? "Na tvé odpovědi sedí hlavně jeden obor." : state.areas.length > 1 ? "Obory jsou seřazené podle tvých priorit, z každé oblasti, kde ti něco sedí, je tu aspoň jeden. Ke každému píšeme, proč vyšel." : "Nahoře je obor, který ti sedí nejvíc. Ke každému píšeme, proč vyšel."}</p>`;
       };
 
       const renderSkills = () => {
@@ -719,7 +746,7 @@ const metadata = {
         if (!recommendation || !offersList) return;
         const maxDistance = state.home && state.maxDistance ? Number(state.maxDistance) : null;
         const alternatives = endingAlternatives(
-          { ratings: state.ratings, track: state.track, stage: state.stage, availableCodes: catalogCodes },
+          { ratings: state.ratings, track: state.track, stage: state.stage, availableCodes: catalogCodes, areaPriority: state.areas },
           recommendation.tips,
           state.ending,
         );
@@ -859,7 +886,7 @@ const metadata = {
           nextButton.textContent = "Ukázat výsledek";
           return;
         }
-        recommendation = recommendPrograms({ ratings: state.ratings, track: state.track, stage: state.stage, availableCodes: catalogCodes });
+        recommendation = recommendPrograms({ ratings: state.ratings, track: state.track, stage: state.stage, availableCodes: catalogCodes, areaPriority: state.areas });
         const status = document.getElementById("pilot-status");
         if (status) status.innerHTML = statusHtml(recommendation);
         const tipsList = document.getElementById("pilot-tips");
