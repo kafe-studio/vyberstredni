@@ -50,6 +50,15 @@ export const matchesTrackPreference = (code: string, track: TrackPreference) => 
   return level === "H";
 };
 
+/** The "Zakončení" filter of the offers: every program, only maturita (incl. absolutorium), only výuční list. */
+export type Ending = "all" | "maturita" | "vyucni";
+
+export const matchesEnding = (code: string, ending: Ending) => {
+  if (ending === "all") return true;
+  const level = programLevel(code);
+  return ending === "maturita" ? ["K", "M", "L", "P"].includes(level) : level === "H";
+};
+
 /** How the program ends, in plain words. */
 export const endingLabel = (code: string) => {
   const level = programLevel(code);
@@ -239,6 +248,58 @@ export const refinementActivities = (input: RecommendInput, limit = 4): Activity
 export const tipReason = (fit: ProgramFit) => {
   const names = fit.liked.slice(0, 3).map((activity) => ACTIVITIES[activity].short);
   return names.length ? `Baví tě: ${names.join(", ")}.` : "";
+};
+
+/** A program offered in place of tips that do not end the chosen way. */
+export type EndingAlternative = {
+  code: string;
+  /** Null when the student answered none of the program's activities (it is only related to a tip). */
+  fit: ProgramFit | null;
+  /** The best tip sharing a core activity with this program, e.g. Telekomunikace → Elektromechanik. */
+  relatedTip: string | null;
+};
+
+/**
+ * Close programs with the chosen ending, so the "Zakončení" filter never leaves the student with nothing: when fewer
+ * than MAX_TIPS tips end that way, the free places go to programs of that ending whose core activities the student
+ * likes, or which share a core activity with a tip (the same field number alone is not enough: Klempíř is no
+ * alternative to Strojírenství for a student who likes CAD and maths). Main-tip fits first, then other liked core,
+ * then programs related to a better tip; core activities the student rated low rule a program out.
+ */
+export const endingAlternatives = (input: RecommendInput, tips: readonly ProgramFit[], ending: Ending): EndingAlternative[] => {
+  if (ending === "all") return [];
+  const free = MAX_TIPS - tips.filter((tip) => matchesEnding(tip.code, ending)).length;
+  if (free <= 0) return [];
+  const tipCodes = new Set(tips.map((tip) => tip.code));
+  const relatedTipOf = (profile: ProgramProfile) =>
+    tips.find((tip) => PROGRAM_PROFILES[tip.code]?.main.some((activity) => profile.main.includes(activity)))?.code ?? null;
+  const tipRank = (code: string | null) => (code === null ? tips.length : tips.findIndex((tip) => tip.code === code));
+  const dislikesCore = (profile: ProgramProfile) =>
+    profile.main.some((activity) => {
+      const rating = ratingOf(input.ratings, activity);
+      return rating !== null && rating < LIKED_FROM - 1;
+    });
+  const liked = (item: EndingAlternative) => (item.fit?.qualifies ? 2 : item.fit && item.fit.likedCore.length > 0 ? 1 : 0);
+
+  return Object.entries(PROGRAM_PROFILES)
+    .filter(([code, profile]) =>
+      !tipCodes.has(code) &&
+      matchesEnding(code, ending) &&
+      isOpenForStage(code, input.stage) &&
+      (!input.availableCodes || input.availableCodes.has(code)) &&
+      !dislikesCore(profile))
+    .map(([code, profile]): EndingAlternative => ({
+      code,
+      fit: programFit(code, profile, input.ratings, input.track),
+      relatedTip: relatedTipOf(profile),
+    }))
+    .filter((item) => liked(item) > 0 || item.relatedTip !== null)
+    .sort((left, right) =>
+      liked(right) - liked(left) ||
+      tipRank(left.relatedTip) - tipRank(right.relatedTip) ||
+      (left.fit && right.fit ? byFit(left.fit, right.fit) : Number(right.fit !== null) - Number(left.fit !== null)) ||
+      left.code.localeCompare(right.code))
+    .slice(0, free);
 };
 
 /** Nástavby that build on an apprenticeship program (shared activities), as options after the výuční list. */

@@ -130,6 +130,7 @@ const metadata = {
               <span>Jen školy, kde je zvolená podpora ověřená v rejstříku</span>
             </label>
           </div>
+          <div id="pilot-ending-alternatives" class="mt-4 rounded-[4px] border-l-8 border-lime bg-lime/20 p-4 text-sm" aria-live="polite" hidden></div>
           <div class="mt-4 flex flex-wrap items-end justify-between gap-3">
             <p id="pilot-offers-note" class="text-sm text-muted-foreground" aria-live="polite"></p>
             <label class="no-print flex items-center gap-2 text-sm">
@@ -187,12 +188,15 @@ const metadata = {
     import { ACTIVITIES, AREAS, RATING_SCALE, UNKNOWN_LABEL, isActivityId, isRating, type ActivityId } from "../lib/pilot/activities";
     import { PROGRAM_PROFILES, programSourceUrl } from "../lib/pilot/program-activities";
     import {
+      endingAlternatives,
       endingLabel,
       followUpOptions,
       programSkillUse,
       recommendPrograms,
       refinementActivities,
+      matchesEnding,
       tipReason,
+      type EndingAlternative,
       type ProgramFit,
       type ProgramRecommendation,
     } from "../lib/pilot/recommend";
@@ -642,7 +646,7 @@ const metadata = {
       const schoolCard = (group: SchoolOffers) => {
         const href = withBase(`/skoly/${encodeURIComponent(group.school.id)}/`);
         const year = admissionsData?.year;
-        const tipCount = recommendation?.tips.length ?? 0;
+        const tipCount = offerCodeCount;
         const facts = schoolFacts(sortableSchool(group, statsById, tipCount), currentSort());
         const support = group.support.map((check) => check.verified
           ? `<span class="rounded-full bg-sky/30 px-2.5 py-1 font-bold text-ink">🤝 ${escapeHtml(supportNeedLabels[check.need])}: ověřeno</span>`
@@ -688,11 +692,42 @@ const metadata = {
         }
       };
 
+      const alternativesBox = document.getElementById("pilot-ending-alternatives");
+      /** Programs in the offers: the tips, then close programs of the chosen ending (see endingAlternatives). */
+      let offerCodeCount = 0;
+
+      const renderAlternatives = (alternatives: EndingAlternative[]) => {
+        if (!alternativesBox || !recommendation) return;
+        alternativesBox.hidden = alternatives.length === 0;
+        if (alternatives.length === 0) return;
+        const endingName = state.ending === "vyucni" ? "výučním listem" : "maturitou";
+        const matching = recommendation.tips.filter((tip) => matchesEnding(tip.code, state.ending)).length;
+        const intro = matching === 0
+          ? `Žádný z tvých tipů nekončí ${endingName}, tak ukazujeme i blízké obory s ${endingName}:`
+          : `Přidali jsme i další blízké obory s ${endingName}:`;
+        const items = alternatives.map((item) => {
+          const reason = item.fit && item.fit.likedCore.length > 0
+            ? tipReason(item.fit)
+            : item.relatedTip ? `Příbuzný obor k tipu ${programName(item.relatedTip)}.` : "";
+          return `<li><a class="font-semibold underline decoration-primary/40 underline-offset-2 hover:text-primary" href="${programPageUrl(item.code)}">${escapeHtml(programName(item.code))}</a>
+            <span class="text-muted-foreground">${escapeHtml(item.code)} · ${escapeHtml(reason)}</span></li>`;
+        }).join("");
+        alternativesBox.innerHTML = `<p class="font-bold">🔎 ${escapeHtml(intro)}</p><ul class="mt-2 space-y-1">${items}</ul>`;
+      };
+
       const renderOffers = () => {
         if (!recommendation || !offersList) return;
         const maxDistance = state.home && state.maxDistance ? Number(state.maxDistance) : null;
+        const alternatives = endingAlternatives(
+          { ratings: state.ratings, track: state.track, stage: state.stage, availableCodes: catalogCodes },
+          recommendation.tips,
+          state.ending,
+        );
+        renderAlternatives(alternatives);
+        const offerCodes = [...recommendation.tips.map((tip) => tip.code), ...alternatives.map((item) => item.code)];
+        offerCodeCount = offerCodes.length;
         const result = buildOffers({
-          tipCodes: recommendation.tips.map((tip) => tip.code),
+          tipCodes: offerCodes,
           schools: schoolsData,
           programsById: programsData,
           admissions: admissionsData?.admitted ?? {},
@@ -702,9 +737,9 @@ const metadata = {
           needs: state.needs,
           onlyVerifiedSupport: state.onlyVerifiedSupport,
         });
-        offers = sortSchoolOffers(groupOffersBySchool(result.offers), currentSort(), statsById, recommendation.tips.length);
+        offers = sortSchoolOffers(groupOffersBySchool(result.offers), currentSort(), statsById, offerCodeCount);
         shownOffers = 0;
-        offersList.innerHTML = offers.length ? "" : `<li class="rounded-2xl border border-dashed border-border p-5 text-sm text-muted-foreground">${recommendation.tips.length ? "S těmito filtry nic nevyšlo. Zkus delší dojezd nebo jiné zakončení." : "Až budeš mít tip na obor, ukážeme tady školy."}</li>`;
+        offersList.innerHTML = offers.length ? "" : `<li class="rounded-2xl border border-dashed border-border p-5 text-sm text-muted-foreground">${offerCodeCount ? "S těmito filtry nic nevyšlo. Zkus delší dojezd nebo jiné zakončení." : "Až budeš mít tip na obor, ukážeme tady školy."}</li>`;
         if (offersNote) {
           const where = state.home ? `Vzdálenost počítáme vzdušnou čarou od: ${state.home.label}.` : "Vyber obec a seřadíme školy i podle vzdálenosti.";
           const skipped = result.withoutLocation ? ` ${result.withoutLocation} nabídek bez známé polohy jsme v limitu dojezdu nezapočítali.` : "";

@@ -1,7 +1,9 @@
 import { distanceKm, type SchoolProgramsById, type SchoolStatsById, type SchoolSummary } from "../school-data";
 import { compareSchools, type SortableSchool, type SortKey } from "../school-sort";
 import { isPlacementInstitution, type SupportType } from "../special-needs";
-import { programLevel } from "./recommend";
+import { matchesEnding, type Ending } from "./recommend";
+
+export type { Ending };
 
 /**
  * Concrete offers (school + program) for the recommended programs, built only after the programs are ranked.
@@ -42,8 +44,6 @@ export type ProgramAdmissionsData = {
 
 export type SupportCheck = { need: SupportNeed; verified: boolean };
 
-export type Ending = "all" | "maturita" | "vyucni";
-
 export type Offer = {
   school: SchoolSummary;
   code: string;
@@ -73,12 +73,6 @@ export type OfferInput = {
 
 export type OfferResult = { offers: Offer[]; withoutLocation: number };
 
-const endingMatches = (code: string, ending: Ending) => {
-  if (ending === "all") return true;
-  const level = programLevel(code);
-  return ending === "maturita" ? ["K", "M", "L", "P"].includes(level) : level === "H";
-};
-
 export const buildOffers = ({
   tipCodes,
   schools,
@@ -107,7 +101,7 @@ export const buildOffers = ({
     const seen = new Set<string>();
     for (const program of programsById[school.id] ?? []) {
       const rank = rankOf.get(program.code);
-      if (rank === undefined || program.isPhasingOut || seen.has(program.code) || !endingMatches(program.code, ending)) continue;
+      if (rank === undefined || program.isPhasingOut || seen.has(program.code) || !matchesEnding(program.code, ending)) continue;
       seen.add(program.code);
       if (maxDistanceKm !== null && home) {
         if (distance === null) {

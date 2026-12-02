@@ -5,9 +5,12 @@ import { ACTIVITIES, ACTIVITY_IDS, AREAS, areaOfActivity, type Ratings } from ".
 import { buildOffers, groupOffersBySchool, sortSchoolOffers, type SupportNeed } from "./offers";
 import { FOLLOW_UP_GROUPS, PROGRAM_PROFILES, programSourceUrl } from "./program-activities";
 import {
+  endingAlternatives,
   endingLabel,
   followUpOptions,
   isFollowUpStudy,
+  matchesEnding,
+  MAX_TIPS,
   programFit,
   programSkillUse,
   recommendPrograms,
@@ -282,5 +285,41 @@ describe("open paths for undecided students", () => {
     const codes = tipCodes({ reading: 3, mathPhysics: 3, languages: 2, labExperiments: 2 });
     expect(codes).toContain("79-41-K/41");
     expect(codes.some((code) => code.startsWith("78-42-M"))).toBe(true);
+  });
+});
+
+describe("switching the ending to výuční list when the tips end with maturita", () => {
+  const computers: Ratings = { programming: 3, pcNetworks: 3, mathPhysics: 2 };
+  const input: RecommendInput = { ratings: computers, track: "any", stage: "zs", availableCodes: activeCodes };
+  const { tips } = recommendPrograms(input);
+
+  it("starts from tips that all end with maturita", () => {
+    expect(tips.length).toBeGreaterThan(0);
+    expect(tips.every((tip) => !matchesEnding(tip.code, "vyucni"))).toBe(true);
+  });
+
+  it("offers close programs with a výuční list instead, the liked ones first, and schools for them", () => {
+    const alternatives = endingAlternatives(input, tips, "vyucni");
+    expect(alternatives.length).toBeGreaterThan(0);
+    expect(alternatives.length).toBeLessThanOrEqual(MAX_TIPS);
+    expect(alternatives.every((item) => matchesEnding(item.code, "vyucni"))).toBe(true);
+    expect(alternatives[0]?.fit?.likedCore.length).toBeGreaterThan(0);
+    const { offers } = buildOffers({
+      tipCodes: [...tips.map((tip) => tip.code), ...alternatives.map((item) => item.code)],
+      schools,
+      programsById,
+      admissions: {},
+      ending: "vyucni",
+    });
+    expect(offers.length).toBeGreaterThan(0);
+  });
+
+  it("adds nothing for every ending, or when the tips already fill the list with the chosen ending", () => {
+    expect(endingAlternatives(input, tips, "all")).toEqual([]);
+    const cars: Ratings = { carRepair: 3, carElectronics: 3, machineCare: 3, metalwork: 3, electronics: 3 };
+    const carInput: RecommendInput = { ratings: cars, track: "vyucni", stage: "zs", availableCodes: activeCodes };
+    const carTips = recommendPrograms(carInput).tips;
+    const matching = carTips.filter((tip) => matchesEnding(tip.code, "vyucni")).length;
+    expect(endingAlternatives(carInput, carTips, "vyucni")).toHaveLength(Math.max(0, MAX_TIPS - matching));
   });
 });
