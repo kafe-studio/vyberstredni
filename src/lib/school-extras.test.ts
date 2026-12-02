@@ -9,6 +9,7 @@ import {
   localToday,
   openDayChipHtml,
   openDaysNote,
+  programSpecializations,
   upcomingOpenDays,
   type AdmissionInfo,
 } from "./school-extras";
@@ -98,5 +99,33 @@ describe("school-extras.json", () => {
       for (const day of school.openDays?.dates ?? []) expect(day).toMatch(/^20\d\d-\d\d-\d\d$/);
       for (const url of Object.values(school.social)) expect(url).toMatch(/^https:\/\//);
     }
+  });
+});
+
+describe("programSpecializations", () => {
+  const extras = {
+    specializations: {
+      "63-41-M/02": ["Aplikovaná ekonomie a podnikání", "Cestovní ruch", "Firemní finance"],
+      "79-41-K/41": ["Gymnázium"],
+      "65-51-H/01": ["Kuchař – číšník", "Kuchař"],
+    },
+  };
+
+  it("lists the school's own specializations of a program", () => {
+    expect(programSpecializations(extras, "63-41-M/02", "Obchodní akademie")).toEqual([
+      "Aplikovaná ekonomie a podnikání",
+      "Cestovní ruch",
+      "Firemní finance",
+    ]);
+  });
+
+  it("drops a specialization named like the program, ignoring case, accents and dashes", () => {
+    expect(programSpecializations(extras, "79-41-K/41", "Gymnázium")).toEqual([]);
+    expect(programSpecializations(extras, "65-51-H/01", "Kuchař - číšník")).toEqual(["Kuchař"]);
+  });
+
+  it("returns nothing for unknown programs or schools without extras", () => {
+    expect(programSpecializations(extras, "18-20-M/01", "Informační technologie")).toEqual([]);
+    expect(programSpecializations(undefined, "63-41-M/02", "Obchodní akademie")).toEqual([]);
   });
 });

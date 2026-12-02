@@ -108,6 +108,27 @@ def card_dates(text: str, today: date) -> list[str]:
     return sorted(found)
 
 
+SPECIALIZATION = re.compile(r'<span class="nazevOboruJeSvp">(.*?)</span>', re.S)
+
+
+def parse_specializations(page: str) -> dict[str, list[str]]:
+    """
+    Per program code: the school's own specializations ("Zaměření nebo školní vzdělávací program (ŠVP)"), e.g.
+    Obchodní akademie 63-41-M/02 → Cestovní ruch, Firemní finance. The register lists only the code; the card lists
+    each ŠVP once per study form, so names are deduplicated in card order.
+    """
+    codes = [(match.start(), match.group(1)) for match in PROGRAM_CODE.finditer(page)]
+    found: dict[str, list[str]] = {}
+    for index, (start, code) in enumerate(codes):
+        end = codes[index + 1][0] if index + 1 < len(codes) else len(page)
+        for raw in SPECIALIZATION.findall(page, start, end):
+            name = " ".join(clean(raw).split())
+            names = found.setdefault(code, [])
+            if name and name not in names:
+                names.append(name)
+    return found
+
+
 def parse_admissions(page: str) -> dict[str, dict]:
     """Per program code: the school's own exams and other criteria (several study variants are merged)."""
     codes = [(match.start(), match.group(1)) for match in PROGRAM_CODE.finditer(page)]
@@ -297,9 +318,27 @@ def main() -> None:
     parser.add_argument("--skip-social", action="store_true")
     parser.add_argument("--refresh-cards", action="store_true", help="re-download only the Infoabsolvent cards")
     parser.add_argument("--skip-web-open-days", action="store_true")
+    parser.add_argument(
+        "--update-specializations",
+        action="store_true",
+        help="only add the ŠVP specializations from the cached cards to the existing output (no downloads)",
+    )
     args = parser.parse_args()
     register = json.loads(SCHOOLS.read_text(encoding="utf-8"))
     schools = register["schools"]
+
+    if args.update_specializations:
+        payload = json.loads(OUT.read_text(encoding="utf-8"))
+        for school in schools:
+            target = CARD_CACHE / f"{school['redIzo']}.html"
+            page = target.read_text(encoding="utf-8") if target.exists() else MISSING
+            entry = payload["schools"].setdefault(school["id"], {"redIzo": school["redIzo"], "openDays": None, "admissions": {}, "social": {}})
+            entry["specializations"] = {} if page == MISSING else parse_specializations(page)
+        OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        with_any = sum(1 for entry in payload["schools"].values() if entry.get("specializations"))
+        total = sum(len(names) for entry in payload["schools"].values() for names in entry.get("specializations", {}).values())
+        print(f"{with_any} schools with specializations, {total} specializations -> {OUT.relative_to(ROOT)}")
+        return
 
     cards: dict[str, dict] = {}
     for index, school in enumerate(schools, start=1):
@@ -313,12 +352,16 @@ def main() -> None:
             print(f"{index}/{len(schools)} school cards", flush=True)
         if page == MISSING:
             continue
-        cards[school["id"]] = {"openDays": parse_open_days(page), "admissions": parse_admissions(page)}
+        cards[school["id"]] = {
+            "openDays": parse_open_days(page),
+            "admissions": parse_admissions(page),
+            "specializations": parse_specializations(page),
+        }
 
     socials = {} if args.skip_social else fetch_socials(schools, args.refresh)
     web_open_days = {} if args.skip_web_open_days else fetch_web_open_days(schools, cards, args.refresh)
     for school_id, found in web_open_days.items():
-        card = cards.setdefault(school_id, {"openDays": None, "admissions": {}})
+        card = cards.setdefault(school_id, {"openDays": None, "admissions": {}, "specializations": {}})
         card["openDays"] = {"text": "", "dates": found["dates"], "source": "web", "url": found["url"]}
 
     payload = {
@@ -329,7 +372,7 @@ def main() -> None:
         "schools": {
             school["id"]: {
                 "redIzo": school["redIzo"],
-                **cards.get(school["id"], {"openDays": None, "admissions": {}}),
+                **cards.get(school["id"], {"openDays": None, "admissions": {}, "specializations": {}}),
                 "social": socials.get(school["id"], {}),
             }
             for school in schools

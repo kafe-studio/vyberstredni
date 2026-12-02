@@ -26,6 +26,8 @@ export type SchoolExtras = {
   openDays: OpenDays | null;
   admissions: Record<string, AdmissionInfo>;
   social: Partial<Record<SocialNetwork, string>>;
+  /** Program code → the school's own specializations (ŠVP / zaměření) from its Infoabsolvent card. */
+  specializations: Record<string, string[]>;
 };
 
 export type SchoolExtrasSource = {
@@ -41,6 +43,7 @@ export type SchoolExtrasJson = Omit<SchoolExtrasSource, "schools"> & {
     openDays: OpenDays | null;
     admissions: Record<string, { unifiedExam: string | null; exams: string[]; criteria: string[] | null }>;
     social: Record<string, string>;
+    specializations?: Record<string, string[]>;
   }>;
 };
 
@@ -59,8 +62,19 @@ export const extrasSourceFrom = (json: SchoolExtrasJson): SchoolExtrasSource => 
       { ...admission, exams: admission.exams.filter(isExamKind) },
     ])),
     social: Object.fromEntries(Object.entries(school.social).filter(([network]) => isSocialNetwork(network))),
+    specializations: school.specializations ?? {},
   }])),
 });
+
+const comparable = (value: string) =>
+  value.toLocaleLowerCase("cs").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[-–]/g, " ").replace(/\s+/g, " ").trim();
+
+/**
+ * The specializations worth showing for a program: a ŠVP named just like the program ("Gymnázium" in 79-41-K/41)
+ * adds nothing, so only the others are kept.
+ */
+export const programSpecializations = (extras: Pick<SchoolExtras, "specializations"> | undefined, code: string, programName: string) =>
+  (extras?.specializations[code] ?? []).filter((name) => comparable(name) !== comparable(programName));
 
 export const socialLabels: Record<SocialNetwork, string> = {
   facebook: "Facebook",

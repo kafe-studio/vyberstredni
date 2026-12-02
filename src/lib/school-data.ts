@@ -36,7 +36,13 @@ export type SchoolSummary = {
   openDaysSource: string;
 };
 
-export type CatalogProgram = { code: string; name: string; isPhasingOut: boolean };
+export type CatalogProgram = {
+  code: string;
+  name: string;
+  isPhasingOut: boolean;
+  /** The school's own specializations (ŠVP) of this program, when they say more than its name. */
+  specializations?: string[];
+};
 export type SchoolProgramsById = Record<string, CatalogProgram[]>;
 
 export const SCHOOLS_DATA_PATH = "/data/schools.json";

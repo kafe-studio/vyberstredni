@@ -388,7 +388,7 @@ const metadata = {
             const programNames = [...new Set(programs.map((program) => program.name))];
             const searchText = [
               school.name, school.region, school.town, school.founder, school.address, school.izo,
-              ...programs.flatMap((program) => [program.name, program.code]),
+              ...programs.flatMap((program) => [program.name, program.code, ...(program.specializations ?? [])]),
             ].join(" ").toLocaleLowerCase("cs");
             // Same rules as the quiz: only programs a 9th grader can apply to count for the study-type filter.
             const tracks = new Set(FILTER_TRACKS.filter((filterTrack) =>

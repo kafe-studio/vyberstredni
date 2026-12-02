@@ -25,6 +25,7 @@ import {
   openDaysNote,
   gradesLabels,
   gradesRule,
+  programSpecializations,
   socialLabels,
   type GradesRule,
 } from "../../lib/school-extras";
@@ -102,6 +103,7 @@ const programRows = activePrograms.map((program) => ({
   outlook: programOutlook(program.code, outlookRecords[program.code]),
   wages: programWages(program.code, wageSource),
   entrance: extras?.admissions[program.code],
+  specializations: programSpecializations(extras, program.code, program.name),
 })).map((program) => ({
   ...program,
   wageSummary: program.wages ? wageSummary(program.wages) : null,
@@ -285,6 +287,18 @@ const metadata = {
                     <div>
                       <span class="text-xs font-semibold tracking-wide text-primary">{program.code}</span>
                       <p class="mt-1 font-medium text-foreground">{program.name}</p>
+                      {program.specializations.length > 0 && (
+                        <div class="mt-2">
+                          <p class="text-xs font-semibold text-muted-foreground">
+                            {program.specializations.length === 1 ? "Zaměření" : `Zaměření (${program.specializations.length})`}
+                          </p>
+                          <ul class="mt-1 flex flex-wrap gap-1.5">
+                            {program.specializations.map((name) => (
+                              <li class="rounded-full bg-lime/40 px-2.5 py-0.5 text-xs font-semibold text-ink">{name}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
                     </div>
                     <button type="button" class="favorite-program-toggle -m-1 shrink-0 rounded-[3px] border border-transparent p-1 text-lg leading-none text-muted-foreground transition hover:text-primary" data-program-code={program.code} aria-pressed="false" aria-label={`Přidat obor do oblíbených: ${program.name}`}>
                       <span class="favorite-icon" aria-hidden="true">♡</span>
@@ -411,6 +425,9 @@ const metadata = {
           )}
           <p class="mt-4 text-xs leading-5 text-muted-foreground">
             Zdroj oborů: <a class="text-primary underline" href={programSource} target="_blank" rel="noreferrer">export Rejstříku škol MŠMT</a>, párování školy přes IZO {school.izo}.
+            {programRows.some((program) => program.specializations.length > 0) && (
+              <>Zaměření (školní vzdělávací programy) nahlásila škola na <a class="text-primary underline" href={infoabsolventCardUrl} target="_blank" rel="noreferrer">Infoabsolvent.cz</a>{` (staženo ${extrasFetchedLabel}).`}{" "}</>
+            )}
             Přijímačky: <a class="text-primary underline" href={cermatInfo.admissionSource} target="_blank" rel="noopener">CERMAT</a>, jednotná přijímací zkouška
             z češtiny a matematiky v 1. kole. „Lepší než X % uchazečů“ znamená, že horší nebo stejný výsledek mělo X % všech uchazečů v ČR.
             Školní část přijímaček (pohovory, talentovky, známky) v datech není, proto to není přesná hranice pro přijetí.
