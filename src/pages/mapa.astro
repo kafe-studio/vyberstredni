@@ -161,477 +161,490 @@ const metadata = {
     const COLORS = ["#d9493f", "#2f6fdf", "#2e9e5b", "#e08a00", "#8a4fd8", "#0f9fb0", "#c2408f", "#6b7a1f"];
     const CZECHIA: LatLng[] = [[48.55, 12.09], [51.06, 18.86]];
 
-    const regionSelect = document.getElementById("map-region");
-    const districtSelect = document.getElementById("map-district");
-    const searchInput = document.getElementById("map-search");
-    const programList = document.getElementById("map-programs");
-    const programCount = document.getElementById("map-program-count");
-    const selectedList = document.getElementById("map-selected");
-    const selectedEmpty = document.getElementById("map-selected-empty");
-    const clearButton = document.getElementById("map-clear");
-    const summary = document.getElementById("map-summary");
-    const mapElement = document.getElementById("schools-map");
-    /** Set once the visitor loads the map (see the "Načíst mapu" button). */
-    let leaflet: Leaflet | undefined;
-    const REGION_VALUES = regionSelect instanceof HTMLSelectElement ? [...regionSelect.options].map((option) => option.value) : [];
-
-    const params = new URLSearchParams(window.location.search);
-    let selected: string[] = params.getAll("obor");
-    let region = params.get("kraj") ?? "";
-    /** Programs whose whole list of specializations is unfolded in the program list. */
-    const expanded = new Set<string>();
-    /** Schools picked by name; empty = every school of the area. */
-    let pickedSchools: string[] = params.getAll("skola");
-    let district = params.get("okres") ?? "";
-
-    let schools: SchoolSummary[] = [];
-    const programs = new Map<string, Program>();
-    let schoolsLoaded = false;
-    /** School id → current (not phasing-out) program codes. */
-    const codesBySchool = new Map<string, Set<string>>();
-    let markers: PinMarker[] = [];
-
-    const normalize = (value: string) => value.toLocaleLowerCase("cs").normalize("NFD").replace(/[̀-ͯ]/g, "");
-    const plural = (count: number, one: string, few: string, many: string) =>
-      `${count} ${count === 1 ? one : count > 1 && count < 5 ? few : many}`;
-    const colorOf = (key: string) => COLORS[selected.indexOf(key) % COLORS.length] ?? COLORS[0];
-
     /**
-     * A selection is a program ("63-41-M/02") or one of its specializations ("63-41-M/02~Cestovní ruch"): then only
-     * the schools with that specialization count.
+     * The page code runs on every visit of the page: with the site's client-side navigation (ClientRouter) a module
+     * script runs only once per session, so a second visit of /mapa/ used to stay on "Načítám školy…".
      */
-    const SPECIALIZATION_MARK = "~";
-    const parseKey = (key: string) => {
-      const at = key.indexOf(SPECIALIZATION_MARK);
-      return at === -1 ? { code: key, name: null } : { code: key.slice(0, at), name: key.slice(at + 1) };
-    };
-    const keyOf = (code: string, name: string | null) => (name ? `${code}${SPECIALIZATION_MARK}${name}` : code);
-    const keyLabel = (key: string) => {
-      const { code, name } = parseKey(key);
-      const programName = programs.get(code)?.name ?? code;
-      return name ? `${programName} – ${name}` : programName;
-    };
-    /** The school's specializations of a program (names as the school gives them). */
-    const specializationsAt = (schoolId: string, code: string) =>
-      (programs.get(code)?.specializations ?? []).filter((item) => item.schoolIds.has(schoolId)).map((item) => item.name);
-    const teaches = (schoolId: string, key: string) => {
-      const { code, name } = parseKey(key);
-      if (!codesBySchool.get(schoolId)?.has(code)) return false;
-      return name === null || specializationsAt(schoolId, code).includes(name);
-    };
-    const schoolsOf = (key: string) => {
-      const { code, name } = parseKey(key);
-      const program = programs.get(code);
-      if (!program) return new Set<string>();
-      return name === null ? program.schoolIds : program.specializations.find((item) => item.name === name)?.schoolIds ?? new Set<string>();
-    };
+    const setUpMapPage = () => {
+      if (!document.getElementById("schools-map")) return;
+      // Listeners on the document outlive the page; they are removed when the visitor leaves it.
+      const pageListeners = new AbortController();
+      document.addEventListener("astro:before-swap", () => pageListeners.abort(), { once: true });
 
-    /**
-     * A map pin (teardrop with a white rim and a shadow) in the program's colour; the head shows how many of the
-     * selected programs the school teaches when it is more than one. Grey and smaller before any program is picked.
-     *
-     * All pins are drawn into one canvas: as 1 400 separate elements they took seconds to create and every zoom
-     * moved each of them, which froze the map on phones.
-     */
-    const PIN_PATH = typeof Path2D === "function"
-      ? new Path2D("M14 1.5C7.1 1.5 1.5 7 1.5 13.9c0 9.3 12.5 24.6 12.5 24.6s12.5-15.3 12.5-24.6C26.5 7 20.9 1.5 14 1.5z")
-      : null;
-    const pinSize = (large: boolean): LatLng => (large ? [30, 42] : [20, 28]);
-    const createCanvasPin = (L: Leaflet) => L.CircleMarker.extend({
-      // The pin's tip sits on the school; its box (for redraws and clicks) is above the point.
-      _updateBounds() {
-        if (!leaflet) return;
-        const [width, height] = pinSize(this.options.large);
-        this._pxBounds = leaflet.bounds(this._point.subtract([width / 2 + 2, height + 4]), this._point.add([width / 2 + 2, 2]));
-      },
-      _updatePath() {
-        const renderer = this._renderer;
-        if (!renderer._drawing || this._empty() || !PIN_PATH) return;
-        const context = renderer._ctx;
-        const [width, height] = pinSize(this.options.large);
-        const { color, count } = this.options;
-        context.save();
-        context.globalAlpha = 1;
-        context.translate(this._point.x - width / 2, this._point.y - height);
-        context.scale(width / 28, height / 40);
-        context.shadowColor = "rgb(0 0 0 / 0.45)";
-        context.shadowBlur = 3;
-        context.shadowOffsetY = 2;
-        context.fillStyle = color;
-        context.fill(PIN_PATH);
-        context.shadowColor = "transparent";
-        context.lineWidth = 2.5;
-        context.strokeStyle = "#fff";
-        context.stroke(PIN_PATH);
-        context.beginPath();
-        context.arc(14, 14, count > 1 ? 7.5 : 5, 0, Math.PI * 2);
-        context.fillStyle = "#fff";
-        context.fill();
-        if (count > 1) {
+      const regionSelect = document.getElementById("map-region");
+      const districtSelect = document.getElementById("map-district");
+      const searchInput = document.getElementById("map-search");
+      const programList = document.getElementById("map-programs");
+      const programCount = document.getElementById("map-program-count");
+      const selectedList = document.getElementById("map-selected");
+      const selectedEmpty = document.getElementById("map-selected-empty");
+      const clearButton = document.getElementById("map-clear");
+      const summary = document.getElementById("map-summary");
+      const mapElement = document.getElementById("schools-map");
+      /** Set once the visitor loads the map (see the "Načíst mapu" button). */
+      let leaflet: Leaflet | undefined;
+      const REGION_VALUES = regionSelect instanceof HTMLSelectElement ? [...regionSelect.options].map((option) => option.value) : [];
+
+      const params = new URLSearchParams(window.location.search);
+      let selected: string[] = params.getAll("obor");
+      let region = params.get("kraj") ?? "";
+      /** Programs whose whole list of specializations is unfolded in the program list. */
+      const expanded = new Set<string>();
+      /** Schools picked by name; empty = every school of the area. */
+      let pickedSchools: string[] = params.getAll("skola");
+      let district = params.get("okres") ?? "";
+
+      let schools: SchoolSummary[] = [];
+      const programs = new Map<string, Program>();
+      let schoolsLoaded = false;
+      /** School id → current (not phasing-out) program codes. */
+      const codesBySchool = new Map<string, Set<string>>();
+      let markers: PinMarker[] = [];
+
+      const normalize = (value: string) => value.toLocaleLowerCase("cs").normalize("NFD").replace(/[̀-ͯ]/g, "");
+      const plural = (count: number, one: string, few: string, many: string) =>
+        `${count} ${count === 1 ? one : count > 1 && count < 5 ? few : many}`;
+      const colorOf = (key: string) => COLORS[selected.indexOf(key) % COLORS.length] ?? COLORS[0];
+
+      /**
+       * A selection is a program ("63-41-M/02") or one of its specializations ("63-41-M/02~Cestovní ruch"): then only
+       * the schools with that specialization count.
+       */
+      const SPECIALIZATION_MARK = "~";
+      const parseKey = (key: string) => {
+        const at = key.indexOf(SPECIALIZATION_MARK);
+        return at === -1 ? { code: key, name: null } : { code: key.slice(0, at), name: key.slice(at + 1) };
+      };
+      const keyOf = (code: string, name: string | null) => (name ? `${code}${SPECIALIZATION_MARK}${name}` : code);
+      const keyLabel = (key: string) => {
+        const { code, name } = parseKey(key);
+        const programName = programs.get(code)?.name ?? code;
+        return name ? `${programName} – ${name}` : programName;
+      };
+      /** The school's specializations of a program (names as the school gives them). */
+      const specializationsAt = (schoolId: string, code: string) =>
+        (programs.get(code)?.specializations ?? []).filter((item) => item.schoolIds.has(schoolId)).map((item) => item.name);
+      const teaches = (schoolId: string, key: string) => {
+        const { code, name } = parseKey(key);
+        if (!codesBySchool.get(schoolId)?.has(code)) return false;
+        return name === null || specializationsAt(schoolId, code).includes(name);
+      };
+      const schoolsOf = (key: string) => {
+        const { code, name } = parseKey(key);
+        const program = programs.get(code);
+        if (!program) return new Set<string>();
+        return name === null ? program.schoolIds : program.specializations.find((item) => item.name === name)?.schoolIds ?? new Set<string>();
+      };
+
+      /**
+       * A map pin (teardrop with a white rim and a shadow) in the program's colour; the head shows how many of the
+       * selected programs the school teaches when it is more than one. Grey and smaller before any program is picked.
+       *
+       * All pins are drawn into one canvas: as 1 400 separate elements they took seconds to create and every zoom
+       * moved each of them, which froze the map on phones.
+       */
+      const PIN_PATH = typeof Path2D === "function"
+        ? new Path2D("M14 1.5C7.1 1.5 1.5 7 1.5 13.9c0 9.3 12.5 24.6 12.5 24.6s12.5-15.3 12.5-24.6C26.5 7 20.9 1.5 14 1.5z")
+        : null;
+      const pinSize = (large: boolean): LatLng => (large ? [30, 42] : [20, 28]);
+      const createCanvasPin = (L: Leaflet) => L.CircleMarker.extend({
+        // The pin's tip sits on the school; its box (for redraws and clicks) is above the point.
+        _updateBounds() {
+          if (!leaflet) return;
+          const [width, height] = pinSize(this.options.large);
+          this._pxBounds = leaflet.bounds(this._point.subtract([width / 2 + 2, height + 4]), this._point.add([width / 2 + 2, 2]));
+        },
+        _updatePath() {
+          const renderer = this._renderer;
+          if (!renderer._drawing || this._empty() || !PIN_PATH) return;
+          const context = renderer._ctx;
+          const [width, height] = pinSize(this.options.large);
+          const { color, count } = this.options;
+          context.save();
+          context.globalAlpha = 1;
+          context.translate(this._point.x - width / 2, this._point.y - height);
+          context.scale(width / 28, height / 40);
+          context.shadowColor = "rgb(0 0 0 / 0.45)";
+          context.shadowBlur = 3;
+          context.shadowOffsetY = 2;
           context.fillStyle = color;
-          context.font = "800 12px Nunito, sans-serif";
-          context.textAlign = "center";
-          context.fillText(String(count), 14, 18.5);
-        }
-        context.restore();
-      },
-      _containsPoint(point: Point) {
-        const [width, height] = pinSize(this.options.large);
-        const dx = point.x - this._point.x;
-        const dy = point.y - this._point.y;
-        return Math.abs(dx) <= width / 2 + 2 && dy <= 2 && dy >= -height - 2;
-      },
-    });
-
-    let map: LeafletMap | null = null;
-    let pinRenderer: Renderer | null = null;
-    let CanvasPin: ReturnType<typeof createCanvasPin> | null = null;
-
-    /** Builds the map once Leaflet is loaded, then draws the current selection. */
-    const initMap = (L: Leaflet) => {
-      if (map || !mapElement) return;
-      leaflet = L;
-      map = L.map(mapElement, { zoomControl: true, preferCanvas: true, scrollWheelZoom: true });
-      pinRenderer = L.canvas({ padding: 0.5, tolerance: 0 });
-      CanvasPin = PIN_PATH ? createCanvasPin(L) : null;
-      const tileLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-        maxZoom: 19,
+          context.fill(PIN_PATH);
+          context.shadowColor = "transparent";
+          context.lineWidth = 2.5;
+          context.strokeStyle = "#fff";
+          context.stroke(PIN_PATH);
+          context.beginPath();
+          context.arc(14, 14, count > 1 ? 7.5 : 5, 0, Math.PI * 2);
+          context.fillStyle = "#fff";
+          context.fill();
+          if (count > 1) {
+            context.fillStyle = color;
+            context.font = "800 12px Nunito, sans-serif";
+            context.textAlign = "center";
+            context.fillText(String(count), 14, 18.5);
+          }
+          context.restore();
+        },
+        _containsPoint(point: Point) {
+          const [width, height] = pinSize(this.options.large);
+          const dx = point.x - this._point.x;
+          const dy = point.y - this._point.y;
+          return Math.abs(dx) <= width / 2 + 2 && dy <= 2 && dy >= -height - 2;
+        },
       });
-      tileLayer.addTo(map);
-      tiles = tileLayer;
-      map.fitBounds(CZECHIA, { padding: [8, 8], maxZoom: 8, animate: false });
-      renderMap();
-    };
 
-    /**
-     * The map loads by itself; the "Načíst mapu" button shows up only when that fails or takes too long (slow phones
-     * and connections), and "Načíst mapu znovu" redraws a map whose tiles did not come.
-     */
-    const loadOverlay = document.getElementById("map-load");
-    const loadButton = document.getElementById("map-load-button");
-    const loadStatus = document.getElementById("map-load-status");
-    const reloadButton = document.getElementById("map-reload");
-    const SLOW_LOAD_MS = 8000;
-    let tiles: { redraw(): void } | null = null;
-    const offerButton = (message: string) => {
-      if (map || !(loadButton instanceof HTMLButtonElement)) return;
-      loadButton.hidden = false;
-      loadButton.disabled = false;
-      if (loadStatus) loadStatus.textContent = message;
-    };
-    const startMapLoad = () => {
-      if (loadButton instanceof HTMLButtonElement) loadButton.disabled = true;
-      if (loadStatus) loadStatus.textContent = "Načítám mapu…";
-      const slow = window.setTimeout(() => offerButton("Mapa se načítá dlouho. Zkus ji načíst tlačítkem."), SLOW_LOAD_MS);
-      loadLeaflet<Leaflet>()
-        .then((L) => {
-          window.clearTimeout(slow);
-          if (loadOverlay) loadOverlay.hidden = true;
-          if (reloadButton) reloadButton.hidden = false;
-          initMap(L);
-        })
-        .catch(() => {
-          window.clearTimeout(slow);
-          offerButton("Mapu se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.");
+      let map: LeafletMap | null = null;
+      let pinRenderer: Renderer | null = null;
+      let CanvasPin: ReturnType<typeof createCanvasPin> | null = null;
+
+      /** Builds the map once Leaflet is loaded, then draws the current selection. */
+      const initMap = (L: Leaflet) => {
+        if (map || !mapElement) return;
+        leaflet = L;
+        map = L.map(mapElement, { zoomControl: true, preferCanvas: true, scrollWheelZoom: true });
+        pinRenderer = L.canvas({ padding: 0.5, tolerance: 0 });
+        CanvasPin = PIN_PATH ? createCanvasPin(L) : null;
+        const tileLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+          maxZoom: 19,
         });
-    };
-    loadButton?.addEventListener("click", startMapLoad);
-    reloadButton?.addEventListener("click", () => {
-      if (!map) {
-        startMapLoad();
-        return;
-      }
-      tiles?.redraw();
-      renderMap();
-    });
+        tileLayer.addTo(map);
+        tiles = tileLayer;
+        map.fitBounds(CZECHIA, { padding: [8, 8], maxZoom: 8, animate: false });
+        renderMap();
+      };
 
-    /**
-     * The second filter level: the district, but Prague is a single district, so there it is the part of the city
-     * the register gives as the school's town ("Praha 1" … "Praha 10").
-     */
-    const subAreaOf = (school: SchoolSummary) => (school.region === "Praha" && /^Praha \d+$/.test(school.town) ? school.town : school.district);
-    const inPlace = (school: SchoolSummary) => (!region || school.region === region) && (!district || subAreaOf(school) === district);
-    /** Region, district and picked schools: the schools the map and the program counts work with. */
-    const inArea = (school: SchoolSummary) => (pickedSchools.length === 0 ? inPlace(school) : pickedSchools.includes(school.id));
+      /**
+       * The map loads by itself; the "Načíst mapu" button shows up only when that fails or takes too long (slow phones
+       * and connections), and "Načíst mapu znovu" redraws a map whose tiles did not come.
+       */
+      const loadOverlay = document.getElementById("map-load");
+      const loadButton = document.getElementById("map-load-button");
+      const loadStatus = document.getElementById("map-load-status");
+      const reloadButton = document.getElementById("map-reload");
+      const SLOW_LOAD_MS = 8000;
+      let tiles: { redraw(): void } | null = null;
+      const offerButton = (message: string) => {
+        if (map || !(loadButton instanceof HTMLButtonElement)) return;
+        loadButton.hidden = false;
+        loadButton.disabled = false;
+        if (loadStatus) loadStatus.textContent = message;
+      };
+      const startMapLoad = () => {
+        if (loadButton instanceof HTMLButtonElement) loadButton.disabled = true;
+        if (loadStatus) loadStatus.textContent = "Načítám mapu…";
+        const slow = window.setTimeout(() => offerButton("Mapa se načítá dlouho. Zkus ji načíst tlačítkem."), SLOW_LOAD_MS);
+        loadLeaflet<Leaflet>()
+          .then((L) => {
+            window.clearTimeout(slow);
+            if (loadOverlay) loadOverlay.hidden = true;
+            if (reloadButton) reloadButton.hidden = false;
+            initMap(L);
+          })
+          .catch(() => {
+            window.clearTimeout(slow);
+            offerButton("Mapu se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.");
+          });
+      };
+      loadButton?.addEventListener("click", startMapLoad);
+      reloadButton?.addEventListener("click", () => {
+        if (!map) {
+          startMapLoad();
+          return;
+        }
+        tiles?.redraw();
+        renderMap();
+      });
 
-    const syncUrl = () => {
-      const next = new URLSearchParams();
-      for (const code of selected) next.append("obor", code);
-      if (region) next.set("kraj", region);
-      if (district) next.set("okres", district);
-      for (const id of pickedSchools) next.append("skola", id);
-      const query = next.toString();
-      history.replaceState(history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
-    };
+      /**
+       * The second filter level: the district, but Prague is a single district, so there it is the part of the city
+       * the register gives as the school's town ("Praha 1" … "Praha 10").
+       */
+      const subAreaOf = (school: SchoolSummary) => (school.region === "Praha" && /^Praha \d+$/.test(school.town) ? school.town : school.district);
+      const inPlace = (school: SchoolSummary) => (!region || school.region === region) && (!district || subAreaOf(school) === district);
+      /** Region, district and picked schools: the schools the map and the program counts work with. */
+      const inArea = (school: SchoolSummary) => (pickedSchools.length === 0 ? inPlace(school) : pickedSchools.includes(school.id));
 
-    const fillDistricts = () => {
-      if (!(districtSelect instanceof HTMLSelectElement)) return;
-      const names = [...new Set(schools.filter((school) => !region || school.region === region).map(subAreaOf))]
-        .filter(Boolean)
-        .sort((left, right) => left.localeCompare(right, "cs", { numeric: true }));
-      if (district && !names.includes(district)) district = "";
-      districtSelect.replaceChildren(new Option(region === "Praha" ? "Celá Praha" : "Všechny okresy", ""), ...names.map((name) => new Option(name, name)));
-      districtSelect.value = district;
-    };
+      const syncUrl = () => {
+        const next = new URLSearchParams();
+        for (const code of selected) next.append("obor", code);
+        if (region) next.set("kraj", region);
+        if (district) next.set("okres", district);
+        for (const id of pickedSchools) next.append("skola", id);
+        const query = next.toString();
+        history.replaceState(history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
+      };
 
-    const renderSelected = () => {
-      if (!selectedList) return;
-      selectedList.innerHTML = selected.map((key) => `<li><button type="button" data-remove="${escapeHtml(key)}" class="inline-flex items-center gap-1.5 rounded-full border border-ink/30 bg-card px-2.5 py-1 text-xs font-semibold text-ink hover:bg-sun" title="Odebrat">
-          <span class="size-3 shrink-0 rounded-full" style="background:${colorOf(key)}" aria-hidden="true"></span>${escapeHtml(keyLabel(key))} <span aria-hidden="true">×</span><span class="sr-only">odebrat</span></button></li>`).join("");
-      if (selectedEmpty) selectedEmpty.hidden = selected.length > 0;
-      if (clearButton) clearButton.hidden = selected.length === 0;
-    };
+      const fillDistricts = () => {
+        if (!(districtSelect instanceof HTMLSelectElement)) return;
+        const names = [...new Set(schools.filter((school) => !region || school.region === region).map(subAreaOf))]
+          .filter(Boolean)
+          .sort((left, right) => left.localeCompare(right, "cs", { numeric: true }));
+        if (district && !names.includes(district)) district = "";
+        districtSelect.replaceChildren(new Option(region === "Praha" ? "Celá Praha" : "Všechny okresy", ""), ...names.map((name) => new Option(name, name)));
+        districtSelect.value = district;
+      };
 
-    /** Programs taught in the chosen area, with their school count there; selected ones first. */
-    const renderPrograms = () => {
-      if (!programList) return;
-      const query = searchInput instanceof HTMLInputElement ? normalize(searchInput.value.trim()) : "";
-      // Until the schools arrive, the counts are nationwide (region and district need the schools).
-      const area = schoolsLoaded ? new Set(schools.filter(inArea).map((school) => school.id)) : null;
-      const picked = (code: string) => selected.some((key) => parseKey(key).code === code);
-      const countIn = (ids: Set<string>) => (area ? [...ids].filter((id) => area.has(id)).length : ids.size);
-      const rows = [...programs.values()]
-        .map((program) => {
-          const byName = !query || normalize(program.name).includes(query) || program.code.includes(query);
-          // Specializations: those matching the search, and those already picked.
-          const specializations = program.specializations
-            .filter((item) => expanded.has(program.code) || (query.length >= 3 && normalize(item.name).includes(query)) || selected.includes(keyOf(program.code, item.name)))
-            .map((item) => ({ item, count: countIn(item.schoolIds) }))
-            .filter(({ item, count }) => count > 0 || selected.includes(keyOf(program.code, item.name)));
-          return { program, count: countIn(program.schoolIds), byName, specializations };
-        })
-        .filter(({ program, count, byName, specializations }) =>
-          ((count > 0 && byName) || specializations.length > 0 || selected.includes(program.code)))
-        .sort((left, right) =>
-          Number(picked(right.program.code)) - Number(picked(left.program.code)) ||
-          left.program.name.localeCompare(right.program.name, "cs"));
-      if (programCount) programCount.textContent = `${plural(rows.length, "obor", "obory", "oborů")}${pickedSchools.length ? " na vybraných školách" : region || district ? " v tomhle území" : ""}`;
-      programList.innerHTML = rows.map(({ program, count, specializations }) => {
-        const checked = selected.includes(program.code);
-        const subRows = specializations.map(({ item, count: schoolsWith }) => {
-          const key = keyOf(program.code, item.name);
-          const on = selected.includes(key);
-          return `<label class="ml-6 flex cursor-pointer items-start gap-2 rounded-[3px] px-2 py-1 text-sm hover:bg-sun/40${on ? " bg-sun/50" : ""}">
-            <input type="checkbox" class="mt-0.5 size-4 shrink-0" data-code="${escapeHtml(key)}"${on ? " checked" : ""} />
-            <span class="min-w-0">🎯 zaměření <span class="font-semibold">${escapeHtml(item.name)}</span>
-            <span class="block text-xs text-muted-foreground">${plural(schoolsWith, "škola", "školy", "škol")}</span></span>
-          </label>`;
+      const renderSelected = () => {
+        if (!selectedList) return;
+        selectedList.innerHTML = selected.map((key) => `<li><button type="button" data-remove="${escapeHtml(key)}" class="inline-flex items-center gap-1.5 rounded-full border border-ink/30 bg-card px-2.5 py-1 text-xs font-semibold text-ink hover:bg-sun" title="Odebrat">
+            <span class="size-3 shrink-0 rounded-full" style="background:${colorOf(key)}" aria-hidden="true"></span>${escapeHtml(keyLabel(key))} <span aria-hidden="true">×</span><span class="sr-only">odebrat</span></button></li>`).join("");
+        if (selectedEmpty) selectedEmpty.hidden = selected.length > 0;
+        if (clearButton) clearButton.hidden = selected.length === 0;
+      };
+
+      /** Programs taught in the chosen area, with their school count there; selected ones first. */
+      const renderPrograms = () => {
+        if (!programList) return;
+        const query = searchInput instanceof HTMLInputElement ? normalize(searchInput.value.trim()) : "";
+        // Until the schools arrive, the counts are nationwide (region and district need the schools).
+        const area = schoolsLoaded ? new Set(schools.filter(inArea).map((school) => school.id)) : null;
+        const picked = (code: string) => selected.some((key) => parseKey(key).code === code);
+        const countIn = (ids: Set<string>) => (area ? [...ids].filter((id) => area.has(id)).length : ids.size);
+        const rows = [...programs.values()]
+          .map((program) => {
+            const byName = !query || normalize(program.name).includes(query) || program.code.includes(query);
+            // Specializations: those matching the search, and those already picked.
+            const specializations = program.specializations
+              .filter((item) => expanded.has(program.code) || (query.length >= 3 && normalize(item.name).includes(query)) || selected.includes(keyOf(program.code, item.name)))
+              .map((item) => ({ item, count: countIn(item.schoolIds) }))
+              .filter(({ item, count }) => count > 0 || selected.includes(keyOf(program.code, item.name)));
+            return { program, count: countIn(program.schoolIds), byName, specializations };
+          })
+          .filter(({ program, count, byName, specializations }) =>
+            ((count > 0 && byName) || specializations.length > 0 || selected.includes(program.code)))
+          .sort((left, right) =>
+            Number(picked(right.program.code)) - Number(picked(left.program.code)) ||
+            left.program.name.localeCompare(right.program.name, "cs"));
+        if (programCount) programCount.textContent = `${plural(rows.length, "obor", "obory", "oborů")}${pickedSchools.length ? " na vybraných školách" : region || district ? " v tomhle území" : ""}`;
+        programList.innerHTML = rows.map(({ program, count, specializations }) => {
+          const checked = selected.includes(program.code);
+          const subRows = specializations.map(({ item, count: schoolsWith }) => {
+            const key = keyOf(program.code, item.name);
+            const on = selected.includes(key);
+            return `<label class="ml-6 flex cursor-pointer items-start gap-2 rounded-[3px] px-2 py-1 text-sm hover:bg-sun/40${on ? " bg-sun/50" : ""}">
+              <input type="checkbox" class="mt-0.5 size-4 shrink-0" data-code="${escapeHtml(key)}"${on ? " checked" : ""} />
+              <span class="min-w-0">🎯 zaměření <span class="font-semibold">${escapeHtml(item.name)}</span>
+              <span class="block text-xs text-muted-foreground">${plural(schoolsWith, "škola", "školy", "škol")}</span></span>
+            </label>`;
+          }).join("");
+          return `<li><label class="flex cursor-pointer items-start gap-2 rounded-[3px] px-2 py-1.5 text-sm hover:bg-sun/40${checked ? " bg-sun/50" : ""}">
+            <input type="checkbox" class="mt-0.5 size-4 shrink-0" data-code="${escapeHtml(program.code)}"${checked ? " checked" : ""} />
+            <span class="min-w-0"><span class="font-semibold">${escapeHtml(program.name)}</span>
+            <span class="block text-xs text-muted-foreground">${escapeHtml(program.code)} · ${plural(count, "škola", "školy", "škol")}</span></span>
+          </label>${program.specializations.length
+            ? `<button type="button" data-expand="${escapeHtml(program.code)}" aria-expanded="${expanded.has(program.code)}" class="ml-8 text-xs font-semibold text-primary hover:underline">${expanded.has(program.code) ? "▾ Skrýt zaměření" : `▸ Zaměření na školách (${program.specializations.length})`}</button>`
+            : ""}${subRows}</li>`;
         }).join("");
-        return `<li><label class="flex cursor-pointer items-start gap-2 rounded-[3px] px-2 py-1.5 text-sm hover:bg-sun/40${checked ? " bg-sun/50" : ""}">
-          <input type="checkbox" class="mt-0.5 size-4 shrink-0" data-code="${escapeHtml(program.code)}"${checked ? " checked" : ""} />
-          <span class="min-w-0"><span class="font-semibold">${escapeHtml(program.name)}</span>
-          <span class="block text-xs text-muted-foreground">${escapeHtml(program.code)} · ${plural(count, "škola", "školy", "škol")}</span></span>
-        </label>${program.specializations.length
-          ? `<button type="button" data-expand="${escapeHtml(program.code)}" aria-expanded="${expanded.has(program.code)}" class="ml-8 text-xs font-semibold text-primary hover:underline">${expanded.has(program.code) ? "▾ Skrýt zaměření" : `▸ Zaměření na školách (${program.specializations.length})`}</button>`
-          : ""}${subRows}</li>`;
-      }).join("");
-    };
+      };
 
-    const renderSummary = (shown: readonly SchoolSummary[]) => {
-      if (summary && pickedSchools.length) {
-        summary.textContent = selected.length
-          ? `${plural(shown.length, "vybraná škola", "vybrané školy", "vybraných škol")} s vybranými obory`
-          : `${plural(shown.length, "vybraná škola", "vybrané školy", "vybraných škol")}. Klepni na špendlík a uvidíš její obory.`;
-      } else if (summary) {
-        const where = district ? (district.startsWith("Praha") ? district : `okres ${district}`) : region || "celé Česko";
-        summary.textContent = selected.length
-          ? `${plural(shown.length, "škola", "školy", "škol")} s vybranými obory · ${where}`
-          : `${plural(shown.length, "škola", "školy", "škol")} · ${where}. Vyber obory a obarvíme školy, kde se učí.`;
-      }
-    };
+      const renderSummary = (shown: readonly SchoolSummary[]) => {
+        if (summary && pickedSchools.length) {
+          summary.textContent = selected.length
+            ? `${plural(shown.length, "vybraná škola", "vybrané školy", "vybraných škol")} s vybranými obory`
+            : `${plural(shown.length, "vybraná škola", "vybrané školy", "vybraných škol")}. Klepni na špendlík a uvidíš její obory.`;
+        } else if (summary) {
+          const where = district ? (district.startsWith("Praha") ? district : `okres ${district}`) : region || "celé Česko";
+          summary.textContent = selected.length
+            ? `${plural(shown.length, "škola", "školy", "škol")} s vybranými obory · ${where}`
+            : `${plural(shown.length, "škola", "školy", "škol")} · ${where}. Vyber obory a obarvíme školy, kde se učí.`;
+        }
+      };
 
-    const renderMap = () => {
-      if (!schoolsLoaded) return;
-      const area = schools.filter(inArea);
-      const shown = selected.length
-        ? area.filter((school) => selected.some((key) => teaches(school.id, key)))
-        : area;
-      renderSummary(shown);
-      if (!map || !leaflet || !CanvasPin || !pinRenderer) return;
-      markers.forEach((marker) => marker.remove());
-      markers = [];
-      const points: LatLng[] = [];
-      // Schools teaching more of the selected programs are drawn last, so their pins stay on top.
-      const pins = shown
-        .filter((school) => school.latitude !== null && school.longitude !== null)
-        .map((school) => ({ school, taught: selected.filter((key) => teaches(school.id, key)) }))
-        .sort((left, right) => left.taught.length - right.taught.length);
-      for (const { school, taught } of pins) {
-        if (school.latitude === null || school.longitude === null) continue;
-        const point: LatLng = [school.latitude, school.longitude];
-        points.push(point);
-        const color = taught[0] ? colorOf(taught[0]) : "#64748b";
-        const popupHtml = () => {
-        const href = withBase(`/skoly/${encodeURIComponent(school.id)}/`);
-        const lines = taught.length ? taught : pickedSchools.length ? [...(codesBySchool.get(school.id) ?? [])]
-          .sort((left, right) => (programs.get(left)?.name ?? left).localeCompare(programs.get(right)?.name ?? right, "cs")) : [];
-        const programLines = lines.map((key) => {
-          const { code } = parseKey(key);
-          const own = specializationsAt(school.id, code);
-          const dot = selected.includes(key) ? colorOf(key) : "#64748b";
-          return `<li class="flex items-start gap-1.5"><span class="mt-1 size-2.5 shrink-0 rounded-full" style="background:${dot}"></span><span>${escapeHtml(programs.get(code)?.name ?? code)}${own.length ? `<span class="block text-muted-foreground">🎯 ${escapeHtml(own.join(", "))}</span>` : ""}</span></li>`;
+      const renderMap = () => {
+        if (!schoolsLoaded) return;
+        const area = schools.filter(inArea);
+        const shown = selected.length
+          ? area.filter((school) => selected.some((key) => teaches(school.id, key)))
+          : area;
+        renderSummary(shown);
+        if (!map || !leaflet || !CanvasPin || !pinRenderer) return;
+        markers.forEach((marker) => marker.remove());
+        markers = [];
+        const points: LatLng[] = [];
+        // Schools teaching more of the selected programs are drawn last, so their pins stay on top.
+        const pins = shown
+          .filter((school) => school.latitude !== null && school.longitude !== null)
+          .map((school) => ({ school, taught: selected.filter((key) => teaches(school.id, key)) }))
+          .sort((left, right) => left.taught.length - right.taught.length);
+        for (const { school, taught } of pins) {
+          if (school.latitude === null || school.longitude === null) continue;
+          const point: LatLng = [school.latitude, school.longitude];
+          points.push(point);
+          const color = taught[0] ? colorOf(taught[0]) : "#64748b";
+          const popupHtml = () => {
+          const href = withBase(`/skoly/${encodeURIComponent(school.id)}/`);
+          const lines = taught.length ? taught : pickedSchools.length ? [...(codesBySchool.get(school.id) ?? [])]
+            .sort((left, right) => (programs.get(left)?.name ?? left).localeCompare(programs.get(right)?.name ?? right, "cs")) : [];
+          const programLines = lines.map((key) => {
+            const { code } = parseKey(key);
+            const own = specializationsAt(school.id, code);
+            const dot = selected.includes(key) ? colorOf(key) : "#64748b";
+            return `<li class="flex items-start gap-1.5"><span class="mt-1 size-2.5 shrink-0 rounded-full" style="background:${dot}"></span><span>${escapeHtml(programs.get(code)?.name ?? code)}${own.length ? `<span class="block text-muted-foreground">🎯 ${escapeHtml(own.join(", "))}</span>` : ""}</span></li>`;
+          }).join("");
+          return `<a href="${href}" class="block font-bold leading-snug text-ink! hover:text-primary!">${escapeHtml(school.name)}</a>
+            <span class="mt-1 block text-xs text-muted-foreground">${escapeHtml(school.town)}${school.region === "Praha" ? "" : ` · okres ${escapeHtml(school.district)}`}</span>
+            ${programLines ? `<ul class="mt-2 space-y-0.5 text-xs">${programLines}</ul>` : ""}
+            <a href="${href}" class="mt-2 inline-block rounded-full border border-ink/40 bg-sun px-3 py-1 text-xs font-bold text-ink! no-underline! hover:bg-primary hover:text-white!">Detail školy →</a>`;
+          };
+          // The popup is built on click, not for all schools up front.
+          markers.push(new CanvasPin(point, { radius: 20, color, count: taught.length, large: selected.length > 0, renderer: pinRenderer })
+            .bindPopup(popupHtml, { maxWidth: 250, autoPanPadding: [56, 40] }).addTo(map));
+        }
+        map.invalidateSize();
+        if (points.length) map.fitBounds(points, { padding: [32, 32], maxZoom: 12, animate: false });
+        else map.fitBounds(CZECHIA, { padding: [8, 8], maxZoom: 8, animate: false });
+      };
+
+      const schoolSearch = document.getElementById("map-school-search");
+      const schoolResults = document.getElementById("map-school-results");
+      const pickedList = document.getElementById("map-schools-selected");
+      const schoolById = (id: string) => schools.find((school) => school.id === id);
+
+      const renderPickedSchools = () => {
+        if (!pickedList) return;
+        pickedList.innerHTML = pickedSchools.map((id) => {
+          const school = schoolById(id);
+          return `<li><button type="button" data-unpick="${escapeHtml(id)}" class="inline-flex max-w-full items-center gap-1.5 rounded-full border border-ink/30 bg-card px-2.5 py-1 text-left text-xs font-semibold text-ink hover:bg-sun" title="Odebrat školu">
+            🏫 <span class="truncate">${escapeHtml(school?.name ?? id)}</span> <span aria-hidden="true">×</span><span class="sr-only">odebrat</span></button></li>`;
         }).join("");
-        return `<a href="${href}" class="block font-bold leading-snug text-ink! hover:text-primary!">${escapeHtml(school.name)}</a>
-          <span class="mt-1 block text-xs text-muted-foreground">${escapeHtml(school.town)}${school.region === "Praha" ? "" : ` · okres ${escapeHtml(school.district)}`}</span>
-          ${programLines ? `<ul class="mt-2 space-y-0.5 text-xs">${programLines}</ul>` : ""}
-          <a href="${href}" class="mt-2 inline-block rounded-full border border-ink/40 bg-sun px-3 py-1 text-xs font-bold text-ink! no-underline! hover:bg-primary hover:text-white!">Detail školy →</a>`;
-        };
-        // The popup is built on click, not for all schools up front.
-        markers.push(new CanvasPin(point, { radius: 20, color, count: taught.length, large: selected.length > 0, renderer: pinRenderer })
-          .bindPopup(popupHtml, { maxWidth: 250, autoPanPadding: [56, 40] }).addTo(map));
+      };
+
+      /** Up to 12 schools of the chosen region and district whose name or town contains the search. */
+      const renderSchoolResults = () => {
+        if (!schoolResults || !(schoolSearch instanceof HTMLInputElement)) return;
+        const query = normalize(schoolSearch.value.trim());
+        if (query.length < 2 || !schoolsLoaded) {
+          schoolResults.hidden = true;
+          return;
+        }
+        const found = schools
+          .filter((school) => inPlace(school) && !pickedSchools.includes(school.id) && normalize(`${school.name} ${school.town}`).includes(query))
+          .sort((left, right) => left.name.localeCompare(right.name, "cs"))
+          .slice(0, 12);
+        schoolResults.innerHTML = found.length
+          ? found.map((school) => `<li><button type="button" data-pick="${escapeHtml(school.id)}" class="block w-full px-3 py-2 text-left text-sm hover:bg-sun/50">
+              <span class="font-semibold">${escapeHtml(school.name)}</span><span class="block text-xs text-muted-foreground">${escapeHtml(school.town)}</span></button></li>`).join("")
+          : `<li class="px-3 py-2 text-sm text-muted-foreground">Žádná škola${region || district ? " v tomhle území" : ""} neodpovídá.</li>`;
+        schoolResults.hidden = false;
+      };
+
+      const update = () => {
+        syncUrl();
+        renderPickedSchools();
+        renderSelected();
+        renderPrograms();
+        renderMap();
+      };
+
+      const toggle = (code: string, on: boolean) => {
+        selected = on ? [...selected.filter((item) => item !== code), code] : selected.filter((item) => item !== code);
+        update();
+      };
+
+      programList?.addEventListener("click", (event) => {
+        const button = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-expand]") : null;
+        const code = button?.dataset.expand;
+        if (!code) return;
+        if (expanded.has(code)) expanded.delete(code);
+        else expanded.add(code);
+        renderPrograms();
+      });
+      programList?.addEventListener("change", (event) => {
+        const box = event.target;
+        if (box instanceof HTMLInputElement && box.dataset.code) toggle(box.dataset.code, box.checked);
+      });
+      selectedList?.addEventListener("click", (event) => {
+        const button = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-remove]") : null;
+        if (button?.dataset.remove) toggle(button.dataset.remove, false);
+      });
+      clearButton?.addEventListener("click", () => {
+        selected = [];
+        update();
+      });
+      searchInput?.addEventListener("input", renderPrograms);
+      schoolSearch?.addEventListener("input", renderSchoolResults);
+      schoolSearch?.addEventListener("focus", renderSchoolResults);
+      schoolResults?.addEventListener("click", (event) => {
+        const button = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-pick]") : null;
+        if (!button?.dataset.pick) return;
+        pickedSchools = [...pickedSchools, button.dataset.pick];
+        if (schoolSearch instanceof HTMLInputElement) schoolSearch.value = "";
+        if (schoolResults) schoolResults.hidden = true;
+        update();
+      });
+      pickedList?.addEventListener("click", (event) => {
+        const button = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-unpick]") : null;
+        if (!button?.dataset.unpick) return;
+        pickedSchools = pickedSchools.filter((id) => id !== button.dataset.unpick);
+        update();
+      });
+      document.addEventListener("click", (event) => {
+        if (schoolResults && event.target instanceof Node && !schoolResults.contains(event.target) && event.target !== schoolSearch) schoolResults.hidden = true;
+      }, { signal: pageListeners.signal });
+      regionSelect?.addEventListener("change", () => {
+        if (regionSelect instanceof HTMLSelectElement) region = regionSelect.value;
+        district = "";
+        fillDistricts();
+        update();
+      });
+      districtSelect?.addEventListener("change", () => {
+        if (districtSelect instanceof HTMLSelectElement) district = districtSelect.value;
+        update();
+      });
+
+      // The program list comes with the page, so it works at once.
+      const programData = document.getElementById("map-program-data")?.dataset.programs ?? "[]";
+      const catalog: Array<{ code: string; name: string; schoolIds: string[]; specializations: Array<{ name: string; schoolIds: string[] }> }> = JSON.parse(programData);
+      for (const item of catalog) {
+        programs.set(item.code, {
+          code: item.code,
+          name: item.name,
+          schoolIds: new Set(item.schoolIds),
+          specializations: item.specializations.map((specialization) => ({ name: specialization.name, schoolIds: new Set(specialization.schoolIds) })),
+        });
+        for (const id of item.schoolIds) {
+          const codes = codesBySchool.get(id) ?? new Set<string>();
+          codes.add(item.code);
+          codesBySchool.set(id, codes);
+        }
       }
-      map.invalidateSize();
-      if (points.length) map.fitBounds(points, { padding: [32, 32], maxZoom: 12, animate: false });
-      else map.fitBounds(CZECHIA, { padding: [8, 8], maxZoom: 8, animate: false });
-    };
-
-    const schoolSearch = document.getElementById("map-school-search");
-    const schoolResults = document.getElementById("map-school-results");
-    const pickedList = document.getElementById("map-schools-selected");
-    const schoolById = (id: string) => schools.find((school) => school.id === id);
-
-    const renderPickedSchools = () => {
-      if (!pickedList) return;
-      pickedList.innerHTML = pickedSchools.map((id) => {
-        const school = schoolById(id);
-        return `<li><button type="button" data-unpick="${escapeHtml(id)}" class="inline-flex max-w-full items-center gap-1.5 rounded-full border border-ink/30 bg-card px-2.5 py-1 text-left text-xs font-semibold text-ink hover:bg-sun" title="Odebrat školu">
-          🏫 <span class="truncate">${escapeHtml(school?.name ?? id)}</span> <span aria-hidden="true">×</span><span class="sr-only">odebrat</span></button></li>`;
-      }).join("");
-    };
-
-    /** Up to 12 schools of the chosen region and district whose name or town contains the search. */
-    const renderSchoolResults = () => {
-      if (!schoolResults || !(schoolSearch instanceof HTMLInputElement)) return;
-      const query = normalize(schoolSearch.value.trim());
-      if (query.length < 2 || !schoolsLoaded) {
-        schoolResults.hidden = true;
-        return;
-      }
-      const found = schools
-        .filter((school) => inPlace(school) && !pickedSchools.includes(school.id) && normalize(`${school.name} ${school.town}`).includes(query))
-        .sort((left, right) => left.name.localeCompare(right.name, "cs"))
-        .slice(0, 12);
-      schoolResults.innerHTML = found.length
-        ? found.map((school) => `<li><button type="button" data-pick="${escapeHtml(school.id)}" class="block w-full px-3 py-2 text-left text-sm hover:bg-sun/50">
-            <span class="font-semibold">${escapeHtml(school.name)}</span><span class="block text-xs text-muted-foreground">${escapeHtml(school.town)}</span></button></li>`).join("")
-        : `<li class="px-3 py-2 text-sm text-muted-foreground">Žádná škola${region || district ? " v tomhle území" : ""} neodpovídá.</li>`;
-      schoolResults.hidden = false;
-    };
-
-    const update = () => {
-      syncUrl();
-      renderPickedSchools();
+      selected = selected.filter((key) => schoolsOf(key).size > 0);
       renderSelected();
       renderPrograms();
-      renderMap();
-    };
 
-    const toggle = (code: string, on: boolean) => {
-      selected = on ? [...selected.filter((item) => item !== code), code] : selected.filter((item) => item !== code);
-      update();
-    };
-
-    programList?.addEventListener("click", (event) => {
-      const button = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-expand]") : null;
-      const code = button?.dataset.expand;
-      if (!code) return;
-      if (expanded.has(code)) expanded.delete(code);
-      else expanded.add(code);
-      renderPrograms();
-    });
-    programList?.addEventListener("change", (event) => {
-      const box = event.target;
-      if (box instanceof HTMLInputElement && box.dataset.code) toggle(box.dataset.code, box.checked);
-    });
-    selectedList?.addEventListener("click", (event) => {
-      const button = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-remove]") : null;
-      if (button?.dataset.remove) toggle(button.dataset.remove, false);
-    });
-    clearButton?.addEventListener("click", () => {
-      selected = [];
-      update();
-    });
-    searchInput?.addEventListener("input", renderPrograms);
-    schoolSearch?.addEventListener("input", renderSchoolResults);
-    schoolSearch?.addEventListener("focus", renderSchoolResults);
-    schoolResults?.addEventListener("click", (event) => {
-      const button = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-pick]") : null;
-      if (!button?.dataset.pick) return;
-      pickedSchools = [...pickedSchools, button.dataset.pick];
-      if (schoolSearch instanceof HTMLInputElement) schoolSearch.value = "";
-      if (schoolResults) schoolResults.hidden = true;
-      update();
-    });
-    pickedList?.addEventListener("click", (event) => {
-      const button = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-unpick]") : null;
-      if (!button?.dataset.unpick) return;
-      pickedSchools = pickedSchools.filter((id) => id !== button.dataset.unpick);
-      update();
-    });
-    document.addEventListener("click", (event) => {
-      if (schoolResults && event.target instanceof Node && !schoolResults.contains(event.target) && event.target !== schoolSearch) schoolResults.hidden = true;
-    });
-    regionSelect?.addEventListener("change", () => {
-      if (regionSelect instanceof HTMLSelectElement) region = regionSelect.value;
-      district = "";
-      fillDistricts();
-      update();
-    });
-    districtSelect?.addEventListener("change", () => {
-      if (districtSelect instanceof HTMLSelectElement) district = districtSelect.value;
-      update();
-    });
-
-    // The program list comes with the page, so it works at once.
-    const programData = document.getElementById("map-program-data")?.dataset.programs ?? "[]";
-    const catalog: Array<{ code: string; name: string; schoolIds: string[]; specializations: Array<{ name: string; schoolIds: string[] }> }> = JSON.parse(programData);
-    for (const item of catalog) {
-      programs.set(item.code, {
-        code: item.code,
-        name: item.name,
-        schoolIds: new Set(item.schoolIds),
-        specializations: item.specializations.map((specialization) => ({ name: specialization.name, schoolIds: new Set(specialization.schoolIds) })),
-      });
-      for (const id of item.schoolIds) {
-        const codes = codesBySchool.get(id) ?? new Set<string>();
-        codes.add(item.code);
-        codesBySchool.set(id, codes);
-      }
-    }
-    selected = selected.filter((key) => schoolsOf(key).size > 0);
-    renderSelected();
-    renderPrograms();
-
-    const retryButton = document.getElementById("map-retry");
-    const LOAD_TIMEOUT_MS = 15000;
-    const loadMapSchools = () => {
-      if (summary) summary.textContent = "Načítám školy…";
-      if (retryButton) retryButton.hidden = true;
-      let timer = 0;
-      const timeout = new Promise<never>((_, reject) => {
-        timer = window.setTimeout(() => reject(new Error("timeout")), LOAD_TIMEOUT_MS);
-      });
-      Promise.race([loadSchools(), timeout])
-        .then((loadedSchools) => {
-          window.clearTimeout(timer);
-          schools = loadedSchools;
-          schoolsLoaded = true;
-          pickedSchools = pickedSchools.filter((id) => schools.some((school) => school.id === id));
-          if (!REGION_VALUES.includes(region)) region = "";
-          if (regionSelect instanceof HTMLSelectElement) regionSelect.value = region;
-          fillDistricts();
-          update();
-        })
-        .catch(() => {
-          window.clearTimeout(timer);
-          if (summary) summary.textContent = "Školy se zatím nenačetly. Zkontroluj připojení.";
-          if (retryButton) retryButton.hidden = false;
+      const retryButton = document.getElementById("map-retry");
+      const LOAD_TIMEOUT_MS = 15000;
+      const loadMapSchools = () => {
+        if (summary) summary.textContent = "Načítám školy…";
+        if (retryButton) retryButton.hidden = true;
+        let timer = 0;
+        const timeout = new Promise<never>((_, reject) => {
+          timer = window.setTimeout(() => reject(new Error("timeout")), LOAD_TIMEOUT_MS);
         });
+        Promise.race([loadSchools(), timeout])
+          .then((loadedSchools) => {
+            window.clearTimeout(timer);
+            schools = loadedSchools;
+            schoolsLoaded = true;
+            pickedSchools = pickedSchools.filter((id) => schools.some((school) => school.id === id));
+            if (!REGION_VALUES.includes(region)) region = "";
+            if (regionSelect instanceof HTMLSelectElement) regionSelect.value = region;
+            fillDistricts();
+            update();
+          })
+          .catch(() => {
+            window.clearTimeout(timer);
+            if (summary) summary.textContent = "Školy se zatím nenačetly. Zkontroluj připojení.";
+            if (retryButton) retryButton.hidden = false;
+          });
+      };
+      retryButton?.addEventListener("click", loadMapSchools);
+      loadMapSchools();
+      startMapLoad();
     };
-    retryButton?.addEventListener("click", loadMapSchools);
-    loadMapSchools();
-    startMapLoad();
+
+    document.addEventListener("astro:page-load", setUpMapPage);
 
   </script>
 </BaseLayout>
