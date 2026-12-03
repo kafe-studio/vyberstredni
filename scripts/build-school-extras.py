@@ -8,6 +8,8 @@ Sources:
     The card also lists each program's specializations (ŠVP).
   * CERMAT admission offers ("kapacity" per round, https://data.cermat.gov.cz/): the specializations each school opened
     for admission, merged with the card's after the same cleaning (both are typed in by the schools).
+  * The school's own program pages, crawled by scripts/crawl-school-program-pages.py: specializations named next to
+    one of the school's programs; only with strong evidence or a name known from the official sources.
   * The school's own website from the MŠMT register: links to its Facebook, Instagram, YouTube and TikTok profiles,
     and open-day dates for schools whose card announces none still to come (marked "source": "web").
 
@@ -21,6 +23,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import difflib
 import html
 import importlib.util
 import json
@@ -227,6 +230,9 @@ def clean_specialization(value: str, code: str, program_name: str, towns: set[st
     key = comparable(text)
     if SPEC_GENERIC.match(key) or key in towns or key == comparable(program_name):
         return None
+    # "POS, DOS, VES": the school's internal abbreviations, the full names come separately.
+    if re.fullmatch(r"[A-ZÁ-Ž]{2,4}", text):
+        return None
     if text.isupper() and " " in text:
         text = text.capitalize()
     return text[0].upper() + text[1:]
@@ -309,9 +315,184 @@ def split_specializations(value: str) -> list[str]:
     return parts
 
 
+# --- Specializations from the schools' own program pages (scripts/crawl-school-program-pages.py) -----------------
+
+WEB_PROGRAM_CACHE = CACHE / "school-websites-programs"
+WEB_SOURCE = {"label": "weby škol (stránky o oborech)"}
+WEB_DASH = "[-–—]"
+WEB_CODE = re.compile(r"(\d{2})\s*" + WEB_DASH + r"\s*(\d{2})\s*" + WEB_DASH + r"\s*([A-Z])\s*/\s*(\d{2})")
+# A web candidate is a few words naming a specialization, not a note, a date, a document or a sales line.
+WEB_NOISE = re.compile(
+    r"\d|maturit|výuční|vyučen|\bobor|studi|absolvent|uplatn|přihláš|přijím|příjím|přijetí|kapacit|délka|forma\b|více"
+    r"|informac|\bkód|zde\b|klikn|stáh|termín|zkouš|\bpdf\b|\bdocx?\b|formát|učební plán|ročník|předmět|\bžá(?:k|ci)|student"
+    r"|praxe u|možnost|nabízí|budeš|naučí|\bje\b|\bjsou\b|\bse\s+(?:naučí|učí)|dodat|platn|dobíh|akredit|kritéri|\bkol[oa]\b"
+    r"|volných|video|foto\b|prezentac|podrobnost|formulář|beseda|prohlídk|vyučující|literatur|prima|sekund|tercie|kvart"
+    r"|kvint|sext|septim|oktáv|nižší|vyšší|leden|únor|březen|duben|květen|červen|srpen|září|říjen|listopad|prosinec|okruh"
+    r"|materiál|rozhovor|zájem|průměr|zveřejn|otev|pilotní|ověřován|europass|nástavb|ukázk|galerie|aktualit|ke stažení"
+    r"|zaměstnání|\bS[OŠ]?[ŠU]\b|\bvolba\b|\btvé?\b|\btvoj|\btvá\b|určen|dříve|chlapce i dívky|!",
+    re.I,
+)
+# Lines that only mention a program: news, job offers, graduates' stories, exam and admission notices.
+WEB_LINE_NOISE = re.compile(
+    r"výběrov|učitel|absolvent|vystudoval|maturitní zkouš|závěrečn|kritéri|okruh|přijímac|přihlášk|termín|\bkolo\b"
+    r"|fotografie oboru|vybereš",
+    re.I,
+)
+WEB_GENERIC_ANCHOR = re.compile(
+    r"více|detail|info|přihlášk|zde|číst|obor|studium|nabídka|program|uchazeč|rodič|žák|termín|úvod|domů|zpět|europass"
+    r"|stažení|proč|^jak\b|dotaz|kontakt|často|\?|výuka|výuky|vzdělávání|údaje|otázk|organizace|specializace|harmonogram",
+    re.I,
+)
+# After the program's name: "– zaměření X", "(ŠVP X)", "se zaměřením na X" (marked) or just "– X", "(X)" (plain).
+WEB_MARKER = re.compile(r"^\s*\(?\s*(?:[-–:,]\s*)?(?:(?:se\s+)?zaměření(?:m)?(?:\s+na)?|ŠVP)\s*[:\-–]?\s*(.+)$", re.I)
+WEB_PLAIN = re.compile(r"^\s*(?:[-–:]\s*(.+)|\(\s*([^()]+)\s*\))\s*$")
+WEB_MAX_LINE = 140
+
+
+def web_lines(page: str) -> list[str]:
+    page = re.sub(r"<(head|script|style|noscript|nav|footer|header|form|select)\b.*?</\1>", " ", page, flags=re.S | re.I)
+    page = re.sub(r"</?(?:br|p|div|li|h[1-6]|tr|td|th|dt|dd|section|article|ul|ol|table)\b[^>]*>", "\n", page, flags=re.I)
+    text = html.unescape(re.sub(r"<[^>]+>", " ", page)).replace("\xad", "").replace("\u200b", "")
+    return [" ".join(line.split()) for line in text.split("\n") if line.strip()]
+
+
+def web_headings(page: str) -> list[str]:
+    found = re.findall(r"<(?:title|h1|h2)\b[^>]*>(.*?)</(?:title|h1|h2)>", page, flags=re.S | re.I)
+    return [" ".join(html.unescape(re.sub(r"<[^>]+>", " ", heading)).split()) for heading in found]
+
+
+def web_codes(text: str) -> set[str]:
+    return {f"{m.group(1)}-{m.group(2)}-{m.group(3)}/{m.group(4)}" for m in WEB_CODE.finditer(text)}
+
+
+def program_name_regex(name: str) -> re.Pattern[str]:
+    words = [re.escape(word) for word in re.split(r"\s*[-–]\s*|\s+", name) if word]
+    return re.compile(r"(?<![\w])" + r"\s*[-–]?\s*".join(words) + r"(?![\w])", re.I)
+
+
+def restates_program(name: str, program: str) -> bool:
+    """ "Mechanik instalatérských a elektrotech. zařízení", "Autotronička": the program's own name, shortened or gendered."""
+    def same(word: str, target: str) -> bool:
+        return target.startswith(word) or word.startswith(target) or (len(word) >= 7 and len(target) >= 7 and word[:7] == target[:7])
+
+    words = [word.rstrip(".") for word in comparable(name).split() if len(word) > 1]
+    targets = [word for word in comparable(program).split() if len(word) > 1]
+    if words and sum(1 for word in words if any(same(word, target) for target in targets)) >= 0.8 * len(words):
+        return True
+    # "Geodézie a katastr nemovistostí": a typo in the program's name.
+    return difflib.SequenceMatcher(None, comparable(name), comparable(program)).ratio() >= 0.9
+
+
+def web_names(raw: str, code: str, program: str, school: dict, towns: set[str], program_names: dict[str, str]) -> list[str]:
+    # "Finanční služby (FIS)", "Ekonomické lyceum – EL", "Řeznické práce *": the school's own short marks.
+    raw = re.sub(r"\s*(?:\([A-Z]{2,5}\)|[-–]\s*[A-Z]{1,4}|\*+)\s*$", "", re.sub(r"[„“”\"]", "", raw).strip(" '*"))
+    if raw.endswith(("..", "…")) or WEB_NOISE.search(raw) or len(raw.split()) > 8 or re.match(r"(?:a|i|nebo|či)\s", raw, re.I):
+        return []
+    if re.fullmatch(r"[A-ZÁ-Ž]{2,6}", raw) or re.match(r"RVP\b", raw) or re.search(r"\bnebo na\b|nemoc|poruch", raw, re.I):
+        return []
+    # "Strojní mechanik / zámečník", "Pedagogické lyceum Tělesná výchova a sport": the program's name in front.
+    end = program_name_end(raw, program)
+    if end is not None and end < len(raw):
+        rest = raw[end:].strip(" /–-")
+        if rest and (raw[end:].lstrip()[:1] == "/" or rest[:1].isupper()):
+            raw = rest
+    other_programs = {comparable(name) for other, name in program_names.items() if other != code and comparable(name) != comparable(program)}
+    names = []
+    for part in split_specializations(raw):
+        name = clean_specialization(part, code, program, towns)
+        if not name or re.search(r"\(\w{0,2}\)", name) or comparable(name) in comparable(school["name"]) or restates_program(name, program):
+            continue
+        # "Pekař – Cukrář", "Elektrotechnika – Informační technologie": a list of two programs, not a specialization.
+        key = comparable(name)
+        if key in other_programs or any(key.startswith(other + " ") for other in other_programs if len(other) >= 8):
+            continue
+        names.append(name.capitalize() if name.isupper() else name)
+    return names
+
+
+def web_candidates(school: dict, towns: set[str], program_names: dict[str, str]) -> list[tuple[str, str, str]]:
+    """
+    (program code, name, evidence) from the school's crawled program pages. Evidence: "marker" (named a specialization
+    or ŠVP), "code" (the program's code on the same line), "plain" (just after the name) or "page" (a page about one
+    program, linked under another name that is also its heading).
+    """
+    folder = WEB_PROGRAM_CACHE / school["id"]
+    index_path = folder / "index.json"
+    if not index_path.exists():
+        return []
+    programs = {program["code"]: program["name"] for program in school["programs"] if not program["isPhasingOut"]}
+    patterns = {code: program_name_regex(name) for code, name in programs.items()}
+    shared_names = Counter(programs.values())
+    found: list[tuple[str, str, str]] = []
+    for entry in json.loads(index_path.read_text(encoding="utf-8"))["pages"]:
+        page = (folder / entry["file"]).read_text(encoding="utf-8")
+        lines = web_lines(page)
+        for line in lines:
+            if len(line) > WEB_MAX_LINE or WEB_LINE_NOISE.search(line):
+                continue
+            line_codes = web_codes(line)
+            named = {code for code, pattern in patterns.items() if pattern.search(line)}
+            # A line naming several programs ("ŠVP Kuchař, ŠVP Číšník, …") cannot say whose specialization follows.
+            if len({comparable(programs[code]) for code in named}) > 1:
+                continue
+            for code in named:
+                # Gymnázium K/41, K/61 and K/81 share a name: only the code tells them apart.
+                if (shared_names[programs[code]] > 1 and code not in line_codes) or (line_codes - {code}) & set(programs):
+                    continue
+                for match in patterns[code].finditer(line):
+                    rest = re.sub(r"^\s*\(?\s*" + re.escape(code) + r"\s*\)?", "", line[match.end():])
+                    marked = WEB_MARKER.match(rest)
+                    plain = None if marked else WEB_PLAIN.match(rest)
+                    raw = marked.group(1) if marked else (plain.group(1) or plain.group(2)) if plain else None
+                    # "(ŠVP Kuchařské p ...)": the site shortened the name.
+                    if not raw or raw.rstrip(" )").endswith(("..", "…")):
+                        continue
+                    pieces = re.split(r"[.;!?]\s|\s\|\s", raw.rstrip(").!?"))
+                    # Cut at an abbreviation ("pro el. stroje", "konst. nábytku"): the name would be truncated.
+                    after = raw[len(pieces[0]) + 2:] if len(pieces) > 1 else ""
+                    if len(pieces) > 1 and (re.search(r"\b\w{1,3}$", pieces[0]) or after[:1].islower()):
+                        continue
+                    evidence = "marker" if marked else "code" if code in line_codes else "plain"
+                    # "se zaměřením na mechatroniku": the name is in another case than its own form.
+                    if marked and re.search(r"zaměřením\s+na", rest, re.I):
+                        evidence = "plain"
+                    found += [(code, name, evidence) for name in web_names(pieces[0], code, programs[code], school, towns, program_names)]
+        page_codes = web_codes(" ".join(lines))
+        own = page_codes & set(programs)
+        anchor = entry["anchor"].strip()
+        if len(own) == 1 and len(page_codes) <= 2 and anchor and len(anchor.split()) <= 6 and not WEB_GENERIC_ANCHOR.search(anchor):
+            if any(comparable(anchor) in comparable(heading) for heading in web_headings(page)):
+                code = own.pop()
+                found += [(code, name, "page") for name in web_names(anchor, code, programs[code], school, towns, program_names)]
+    return found
+
+
 def build_specializations(schools: list[dict], cards: dict[str, dict[str, list[str]]], offers: dict[str, list[dict[str, str]]]) -> dict[str, dict[str, list[str]]]:
-    """Per school id and program code: the card's specializations, then those only the admission offer names."""
+    """
+    Per school id and program code: the card's specializations, then those only the admission offer names, then those
+    only the school's website names. A website name without strong evidence (a marker or the program's code next to it)
+    is kept only when it is a known specialization name elsewhere, or, for a program page, at least two words.
+    """
     towns = {comparable(school["town"]) for school in schools} | {comparable(school["town"].split(" ")[0]) for school in schools}
+    official = official_specializations(schools, cards, offers, towns)
+    vocabulary = {comparable(name) for found in official.values() for names in found.values() for name in names}
+    # Programs taught today; old names ("Zámečník", "Automechanik") live on as specializations of their successors.
+    national_names = {program["code"]: program["name"] for school in schools for program in school["programs"] if not program["isPhasingOut"]}
+    for school in schools:
+        found = official[school["id"]]
+        seen = {(code, comparable(name)) for code, names in found.items() for name in names}
+        for code, name, evidence in web_candidates(school, towns, national_names):
+            key = comparable(name)
+            if evidence in ("plain", "page") and key not in vocabulary and not (evidence == "page" and len(name.split()) >= 2):
+                continue
+            if (code, key) not in seen:
+                seen.add((code, key))
+                found.setdefault(code, []).append(name)
+    return official
+
+
+def official_specializations(schools: list[dict], cards: dict[str, dict[str, list[str]]], offers: dict[str, list[dict[str, str]]], towns: set[str]) -> dict[str, dict[str, list[str]]]:
+    """Per school id and program code: the card's specializations, then those only the admission offer names."""
     result: dict[str, dict[str, list[str]]] = {}
     # A code has one name nationwide; the card covers all components of a legal entity, not just this one's programs.
     national_names = {program["code"]: program["name"] for school in schools for program in school["programs"]}
@@ -545,6 +726,7 @@ def main() -> None:
             entry = payload["schools"].setdefault(school["id"], {"redIzo": school["redIzo"], "openDays": None, "admissions": {}, "social": {}})
             entry["specializations"] = merged[school["id"]]
         payload["sources"]["cermatOffers"] = CERMAT_SOURCE
+        payload["sources"]["schoolWebsites"] = WEB_SOURCE
         OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         with_any = sum(1 for entry in payload["schools"].values() if entry.get("specializations"))
         total = sum(len(names) for entry in payload["schools"].values() for names in entry.get("specializations", {}).values())
@@ -586,6 +768,7 @@ def main() -> None:
         "sources": {
             "infoabsolvent": {"label": "Infoabsolvent.cz (NPI ČR)", "url": "https://www.infoabsolvent.cz/", "cardUrl": CARD_URL},
             "cermatOffers": CERMAT_SOURCE,
+            "schoolWebsites": WEB_SOURCE,
         },
         "schools": {
             school["id"]: {

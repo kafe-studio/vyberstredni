@@ -9,6 +9,9 @@
   "cermatOffers": {
    "label": "CERMAT – nabídka oborů v přijímacím řízení",
    "url": "https://data.cermat.gov.cz/data-a-analyticke-vystupy-jednotna-prijimaci-zkouska/agregovana-data-jpz.html"
+  },
+  "schoolWebsites": {
+   "label": "weby škol (stránky o oborech)"
   }
  },
  "schools": {
@@ -535,7 +538,8 @@
    },
    "specializations": {
     "79-41-K/41": [
-     "Worldwide Education"
+     "Worldwide Education",
+     "Worldwide Education - celosvětové vzdělávání"
     ]
    }
   },
@@ -2735,12 +2739,7 @@
     "facebook": "https://www.facebook.com/www.zatlanka.cz",
     "instagram": "https://www.instagram.com/zatlanka"
    },
-   "specializations": {
-    "79-41-K/41": [
-     "ALT",
-     "VIA"
-    ]
-   }
+   "specializations": {}
   },
   "msmt-061385298": {
    "redIzo": "600005623",
@@ -6039,7 +6038,6 @@
    },
    "specializations": {
     "79-41-K/41": [
-     "MMK",
      "Gymnázium Elektromobilita",
      "Elektromobility",
      "Multimédií"
@@ -6143,10 +6141,14 @@
    },
    "specializations": {
     "37-41-M/01": [
-     "Doprava a logistika"
+     "Doprava a logistika",
+     "Doprava a logistika (DAL)"
     ],
     "78-42-M/08": [
      "Lyceum"
+    ],
+    "37-42-M/01": [
+     "Finanční služby (FIS)"
     ]
    }
   },
@@ -6624,7 +6626,8 @@
      "Informační technologie a jejich aplikace"
     ],
     "18-20-M/01": [
-     "Aplikace IT"
+     "Aplikace IT",
+     "Aplikace osobních počítačů"
     ],
     "23-41-M/01": [
      "Strojírenství a informační technologie ve strojírenství"
@@ -6774,7 +6777,8 @@
    },
    "specializations": {
     "26-41-L/01": [
-     "Elektromechanik pro zařízení a přístroje, obor"
+     "Elektromechanik pro zařízení a přístroje, obor",
+     "Mechatronik"
     ],
     "39-41-L/01": [
      "Mechanik opravář motorových vozidel, obor"
@@ -6899,7 +6903,8 @@
    "specializations": {
     "18-20-M/01": [
      "Správa sítí a IT bezpečnost",
-     "Vývoj aplikací"
+     "Vývoj aplikací",
+     "Vývoj aplikací a her"
     ],
     "23-41-M/01": [
      "Digitální prototypování a průmyslový design",
@@ -7549,11 +7554,14 @@
      "Konstrukce a design nábytku"
     ],
     "82-51-L/01": [
-     "Uměleckořemeslné zpracování kovů pro kovářské a zámečnické práce"
+     "Uměleckořemeslné zpracování kovů pro kovářské a zámečnické práce",
+     "Práce kovářské a zámečnické"
     ],
     "82-51-L/02": [
      "Uměleckořemeslné zpracování dřeva pro truhlářské práce",
-     "Uměleckořemeslné zpracování dřeva pro řezbářské práce"
+     "Uměleckořemeslné zpracování dřeva pro řezbářské práce",
+     "Práce truhlářské",
+     "Práce řezbářské"
     ],
     "33-42-L/51": [
      "Technik nábytkářské a dřevařské výroby"
@@ -8243,7 +8251,11 @@
     "facebook": "https://www.facebook.com/ssob.cz",
     "instagram": "https://instagram.com/ssob_praha"
    },
-   "specializations": {}
+   "specializations": {
+    "66-51-H/01": [
+     "Specialista prodeje"
+    ]
+   }
   },
   "msmt-000563722": {
    "redIzo": "600006387",
@@ -8502,7 +8514,14 @@
     "facebook": "https://www.facebook.com/p/%C5%A0kola-Hole%C4%8Dkova-100063479347717",
     "instagram": "https://www.instagram.com/hole_ckova"
    },
-   "specializations": {}
+   "specializations": {
+    "33-59-H/01": [
+     "Čalouník a dekoratér"
+    ],
+    "29-51-E/01": [
+     "Cukrářská výroba"
+    ]
+   }
   },
   "msmt-049356062": {
    "redIzo": "600006051",
@@ -8702,6 +8721,9 @@
     ],
     "23-45-M/01": [
      "Silniční vozidla"
+    ],
+    "37-41-M/01": [
+     "Silniční doprava"
     ]
    }
   },
@@ -9068,11 +9090,11 @@
    },
    "specializations": {
     "36-47-M/01": [
-     "POS",
-     "DOS",
-     "VES",
-     "BIM",
-     "ARS"
+     "Pozemní stavby",
+     "Dopravní stavby",
+     "Vodohospodářské a ekologické stavby",
+     "Architektura a stavitelství",
+     "BIM projektování"
     ]
    }
   },
@@ -11131,15 +11153,15 @@
     "youtube": "https://www.youtube.com/@gykovy"
    },
    "specializations": {
-    "79-41-K/81": [
-     "GATE",
-     "OZON"
-    ],
     "78-42-M/08": [
      "Lyceum"
     ],
     "63-41-M/02": [
      "Ekonomika a finance"
+    ],
+    "79-41-K/81": [
+     "Ozon",
+     "Gate"
     ]
    }
   },
@@ -12396,7 +12418,18 @@
     "facebook": "https://www.facebook.com/obchodkaveseli",
     "instagram": "https://www.instagram.com/obchodkaveseli"
    },
-   "specializations": {}
+   "specializations": {
+    "23-51-H/01": [
+     "Technik svařování",
+     "Zámečník"
+    ],
+    "23-56-H/01": [
+     "Obsluha CNC strojů"
+    ],
+    "41-55-H/01": [
+     "Opravář zemědělských strojů a motorových vozidel"
+    ]
+   }
   },
   "msmt-000566381": {
    "redIzo": "600013502",
@@ -12611,7 +12644,8 @@
      "Módní dekoratér"
     ],
     "41-52-E/01": [
-     "Květinářské a aranžérské práce"
+     "Květinářské a aranžérské práce",
+     "Údržba veřejné zeleně"
     ],
     "65-51-E/01": [
      "Kuchařské práce"
@@ -13917,7 +13951,8 @@
    },
    "specializations": {
     "18-20-M/01": [
-     "Kybernetická bezpečnost a právo"
+     "Kybernetická bezpečnost a právo",
+     "IT specialista"
     ],
     "68-42-M/01": [
      "Bezpečnostně prábní činnost"
@@ -14650,7 +14685,6 @@
      "Vývoj it a průmyslových aplikací"
     ],
     "82-41-M/07": [
-     "MÓDA",
      "STYLING",
      "MÉDIA",
      "Móda, styling, média"
@@ -15220,6 +15254,9 @@
     "26-41-L/01": [
      "Informační technologie",
      "Technik silnoproudých zařízení"
+    ],
+    "26-51-H/01": [
+     "Slaboproud"
     ]
    }
   },
@@ -19685,6 +19722,9 @@
     ],
     "66-51-E/01": [
      "Prodej smíšeného zboží"
+    ],
+    "33-56-H/01": [
+     "Čalounická výroba"
     ]
    }
   },
@@ -20720,7 +20760,8 @@
    },
    "specializations": {
     "29-51-H/01": [
-     "Pivovarník-sladovník"
+     "Pivovarník-sladovník",
+     "Pivovarník"
     ],
     "66-51-H/01": [
      "Smíšené zboží"
@@ -21317,6 +21358,12 @@
     ],
     "82-51-H/01": [
      "Umělecký kovář a zámečník"
+    ],
+    "23-51-E/01": [
+     "Obrábění kovů"
+    ],
+    "33-56-H/01": [
+     "Truhlářské práce"
     ]
    }
   },
@@ -22308,6 +22355,9 @@
     ],
     "78-42-M/01": [
      "Lyceum moderních technologií"
+    ],
+    "23-44-L/01": [
+     "Technologie zpracování plastů"
     ]
    }
   },
@@ -22327,11 +22377,7 @@
     }
    },
    "social": {},
-   "specializations": {
-    "69-54-E/01": [
-     "TRIO"
-    ]
-   }
+   "specializations": {}
   },
   "msmt-108004481": {
    "redIzo": "600008690",
@@ -22480,14 +22526,7 @@
     "instagram": "https://www.instagram.com/ceskoanglicke",
     "youtube": "https://youtube.com/@ceskoanglicke"
    },
-   "specializations": {
-    "79-41-K/41": [
-     "ČAG"
-    ],
-    "79-41-K/81": [
-     "ČAG"
-    ]
-   }
+   "specializations": {}
   },
   "msmt-060074302": {
    "redIzo": "600008100",
@@ -23105,7 +23144,12 @@
     }
    },
    "social": {},
-   "specializations": {}
+   "specializations": {
+    "41-43-M/02": [
+     "Chov koní a jezdecký sport",
+     "Pro chov koní a jezdecký sport"
+    ]
+   }
   },
   "msmt-250002175": {
    "redIzo": "691018821",
@@ -23188,7 +23232,9 @@
    "specializations": {
     "63-41-M/02": [
      "Cestovní ruch",
-     "Právo a finance"
+     "Právo a finance",
+     "Aplikace počítačů",
+     "Manager golfu"
     ]
    }
   },
@@ -23433,7 +23479,11 @@
     "facebook": "https://www.facebook.com/pages/St%C5%99edn%C3%AD-odborn%C3%A1-%C5%A1kola-stavebn%C3%AD-Karlovy-Vary/189295887828917",
     "instagram": "https://www.instagram.com/stavebniskolakv"
    },
-   "specializations": {}
+   "specializations": {
+    "23-51-H/01": [
+     "Zámečník"
+    ]
+   }
   },
   "msmt-049753789": {
    "redIzo": "600009122",
@@ -23658,7 +23708,20 @@
      "Výrobce keramiky"
     ],
     "28-58-H/01": [
-     "Sklář"
+     "Sklář",
+     "Foukač a brusič skla"
+    ],
+    "82-41-M/02": [
+     "Fotografie a multimédia"
+    ],
+    "82-41-M/12": [
+     "Design keramiky a porcelánu"
+    ],
+    "82-41-M/07": [
+     "Oděvní design"
+    ],
+    "82-41-M/13": [
+     "Design skla"
     ]
    }
   },
@@ -24299,6 +24362,12 @@
     ],
     "65-42-M/02": [
      "Management služeb a cestovního ruchu"
+    ],
+    "23-51-H/01": [
+     "Zámečník strojní výroby"
+    ],
+    "41-55-H/01": [
+     "Mechanik opravář – svářeč"
     ]
    }
   },
@@ -24551,7 +24620,10 @@
      "Broušení skla",
      "Hutní tvarování",
      "Malba skla",
-     "Umělecké vitráže"
+     "Umělecké vitráže",
+     "Malba",
+     "Broušení",
+     "Vitráže"
     ]
    }
   },
@@ -24759,7 +24831,8 @@
    },
    "specializations": {
     "66-51-H/01": [
-     "Prodejce květin - florista"
+     "Prodejce květin - florista",
+     "Florista"
     ],
     "66-52-H/01": [
      "Designér v reklamě"
@@ -25482,10 +25555,17 @@
     ],
     "23-45-L/01": [
      "Programátor CNC",
-     "Robotika"
+     "Robotika",
+     "Programování CNC"
     ],
     "18-20-M/01": [
      "Ekonomika a služby"
+    ],
+    "23-51-H/01": [
+     "Zámečník"
+    ],
+    "23-56-H/01": [
+     "Programování CNC"
     ]
    }
   },
@@ -25749,7 +25829,11 @@
     "facebook": "https://www.facebook.com/OaSzsaSossJihlava",
     "instagram": "https://www.instagram.com/oa_vosz_a_szs_soss_jihlava"
    },
-   "specializations": {}
+   "specializations": {
+    "63-41-M/01": [
+     "Management sportu"
+    ]
+   }
   },
   "msmt-181024829": {
    "redIzo": "691002584",
@@ -26202,7 +26286,8 @@
    "specializations": {
     "29-51-E/01": [
      "Cukrář, cukrářská výroba",
-     "Řeznické a uzenářské práce"
+     "Řeznické a uzenářské práce",
+     "Cukrářské práce"
     ],
     "33-56-E/01": [
      "Truhlářské práce"
@@ -26211,7 +26296,8 @@
      "Květinářské a aranžérské práce"
     ],
     "65-51-E/01": [
-     "Kuchař, kuchařské práce"
+     "Kuchař, kuchařské práce",
+     "Kuchařské práce"
     ],
     "75-41-E/01": [
      "Pečovatel/ka, pečovatelské služby"
@@ -26535,6 +26621,9 @@
     "26-41-M/01": [
      "Energetika",
      "Průmyslová automatizace"
+    ],
+    "23-56-H/01": [
+     "Obráběč kovů pro CNC stroje"
     ]
    }
   },
@@ -26747,7 +26836,11 @@
     "facebook": "https://www.facebook.com/stavskola",
     "instagram": "https://www.instagram.com/stavebka_brod"
    },
-   "specializations": {}
+   "specializations": {
+    "36-67-H/01": [
+     "Obkladač"
+    ]
+   }
   },
   "msmt-102943559": {
    "redIzo": "600015971",
@@ -27556,6 +27649,10 @@
    "specializations": {
     "36-45-M/01": [
      "Technická zařízení a energetická náročnost budov"
+    ],
+    "36-47-M/01": [
+     "Pozemní stavitelství",
+     "Architektura a design interiérů"
     ]
    }
   },
@@ -27653,7 +27750,9 @@
      "Průmyslová automatizace"
     ],
     "63-41-M/02": [
-     "Finance a daně/Firemní management"
+     "Finance a daně/Firemní management",
+     "Finance a daně",
+     "Firemní management"
     ],
     "23-45-L/01": [
      "Obráběč kovů"
@@ -28299,7 +28398,8 @@
     "65-42-M/02": [
      "Ekonomika a cestovní ruch",
      "Management aktivního volného času",
-     "Mediální marketing cestovního ruchu"
+     "Mediální marketing cestovního ruchu",
+     "Mediální marketing cestovního ruchu (žurnalistika)"
     ],
     "68-43-M/01": [
      "Právní administrativa a evropská integrace"
@@ -28351,7 +28451,8 @@
    },
    "specializations": {
     "65-42-M/02": [
-     "Cestovní ruch s rozšířenou výukou anglického jazyka"
+     "Cestovní ruch s rozšířenou výukou anglického jazyka",
+     "Cestovní ruch s rozšířenou výukou AJ"
     ],
     "78-42-M/02": [
      "Sportovní management",
@@ -29386,7 +29487,11 @@
     }
    },
    "social": {},
-   "specializations": {}
+   "specializations": {
+    "78-42-M/08": [
+     "Lyceum – cizí jazyky"
+    ]
+   }
   },
   "msmt-181073501": {
    "redIzo": "600023958",
@@ -30215,6 +30320,9 @@
     "78-42-M/01": [
      "Lyceum se zaměřením na architekturu",
      "Architektura"
+    ],
+    "36-47-M/01": [
+     "BIM projektování"
     ]
    }
   },
@@ -30484,6 +30592,19 @@
    "specializations": {
     "23-45-L/01": [
      "Mechanik a programátor CNC strojů"
+    ],
+    "18-20-M/01": [
+     "Elektronické počítačové systémy"
+    ],
+    "16-02-M/01": [
+     "Obnovitelné zdroje energie"
+    ],
+    "23-41-M/01": [
+     "Robotika"
+    ],
+    "26-41-M/01": [
+     "Automatizované systémy",
+     "Počítačové systémy"
     ]
    }
   },
@@ -30725,7 +30846,8 @@
      "Sochařství"
     ],
     "82-42-M/01": [
-     "Restaurátorství"
+     "Restaurátorství",
+     "Restaurování a konzervování kamene"
     ]
    }
   },
@@ -30782,7 +30904,8 @@
    },
    "specializations": {
     "26-52-H/01": [
-     "Elektromechanik pro chladicí a klimatizační techniku a tepelná čerpadla"
+     "Elektromechanik pro chladicí a klimatizační techniku a tepelná čerpadla",
+     "Elektromechanik pro chladicí a klimatizační techniku"
     ],
     "26-41-L/01": [
      "Mechanik pro chladící a klimatizační techniku",
@@ -30895,7 +31018,9 @@
      "IT se zaměřením na Počítačovou grafiku a audio - video tvorbu",
      "IT se zaměřením na Programování, vývoj aplikací a robotiku",
      "Počítačová grafika, audio-video tvorba a produkční tisk",
-     "Programování, vývoj aplikací a robotika"
+     "Programování, vývoj aplikací a robotika",
+     "Grafika",
+     "Robotika"
     ]
    }
   },
@@ -31311,7 +31436,8 @@
     "65-51-H/01": [
      "Gastronomie pro život - Číšník, barman",
      "Gastronomie pro život - Kuchař",
-     "Gastronomie pro život - Kuchař, číšník"
+     "Gastronomie pro život - Kuchař, číšník",
+     "Číšník, barman"
     ],
     "65-42-M/01": [
      "Ekonomika a management hotelnictví",
@@ -32160,14 +32286,17 @@
    },
    "specializations": {
     "23-51-H/01": [
-     "Zámečník"
+     "Zámečník",
+     "Zámečník - svářeč"
     ],
     "23-41-M/01": [
      "Mechatronika a programování CNC strojů",
-     "Programování CNC strojů a mechatronika"
+     "Programování CNC strojů a mechatronika",
+     "Mechatronika a robotika"
     ],
     "26-41-M/01": [
-     "Automatizace a aplikovaná elektrotechnika"
+     "Automatizace a aplikovaná elektrotechnika",
+     "Průmyslová automatizace"
     ]
    }
   },
@@ -32385,6 +32514,9 @@
     ],
     "65-51-H/01": [
      "Kuchař"
+    ],
+    "33-56-E/01": [
+     "Truhlářské práce"
     ]
    }
   },
@@ -33774,6 +33906,12 @@
     ],
     "26-41-M/01": [
      "Mechatronika"
+    ],
+    "26-41-L/01": [
+     "Robotika"
+    ],
+    "26-51-H/01": [
+     "Slaboproud"
     ]
    }
   },
@@ -33861,7 +33999,10 @@
    },
    "specializations": {
     "82-41-M/15": [
-     "Styl - bižuterie- design"
+     "Styl - bižuterie- design",
+     "Design grafické a plastické rytiny",
+     "Design bižuterie a módního doplňku",
+     "Kov a šperk"
     ]
    }
   },
@@ -34023,7 +34164,9 @@
      "Aplikovaná chemie V"
     ],
     "28-46-M/01": [
-     "Technologie skla IV"
+     "Technologie skla IV",
+     "Technologie skla III",
+     "Technologie skla"
     ],
     "82-41-M/04": [
      "Produktový design 4"
@@ -34066,11 +34209,13 @@
    },
    "specializations": {
     "82-41-M/02": [
-     "Ateliér Multimédia"
+     "Ateliér Multimédia",
+     "Multimédia"
     ],
     "82-41-M/05": [
      "Ateliér Grafický design",
-     "Ateliér Animace"
+     "Ateliér Animace",
+     "Animace"
     ]
    }
   },
@@ -34518,10 +34663,13 @@
     ],
     "26-51-H/01": [
      "Slaboproud),zabezpečovací systémy",
-     "Elektronika, počítače a zabezpečovací systémy"
+     "Elektronika, počítače a zabezpečovací systémy",
+     "Slaboproud",
+     "Silnoproud"
     ],
     "26-52-H/01": [
-     "Silnoproudá elektrotechnika se zaměřením na výtahy"
+     "Silnoproudá elektrotechnika se zaměřením na výtahy",
+     "Silnoproudá elektrotechnika pro výtahy a eskalátory"
     ],
     "26-57-H/01": [
      "Počítačová automobilní diagnostika - Autoelektrikář",
@@ -34874,7 +35022,8 @@
     "68-43-M/01": [
      "Hospodářskou kriminality",
      "Mezinárodní vztahy",
-     "Sociálním"
+     "Sociálním",
+     "Právní činnost se zaměřením sociálním"
     ]
    }
   },
@@ -35915,7 +36064,8 @@
      "Sólový zpěv - populární"
     ],
     "82-47-P/01": [
-     "Zaměření HERECTVÍ"
+     "Zaměření HERECTVÍ",
+     "Herectví"
     ]
    }
   },
@@ -35977,7 +36127,8 @@
      "Grafický design"
     ],
     "66-51-H/01": [
-     "Pracovník obchodu"
+     "Pracovník obchodu",
+     "Pracovník obchodu (prodavač)"
     ],
     "18-20-M/01": [
      "Multimédia",
@@ -36153,7 +36304,8 @@
    },
    "specializations": {
     "79-41-K/41": [
-     "Anglický jazyk"
+     "Anglický jazyk",
+     "Živé jazyky"
     ],
     "79-43-K/61": [
      "Španělský jazyk"
@@ -36403,6 +36555,9 @@
     ],
     "68-43-M/01": [
      "Ale pro život"
+    ],
+    "18-20-M/01": [
+     "Kybernetická bezpečnost"
     ]
    }
   },
@@ -37196,11 +37351,14 @@
    "specializations": {
     "79-41-K/41": [
      "Německý jazyk (první cizí jazyk)",
-     "Anglický jazyk (první cizí jazyk)"
+     "Anglický jazyk (první cizí jazyk)",
+     "Anglický jazyk",
+     "Německý jazyk"
     ],
     "79-41-K/61": [
      "Francouzský jazyk (první cizí jazyk)",
-     "Francouzský jazyk (1. cizí jazyk)"
+     "Francouzský jazyk (1. cizí jazyk)",
+     "Francouzský jazyk"
     ]
    }
   },
@@ -37490,7 +37648,8 @@
      "Právo a pedagogika v digitální době"
     ],
     "78-42-M/02": [
-     "Zahraniční obchod s rozšířenou výukou cizích jazyků"
+     "Zahraniční obchod s rozšířenou výukou cizích jazyků",
+     "Respekt, spolupráce, evropanství"
     ]
    }
   },
@@ -37799,7 +37958,8 @@
    "specializations": {
     "63-41-M/02": [
      "Český jazyk vyučovací",
-     "Polský jazyk vyučovací"
+     "Polský jazyk vyučovací",
+     "Akademia Handlowa z polskim językiem nauczania"
     ]
    }
   },
@@ -38945,6 +39105,15 @@
     "23-45-L/01": [
      "Programátor CNC strojů",
      "Programátor CNC"
+    ],
+    "41-41-M/01": [
+     "Chov koní"
+    ],
+    "41-55-H/01": [
+     "Kovářství"
+    ],
+    "41-51-H/01": [
+     "Lesní mechanizace"
     ]
    }
   },
@@ -39088,6 +39257,9 @@
     ],
     "34-53-L/01": [
      "Reprodukční grafik"
+    ],
+    "23-51-H/01": [
+     "Zámečník"
     ]
    }
   },
@@ -40043,7 +40215,8 @@
    },
    "specializations": {
     "66-51-H/01": [
-     "Prodavač květin - florista"
+     "Prodavač květin - florista",
+     "Florista"
     ]
    }
   },
@@ -40852,6 +41025,12 @@
    "specializations": {
     "64-41-L/51": [
      "Podnikání v oblasti služeb"
+    ],
+    "65-42-M/01": [
+     "Hotelový management"
+    ],
+    "78-42-M/05": [
+     "Kvalita potravin"
     ]
    }
   },
@@ -41803,6 +41982,9 @@
    "specializations": {
     "16-01-M/01": [
      "Ekologie a biologie"
+    ],
+    "23-51-H/01": [
+     "Zámečník"
     ]
    }
   },
@@ -43250,10 +43432,14 @@
     ],
     "82-41-M/05": [
      "Grafika médií",
-     "Herní grafika"
+     "Herní grafika",
+     "Fotografie a multimédia"
     ],
     "82-41-M/07": [
      "Módní designér a vizážista"
+    ],
+    "31-58-H/01": [
+     "Tradiční krejčí"
     ]
    }
   },
@@ -43433,7 +43619,14 @@
     "facebook": "https://www.facebook.com/gjbaspgsprerov",
     "instagram": "https://www.instagram.com/gjb_a_spgs_prerov"
    },
-   "specializations": {}
+   "specializations": {
+    "79-41-K/61": [
+     "Živé jazyky"
+    ],
+    "79-41-K/41": [
+     "Živé jazyky"
+    ]
+   }
   },
   "msmt-000601772": {
    "redIzo": "600017117",
@@ -44003,7 +44196,8 @@
     "65-51-H/01": [
      "Číšník - barman",
      "Kuchař",
-     "Číšník/barman"
+     "Číšník/barman",
+     "Kuchař nebo číšník-barman"
     ],
     "66-52-H/01": [
      "Interiérová a aranžérská tvorba"
@@ -44689,7 +44883,8 @@
      "Sýrař specialista",
      "Mlékař - sýrař specialista",
      "Sladovník - pivovarník",
-     "Mlékař, sýrař specialista"
+     "Mlékař, sýrař specialista",
+     "Pivovarník – Sladovník"
     ]
    }
   },
@@ -44915,6 +45110,9 @@
     "23-68-H/01": [
      "Automechanik",
      "Mechanik vojenské techniky"
+    ],
+    "41-52-H/01": [
+     "Zahradník krajínář"
     ]
    }
   },
@@ -45106,7 +45304,22 @@
     "facebook": "https://www.facebook.com/SOSPaSOUSProstejov",
     "instagram": "https://www.instagram.com/sosp_sous_prostejov"
    },
-   "specializations": {}
+   "specializations": {
+    "23-51-H/01": [
+     "Zámečník"
+    ],
+    "36-47-M/01": [
+     "Pozemní stavitelství"
+    ],
+    "26-41-M/01": [
+     "Počítačové systémy"
+    ],
+    "23-41-M/01": [
+     "Počítačové systémy a programování",
+     "Počítačové systémy",
+     "Mechatronika"
+    ]
+   }
   },
   "msmt-014585235": {
    "redIzo": "600017028",
@@ -45625,7 +45838,8 @@
    },
    "specializations": {
     "23-41-M/01": [
-     "Smart Engineering"
+     "Smart Engineering",
+     "Mechatronika"
     ]
    }
   },
@@ -46289,6 +46503,9 @@
    "specializations": {
     "82-41-M/03": [
      "Jevištní technologie"
+    ],
+    "34-42-M/01": [
+     "Designér obalů"
     ]
    }
   },
@@ -46499,11 +46716,15 @@
      "Automechanik"
     ],
     "36-67-H/01": [
-     "Obkladačské práce"
+     "Obkladačské práce",
+     "Obkladač"
     ],
     "66-41-L/01": [
      "Obchodní činnost pro technické obory",
      "Obchodní činnosti v technických oborech"
+    ],
+    "23-55-H/02": [
+     "Autoklempíř"
     ]
    }
   },
@@ -47538,6 +47759,9 @@
     "78-62-C/02": [
      "Úklidové práce",
      "Cukrářské práce"
+    ],
+    "78-62-C/01": [
+     "Úklidové práce"
     ]
    }
   },
@@ -48110,7 +48334,8 @@
    "specializations": {
     "78-42-M/03": [
      "Humanitní studia",
-     "Tělesná výchova a sport"
+     "Tělesná výchova a sport",
+     "Tělesná výchova a sport (sportovní zaměření)"
     ]
    }
   },
@@ -49149,6 +49374,9 @@
      "Daně a finance",
      "Ekonomika sportu",
      "Zahraniční obchod"
+    ],
+    "66-51-H/01": [
+     "Výroba a prodej lahůdek"
     ]
    }
   },
@@ -49427,6 +49655,13 @@
    "specializations": {
     "23-41-M/01": [
      "Strojírenský technik"
+    ],
+    "23-51-H/01": [
+     "Zámečník"
+    ],
+    "26-51-H/01": [
+     "Slaboproud",
+     "Elektrikář slaboproud"
     ]
    }
   },
@@ -49972,7 +50207,11 @@
     "instagram": "https://www.instagram.com/skolapolicka",
     "youtube": "https://www.youtube.com/channel/UCbNOIJlf95pYHtNStI69h3A"
    },
-   "specializations": {}
+   "specializations": {
+    "65-42-M/01": [
+     "Hotelnictví a cestovní ruch"
+    ]
+   }
   },
   "msmt-015050670": {
    "redIzo": "600012484",
@@ -50859,14 +51098,17 @@
      "Autoklempíř - Karosář"
     ],
     "23-68-H/01": [
-     "Automechanik - mechanik opravář motorových vozidel"
+     "Automechanik - mechanik opravář motorových vozidel",
+     "Jednostopá vozidla"
     ],
     "23-45-M/01": [
-     "Silniční doprava"
+     "Silniční doprava",
+     "Silniční doprava - Dopravní prostředky"
     ],
     "39-41-L/01": [
      "Mechanik opravář motorových vozidel",
-     "Autoelektrikář"
+     "Autoelektrikář",
+     "Automechanik"
     ],
     "23-43-L/51": [
      "Technika dopravy"
@@ -51004,7 +51246,8 @@
      "Číšník, servírka"
     ],
     "66-51-H/01": [
-     "Asistent prodej"
+     "Asistent prodej",
+     "Asistent prodeje"
     ],
     "66-41-L/01": [
      "Management obchodní logistiky",
@@ -51012,6 +51255,9 @@
     ],
     "65-41-L/01": [
      "Kuchař-číšník"
+    ],
+    "23-55-H/01": [
+     "Pro strojírenskou výrobu"
     ]
    }
   },
@@ -51188,7 +51434,13 @@
     "facebook": "https://www.facebook.com/stavebniskola.cz",
     "instagram": "https://www.instagram.com/stavebniskola.cz"
    },
-   "specializations": {}
+   "specializations": {
+    "36-47-M/01": [
+     "Pozemní stavitelství – architektura",
+     "Vodohospodářské stavby",
+     "Dopravní stavitelství"
+    ]
+   }
   },
   "msmt-015034569": {
    "redIzo": "600012824",
@@ -51423,10 +51675,19 @@
      "Elektromechanik"
     ],
     "33-56-H/01": [
-     "Nábytkář"
+     "Nábytkář",
+     "Truhlář nábytkář"
     ],
     "33-41-L/01": [
      "Nábytkářství a design interiéru"
+    ],
+    "26-41-M/01": [
+     "Výkonové a trakční systémy",
+     "Internet věcí (IoT)"
+    ],
+    "37-41-M/01": [
+     "Logistika v dopravě",
+     "Železniční provoz"
     ]
    }
   },
@@ -51558,13 +51819,16 @@
     ],
     "82-41-M/05": [
      "Grafický design a animace",
-     "Grafický design tiskovin"
+     "Grafický design tiskovin",
+     "Grafika",
+     "Animace"
     ],
     "82-41-M/07": [
      "Design oděvů"
     ],
     "82-41-M/14": [
-     "Textilní a interiérový design"
+     "Textilní a interiérový design",
+     "Textil a interiér"
     ]
    }
   },
@@ -52105,7 +52369,11 @@
     }
    },
    "social": {},
-   "specializations": {}
+   "specializations": {
+    "68-42-M/01": [
+     "Právo"
+    ]
+   }
   },
   "msmt-040527867": {
    "redIzo": "600009611",
@@ -52802,6 +53070,9 @@
     "63-41-M/01": [
      "Asistent v právní a podnikové sféře",
      "Bankovnictví a pojišťovnictví"
+    ],
+    "31-43-M/01": [
+     "Oděvní a interiérový design"
     ]
    }
   },
@@ -53934,9 +54205,6 @@
     "26-41-L/01": [
      "Na automatizaci a elektronické systémy",
      "Automatizace a elektronické systémy"
-    ],
-    "69-51-H/01": [
-     "STOD"
     ]
    }
   },
@@ -54317,6 +54585,9 @@
     ],
     "26-41-L/01": [
      "Automatizace a počítačové systémy"
+    ],
+    "78-42-M/01": [
+     "Ekologie a architektura"
     ]
    }
   },
@@ -55145,6 +55416,12 @@
    "specializations": {
     "23-45-L/01": [
      "Obráběč kovů"
+    ],
+    "23-51-H/01": [
+     "Zámečník"
+    ],
+    "23-68-H/01": [
+     "Automechanik"
     ]
    }
   },
@@ -56055,14 +56332,7 @@
     "instagram": "https://www.instagram.com/gjo_kh",
     "youtube": "https://www.youtube.com/@GJOKH"
    },
-   "specializations": {
-    "79-41-K/41": [
-     "GJO"
-    ],
-    "79-41-K/81": [
-     "GJO"
-    ]
-   }
+   "specializations": {}
   },
   "msmt-000068888": {
    "redIzo": "600007553",
@@ -56347,17 +56617,7 @@
     "facebook": "https://www.facebook.com/goasedlcany",
     "instagram": "https://www.instagram.com/goasedl"
    },
-   "specializations": {
-    "79-41-K/41": [
-     "GOA"
-    ],
-    "79-41-K/81": [
-     "GOA"
-    ],
-    "63-41-M/02": [
-     "GOA"
-    ]
-   }
+   "specializations": {}
   },
   "msmt-250002019": {
    "redIzo": "600052257",
@@ -56760,7 +57020,8 @@
    },
    "specializations": {
     "65-42-M/01": [
-     "S hostem"
+     "S hostem",
+     "Hotelnictví s turismem a event managementem"
     ],
     "78-42-M/08": [
      "Moderní ekonomika a udržitelný rozvoj"
@@ -57237,7 +57498,13 @@
     "youtube": "https://www.youtube.com/channel/UC520OZxscgDU4pvuD-sO06w",
     "tiktok": "https://www.tiktok.com/@obchodkaslany"
    },
-   "specializations": {}
+   "specializations": {
+    "63-41-M/02": [
+     "Personální management",
+     "Informatika v ekonomice",
+     "Management sportu"
+    ]
+   }
   },
   "msmt-110450311": {
    "redIzo": "600006778",
@@ -57288,7 +57555,9 @@
      "Sportovní management"
     ],
     "63-41-M/02": [
-     "Obchodní akademie Neveklov zaměření CIZÍ JAZYKY / INFORMATIKA"
+     "Obchodní akademie Neveklov zaměření CIZÍ JAZYKY / INFORMATIKA",
+     "Cizí jazyky",
+     "Informatika"
     ]
    }
   },
@@ -58568,17 +58837,11 @@
     "instagram": "https://www.instagram.com/sos_sou_horky"
    },
    "specializations": {
-    "29-54-H/01": [
-     "CUKR"
-    ],
     "41-51-H/01": [
      "FARMA"
     ],
     "41-52-H/01": [
      "ZAHRADA"
-    ],
-    "65-51-H/01": [
-     "MENU"
     ],
     "65-42-M/02": [
      "CESTA"
@@ -59163,6 +59426,9 @@
    "specializations": {
     "23-68-H/01": [
      "Automechanik"
+    ],
+    "18-20-M/01": [
+     "Počítačové sítě"
     ]
    }
   },
@@ -59560,11 +59826,11 @@
     "29-51-H/01": [
      "Pivovarník - sladovník"
     ],
-    "78-42-M/02": [
-     "AELY"
-    ],
     "29-41-L/51": [
      "Technolog potravin"
+    ],
+    "78-42-M/02": [
+     "Vzdělání pro budoucnost"
     ]
    }
   },
@@ -60161,7 +60427,11 @@
    "social": {
     "facebook": "https://www.facebook.com/sounovestraseci"
    },
-   "specializations": {}
+   "specializations": {
+    "23-68-H/01": [
+     "Automechanik"
+    ]
+   }
   },
   "msmt-014803844": {
    "redIzo": "600007901",
@@ -61760,7 +62030,8 @@
    },
    "specializations": {
     "63-41-M/01": [
-     "Produkční činnost v umění a reklamě"
+     "Produkční činnost v umění a reklamě",
+     "Produkční činnost"
     ],
     "82-41-M/07": [
      "Oděvní design"
@@ -62038,7 +62309,8 @@
    },
    "specializations": {
     "23-51-H/01": [
-     "Mechanik opravář letadel"
+     "Mechanik opravář letadel",
+     "Opravář letadel"
     ],
     "18-20-M/01": [
      "Správce operačních systémů"
@@ -62834,7 +63106,12 @@
     "instagram": "https://www.instagram.com/skolacaslav",
     "youtube": "https://www.youtube.com/channel/UCAjO5Zfqgs-mbWsu7Ve-92g"
    },
-   "specializations": {}
+   "specializations": {
+    "63-41-M/02": [
+     "Účetnictví a finance podniku",
+     "Logistika"
+    ]
+   }
   },
   "msmt-108052974": {
    "redIzo": "600171761",
@@ -62868,7 +63145,11 @@
    "openDays": null,
    "admissions": {},
    "social": {},
-   "specializations": {}
+   "specializations": {
+    "65-51-E/02": [
+     "Kuchař"
+    ]
+   }
   },
   "msmt-110451279": {
    "redIzo": "610451251",
@@ -63280,6 +63561,10 @@
    "specializations": {
     "78-42-M/08": [
      "Lyceum (pokusné ověřování)"
+    ],
+    "41-44-M/01": [
+     "Floristická tvorba",
+     "Zahradní architektura"
     ]
    }
   },
@@ -63705,7 +63990,8 @@
    },
    "specializations": {
     "23-68-H/01": [
-     "Automechanik-opravář a řidič motorových vozidel"
+     "Automechanik-opravář a řidič motorových vozidel",
+     "Automechanik"
     ],
     "26-51-H/01": [
      "Provozní elektrikář pro stroje a zařízení budov"
@@ -65273,13 +65559,23 @@
    },
    "specializations": {
     "23-68-H/01": [
-     "Mechanik, opravář motor. vozidel"
+     "Mechanik, opravář motor. vozidel",
+     "Automechanik"
     ],
     "41-51-H/01": [
      "Zemědělec, farmář"
     ],
     "41-43-M/02": [
      "Chovatel"
+    ],
+    "36-67-H/01": [
+     "Obkladač"
+    ],
+    "23-55-H/01": [
+     "Stavební výroba"
+    ],
+    "29-51-E/02": [
+     "Pekařské práce"
     ]
    }
   },
@@ -65655,7 +65951,14 @@
     "facebook": "https://www.facebook.com/spsoaub",
     "instagram": "https://www.instagram.com/spsoa_ub_"
    },
-   "specializations": {}
+   "specializations": {
+    "23-51-H/01": [
+     "CNC technika"
+    ],
+    "23-55-H/02": [
+     "Autokarosář"
+    ]
+   }
   },
   "msmt-108040909": {
    "redIzo": "600171051",
@@ -65785,6 +66088,9 @@
     ],
     "78-42-M/01": [
      "Design a technologie výrobků"
+    ],
+    "23-45-L/01": [
+     "Programování CNC strojů"
     ]
    }
   },
@@ -66326,7 +66632,17 @@
     }
    },
    "social": {},
-   "specializations": {}
+   "specializations": {
+    "23-45-L/01": [
+     "CNC a robotika"
+    ],
+    "26-41-L/01": [
+     "SMART technologie a automatizace"
+    ],
+    "39-41-L/01": [
+     "Diagnostika a elektronika"
+    ]
+   }
   },
   "msmt-130002542": {
    "redIzo": "600171132",
@@ -67172,7 +67488,8 @@
     "63-41-M/01": [
      "Sportovní akademie",
      "Učíme se podnikat",
-     "Sportovní akademie (zaměření Trenérství)"
+     "Sportovní akademie (zaměření Trenérství)",
+     "IT pro firmy a podnikání"
     ]
    }
   },
@@ -67479,7 +67796,14 @@
    "openDays": null,
    "admissions": {},
    "social": {},
-   "specializations": {}
+   "specializations": {
+    "65-51-E/02": [
+     "Kuchařské práce"
+    ],
+    "41-56-E/01": [
+     "Lesní výrobu"
+    ]
+   }
   },
   "msmt-181127491": {
    "redIzo": "600025756",
@@ -68847,10 +69171,14 @@
    },
    "specializations": {
     "23-41-M/01": [
-     "Automatizace a robotika"
+     "Automatizace a robotika",
+     "Automatizaci a robotiku"
     ],
     "63-41-M/02": [
      "Cestovní ruch"
+    ],
+    "23-68-H/01": [
+     "Automechanik"
     ]
    }
   },
@@ -69080,6 +69408,9 @@
    "specializations": {
     "37-41-M/01": [
      "Logistika"
+    ],
+    "63-41-M/02": [
+     "Propagační grafika a média"
     ]
    }
   },
@@ -69834,6 +70165,9 @@
     ],
     "63-41-M/02": [
      "Sportovní management"
+    ],
+    "26-41-L/01": [
+     "Mechanik elektrotechnických zařízení"
     ]
    }
   },
@@ -70790,6 +71124,10 @@
    "specializations": {
     "78-42-M/01": [
      "Elektrotechnika"
+    ],
+    "26-41-M/01": [
+     "Energetika a informatika",
+     "Automatizace a počítačové aplikace"
     ]
    }
   },
@@ -72576,6 +72914,9 @@
     ],
     "26-41-L/01": [
      "Digitální technika a mechatronika"
+    ],
+    "23-51-H/01": [
+     "Zámečník"
     ]
    }
   },

@@ -36,6 +36,8 @@ export type SchoolExtrasSource = {
     infoabsolvent: { label: string; url: string; cardUrl: string };
     /** CERMAT's published admission offers: the specializations schools opened, merged into `specializations`. */
     cermatOffers: { label: string; url: string };
+    /** The schools' own program pages: specializations named there, merged into `specializations` too. */
+    schoolWebsites: { label: string };
   };
   schools: Record<string, SchoolExtras>;
 };
