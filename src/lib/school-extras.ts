@@ -32,7 +32,11 @@ export type SchoolExtras = {
 
 export type SchoolExtrasSource = {
   fetchedAt: string;
-  sources: { infoabsolvent: { label: string; url: string; cardUrl: string } };
+  sources: {
+    infoabsolvent: { label: string; url: string; cardUrl: string };
+    /** CERMAT's published admission offers: the specializations schools opened, merged into `specializations`. */
+    cermatOffers: { label: string; url: string };
+  };
   schools: Record<string, SchoolExtras>;
 };
 

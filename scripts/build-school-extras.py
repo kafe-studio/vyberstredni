@@ -5,6 +5,9 @@ Sources:
   * Infoabsolvent.cz school card (https://www.infoabsolvent.cz/Skoly/Skola/<RED-IZO>), run by NPI ČR from what the
     schools report: "Den otevřených dveří" dates and, per program, the admission exams and "Jiná kritéria přijímání"
     (e.g. "body za prospěch" = points for school report grades).
+    The card also lists each program's specializations (ŠVP).
+  * CERMAT admission offers ("kapacity" per round, https://data.cermat.gov.cz/): the specializations each school opened
+    for admission, merged with the card's after the same cleaning (both are typed in by the schools).
   * The school's own website from the MŠMT register: links to its Facebook, Instagram, YouTube and TikTok profiles,
     and open-day dates for schools whose card announces none still to come (marked "source": "web").
 
@@ -19,10 +22,12 @@ from __future__ import annotations
 
 import argparse
 import html
+import importlib.util
 import json
 import re
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -127,6 +132,205 @@ def parse_specializations(page: str) -> dict[str, list[str]]:
             if name and name not in names:
                 names.append(name)
     return found
+
+
+# --- Specializations: Infoabsolvent cards + CERMAT admission offers ----------------------------------------------
+
+# What schools opened for admission (one row per program, specialization and study form), published by CERMAT after
+# each round; a round's file appears once the round is announced (konzervatoře in autumn, the rest in winter).
+CERMAT_CAPACITY_URL = "https://data.cermat.gov.cz/files/files/JPZ/agregovana_data_skoly/{name}.xlsx"
+CERMAT_CAPACITY_PAGE = "https://data.cermat.gov.cz/data-a-analyticke-vystupy-jednotna-prijimaci-zkouska/agregovana-data-jpz.html"
+CERMAT_CAPACITY_CACHE = CACHE / "cermat-capacities"
+CERMAT_SOURCE = {"label": "CERMAT – nabídka oborů v přijímacím řízení", "url": CERMAT_CAPACITY_PAGE}
+
+SPEC_CODE = re.compile(r"(\d{2})\s*[-–/]\s*(\d{2})\s*[-–]?\s*([A-Z](?:\s*,\s*[A-Z])*)(?:\s*/\s*\d{2})?")
+SPEC_PREFIX = re.compile(r"^(?:ŠVP|zaměření(?:\s+na)?|se\s+zaměřením(?:\s+na)?)\s*[:\-–]?\s*", re.I)
+# "Programování CNC (L0+H)": the program is combined with an apprenticeship; the mark itself is not a name.
+SPEC_COMBINED_MARK = re.compile(r"\(?\s*\bL0?\s*\+\s*H\b\s*\)?")
+# Not a specialization: the ŠVP's own title ("Škola pro život"), length of study, places of teaching, shortened or
+# follow-up study for adults, combinations with another program, descriptions and similar notes schools type in.
+SPEC_NOISE = re.compile(
+    r"(?<!mateřské )(?<!mateřská )\bškol|gymnázia\b|\d\s*-?\s*let|\b(?:čtyř|šesti|osmi|dvou|tří|jedno|více)let|pracoviště\b|středisk|§|zkrácen"
+    r"|nástavb|dálkov|kombinac|kombinov|\+|\bs\s+oborem|ročník|učíme se pro život|pastelk|\bŠVP\b|studium|vyučení"
+    r"|výuční|obor určen|postižen|\d{4}|druhá šance|absolvent|volí žák|dle volby|doplňující obor|denní|forma vzdělávání"
+    r"|č\.\s?j\.|\bvšeobecn|^\d+[.)]?\s|^gymnázium\s+\w\.|zaměření(?:m)?$|s\.\s?r\.\s?o|o\.\s?p\.\s?s|z\.\s?ú\.",
+    re.I,
+)
+SPEC_GENERIC = re.compile(
+    r"^(?:(?:gymnazium|vseobecn\w*|obecne|bezna( trida)?|gymnazium [a-z0-9]{1,3}|klasick\w*( trida)?|standardni|akademicke|bez zamereni|x|ne|ano)"
+    r"(?: (?:gymnazium|vzdelavani|gymnazialni vzdelavani|lyceum|cesky program|zamereni|trida))*)$"
+)
+SPEC_EDGE = " ,;.:-–/"
+SPEC_MAX_LENGTH = 90
+# "Pekař 2025", "Podnikání (2021)": the year the ŠVP was issued.
+SPEC_YEAR = re.compile(r"[\s,]*\(?(?:19|20)\d{2}\)?$")
+
+
+def comparable(name: str) -> str:
+    """Case, diacritics, dashes and spacing ignored, like comparable() in src/lib/school-extras.ts."""
+    plain = "".join(c for c in unicodedata.normalize("NFD", name.casefold()) if not unicodedata.combining(c))
+    return " ".join(re.sub(r"[-–—]", " ", plain).split())
+
+
+def tidy_specialization(value: str, towns: set[str]) -> str:
+    text = " ".join(value.replace("\t", " ").split()).strip(SPEC_EDGE)
+    if text.startswith("(") and text.endswith(")"):
+        text = text[1:-1].strip(SPEC_EDGE)
+    if text.count("(") > text.count(")"):
+        text += ")"
+    # A place of teaching before or after the name: "Péče o zeleň, Šluknov", "Ostrava - Fotbalová akademie".
+    parts = [part for part in re.split(r"\s*[,;]\s*|\s+[-–]\s+", text) if part]
+    if len(parts) > 1 and comparable(parts[-1]) in towns:
+        text = text[: text.rfind(parts[-1])].strip(SPEC_EDGE)
+    if len(parts) > 1 and comparable(parts[0]) in towns:
+        text = text[len(parts[0]):].strip(SPEC_EDGE)
+    # "Obchodní akademie Praha 6", "Agropodnikání Plasy": a capitalised town name closing the entry.
+    words = text.split(" ")
+    for count in (3, 2, 1):
+        tail = words[-count:]
+        if len(words) > count and tail[0][:1].isupper() and len(" ".join(tail)) >= 4 and comparable(" ".join(tail)) in towns:
+            text = " ".join(words[:-count]).strip(SPEC_EDGE)
+            break
+    return text
+
+
+def clean_specialization(value: str, code: str, program_name: str, towns: set[str]) -> str | None:
+    """
+    A specialization name fit to show next to the program, or None. Both sources are typed in by the schools, so
+    besides real specializations ("Cestovní ruch") they hold ŠVP titles, notes and other programs' codes.
+    """
+    text = tidy_specialization(value, towns)
+    # "ŠVP pro gymnaziální vzdělávání", "ŠVP oboru nástrojař": the document's title, not a specialization.
+    if re.match(r"ŠVP\s+(?:pro|oboru|dle|podle)\b", text, re.I):
+        return None
+    text = tidy_specialization(strip_prefixes(text), towns)
+    # Another program's code ("23-56-H/01 Obráběč kovů" under a maturita program) names a combination, not a
+    # specialization; the program's own code is just dropped ("hra na bicí nástroje 82-44-M,P/01").
+    for match in SPEC_CODE.finditer(text):
+        if f"{match.group(1)}-{match.group(2)}" != code[:5] or code[6] not in re.sub(r"[\s,]", "", match.group(3)):
+            return None
+    text = SPEC_YEAR.sub("", SPEC_COMBINED_MARK.sub("", SPEC_CODE.sub("", text)))
+    text = tidy_specialization(re.sub(r"\(\s*\)", "", text), towns)
+    # "Gymnázium se sportovní přípravou - atletika", "Hotelnictví se zaměřením na wellness", "HUDBA Hra na loutnu":
+    # the program's name in front adds nothing. Not before a plain word: "Hotelnictví a turismus" is a name of its own.
+    end = program_name_end(text, program_name)
+    if end is not None and end < len(text):
+        rest = text[end:].lstrip()
+        if SPEC_PREFIX.match(rest) and rest[:1].casefold() in {"z", "s"} or rest[:1] in {"-", "–", ":", ",", "("} or text[:end].isupper():
+            rest = strip_prefixes(rest.lstrip(SPEC_EDGE + "("))
+            if rest.endswith(")") and rest.count(")") > rest.count("("):
+                rest = rest[:-1]
+            if len(rest) >= 3:
+                text = rest
+    if len(text) < 3 or len(text) > SPEC_MAX_LENGTH or SPEC_NOISE.search(text) or not re.search(r"[^\W\d_]{3}", text):
+        return None
+    key = comparable(text)
+    if SPEC_GENERIC.match(key) or key in towns or key == comparable(program_name):
+        return None
+    if text.isupper() and " " in text:
+        text = text.capitalize()
+    return text[0].upper() + text[1:]
+
+
+def strip_prefixes(text: str) -> str:
+    """ "ŠVP se zaměřením na mezinárodní vztahy" → "mezinárodní vztahy"."""
+    previous = None
+    while previous != text:
+        previous = text
+        text = SPEC_PREFIX.sub("", text).strip(SPEC_EDGE)
+    return text
+
+
+def program_name_end(text: str, program_name: str) -> int | None:
+    """Where the program's name ends at the start of the text ("Kuchař-číšník" for "Kuchař - číšník"), or None."""
+    target = comparable(program_name)
+    if not target:
+        return None
+    for end in range(max(1, len(program_name) - 4), min(len(text), len(program_name) + 4) + 1):
+        if (end == len(text) or not text[end].isalnum()) and comparable(text[:end]) == target:
+            return end
+    return None
+
+
+def fetch_binary(url: str, target: Path, *, refresh: bool) -> Path | None:
+    """Cached GET of a file; a file not (yet) published is not cached, so a later run picks it up."""
+    if target.exists() and not refresh:
+        return target
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(request, timeout=120) as response:
+            body = response.read()
+    except (urllib.error.URLError, TimeoutError, ValueError, ConnectionError, OSError) as error:
+        print(f"  {url}: {error}", file=sys.stderr)
+        return None
+    if not body.startswith(b"PK"):
+        return None
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(body)
+    return target
+
+
+def load_cermat_offers(today: date, refresh: bool) -> dict[str, list[dict[str, str]]]:
+    """
+    Per school IZO: the day-study rows (program code, name, specialization) of the newest admission year that has any
+    for that school, so specializations a school stopped offering drop out once it publishes a newer offer.
+    """
+    registry = importlib.util.spec_from_file_location("build_schools_data", ROOT / "scripts" / "build-schools-data.py")
+    schools_data = importlib.util.module_from_spec(registry)
+    registry.loader.exec_module(schools_data)
+    by_school: dict[str, dict[int, list[dict[str, str]]]] = {}
+    for year in range(today.year - 1, today.year + 2):
+        for name in (f"PZ{year}_kolo1_skolobory_kapacity", f"PZ{year}_kolo2_skolobory_kapacity", f"PZ{year}_kolo1_konzervatore_kapacity"):
+            path = fetch_binary(CERMAT_CAPACITY_URL.format(name=name), CERMAT_CAPACITY_CACHE / f"{name}.xlsx", refresh=refresh)
+            if path is None:
+                continue
+            for row in schools_data.by_header(schools_data.read_xlsx(path), 0):
+                # Day study for pupils leaving primary school; shortened study is for adults with a qualification.
+                if not (row.get("FORMA VZDĚLÁVÁNÍ") or "").startswith("den") or row.get("ZKRÁCENÉ STUDIUM") == "ano":
+                    continue
+                izo = (row.get("IZO") or "").removeprefix("izo_")
+                if izo and row.get("KKOV"):
+                    by_school.setdefault(izo, {}).setdefault(int(row.get("ROK") or year), []).append(row)
+    return {izo: years[max(years)] for izo, years in by_school.items()}
+
+
+def split_specializations(value: str) -> list[str]:
+    """
+    Several specializations in one entry: "A; B", or "Farmaceutické substance, Forenzní analýza, Výroba polymerů"
+    (only when every part starts with a capital, so "Kuchař, kuchař-číšník" or "Malíř, lakýrník" stay one name).
+    """
+    parts: list[str] = []
+    for chunk in re.split(r"\s*;\s*", value):
+        pieces = [piece.strip() for piece in chunk.split(",")]
+        if len(pieces) > 1 and "(" not in chunk and all(len(piece) >= 3 and piece[0].isupper() for piece in pieces):
+            parts.extend(pieces)
+        else:
+            parts.append(chunk)
+    return parts
+
+
+def build_specializations(schools: list[dict], cards: dict[str, dict[str, list[str]]], offers: dict[str, list[dict[str, str]]]) -> dict[str, dict[str, list[str]]]:
+    """Per school id and program code: the card's specializations, then those only the admission offer names."""
+    towns = {comparable(school["town"]) for school in schools} | {comparable(school["town"].split(" ")[0]) for school in schools}
+    result: dict[str, dict[str, list[str]]] = {}
+    # A code has one name nationwide; the card covers all components of a legal entity, not just this one's programs.
+    national_names = {program["code"]: program["name"] for school in schools for program in school["programs"]}
+    for school in schools:
+        program_names = national_names | {program["code"]: program["name"] for program in school["programs"]}
+        raw: list[tuple[str, str, str]] = [
+            (code, name, program_names.get(code, "")) for code, names in cards.get(school["id"], {}).items() for name in names
+        ]
+        raw += [(row["KKOV"], row.get("ZAMĚŘENÍ OBORU") or "", row.get("OBOR - NÁZEV") or program_names.get(row["KKOV"], "")) for row in offers.get(school["izo"], [])]
+        found: dict[str, list[str]] = {}
+        seen: set[tuple[str, str]] = set()
+        for code, value, program_name in raw:
+            for part in split_specializations(value):
+                name = clean_specialization(part, code, program_name, towns)
+                if name and (code, comparable(name)) not in seen:
+                    seen.add((code, comparable(name)))
+                    found.setdefault(code, []).append(name)
+        result[school["id"]] = found
+    return result
 
 
 def parse_admissions(page: str) -> dict[str, dict]:
@@ -321,19 +525,26 @@ def main() -> None:
     parser.add_argument(
         "--update-specializations",
         action="store_true",
-        help="only add the ŠVP specializations from the cached cards to the existing output (no downloads)",
+        help="only rebuild the specializations from the cached cards and the CERMAT admission offers in the existing "
+        "output (downloads only CERMAT files not cached yet)",
     )
     args = parser.parse_args()
     register = json.loads(SCHOOLS.read_text(encoding="utf-8"))
     schools = register["schools"]
+    offers = load_cermat_offers(date.today(), args.refresh)
 
     if args.update_specializations:
         payload = json.loads(OUT.read_text(encoding="utf-8"))
+        card_specializations = {}
         for school in schools:
             target = CARD_CACHE / f"{school['redIzo']}.html"
             page = target.read_text(encoding="utf-8") if target.exists() else MISSING
+            card_specializations[school["id"]] = {} if page == MISSING else parse_specializations(page)
+        merged = build_specializations(schools, card_specializations, offers)
+        for school in schools:
             entry = payload["schools"].setdefault(school["id"], {"redIzo": school["redIzo"], "openDays": None, "admissions": {}, "social": {}})
-            entry["specializations"] = {} if page == MISSING else parse_specializations(page)
+            entry["specializations"] = merged[school["id"]]
+        payload["sources"]["cermatOffers"] = CERMAT_SOURCE
         OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         with_any = sum(1 for entry in payload["schools"].values() if entry.get("specializations"))
         total = sum(len(names) for entry in payload["schools"].values() for names in entry.get("specializations", {}).values())
@@ -363,11 +574,18 @@ def main() -> None:
     for school_id, found in web_open_days.items():
         card = cards.setdefault(school_id, {"openDays": None, "admissions": {}, "specializations": {}})
         card["openDays"] = {"text": "", "dates": found["dates"], "source": "web", "url": found["url"]}
+    merged = build_specializations(schools, {school_id: card["specializations"] for school_id, card in cards.items()}, offers)
+    for school_id, specializations in merged.items():
+        if specializations:
+            cards.setdefault(school_id, {"openDays": None, "admissions": {}, "specializations": {}})["specializations"] = specializations
+        elif school_id in cards:
+            cards[school_id]["specializations"] = {}
 
     payload = {
         "fetchedAt": date.today().isoformat(),
         "sources": {
             "infoabsolvent": {"label": "Infoabsolvent.cz (NPI ČR)", "url": "https://www.infoabsolvent.cz/", "cardUrl": CARD_URL},
+            "cermatOffers": CERMAT_SOURCE,
         },
         "schools": {
             school["id"]: {
