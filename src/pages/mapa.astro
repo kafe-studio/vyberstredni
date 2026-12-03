@@ -3,7 +3,6 @@ export const prerender = true;
 
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { REGIONS } from "../lib/regions";
-import { withBase } from "../lib/urls";
 import { currentProgramGroups, schoolSnapshotDate, schoolSource } from "../data/schools";
 import extrasData from "../data/school-extras.json";
 import { extrasSourceFrom, specializationsAcrossSchools } from "../lib/school-extras";
@@ -99,6 +98,12 @@ const metadata = {
         <div>
           <div class="relative overflow-hidden rounded-[4px] border-2 border-ink/70 shadow-paper">
             <div id="schools-map" class="h-[65vh] w-full bg-muted lg:h-[calc(100vh-8rem)]" role="region" aria-label="Mapa škol"></div>
+            <div id="map-load" class="absolute inset-0 z-[400] flex flex-col items-center justify-center gap-3 bg-muted/90 p-6 text-center">
+              <span class="text-5xl" aria-hidden="true">🗺️</span>
+              <p id="map-load-status" class="max-w-sm text-sm font-semibold text-ink" aria-live="polite">Načítám mapu…</p>
+              <button id="map-load-button" type="button" class="btn-primary px-6 py-3 text-base" hidden>Načíst mapu</button>
+            </div>
+            <button id="map-reload" type="button" class="absolute bottom-3 left-3 z-[500] rounded-full border border-ink/40 bg-card/95 px-3 py-1.5 text-xs font-bold text-ink shadow-paper hover:bg-sun" hidden>🔄 Načíst mapu znovu</button>
             <p id="map-summary" class="pointer-events-none absolute right-3 top-3 z-[500] max-w-[70%] text-right rounded-[3px] bg-card/95 px-3 py-2 text-sm font-semibold text-ink shadow-paper" aria-live="polite">Načítám školy…</p>
             <button id="map-retry" type="button" class="btn-primary absolute right-3 top-16 z-[500] px-4 py-2 text-sm" hidden>Zkusit znovu</button>
           </div>
@@ -112,10 +117,9 @@ const metadata = {
     </div>
   </section>
 
-  <link rel="stylesheet" href={withBase("/vendor/leaflet-1.9.4/leaflet.css")} />
-  <script is:inline src={withBase("/vendor/leaflet-1.9.4/leaflet.js")}></script>
   <script>
     import { withBase } from "../lib/urls";
+    import { loadLeaflet } from "../lib/leaflet-loader";
     import { escapeHtml, loadSchools, type SchoolSummary } from "../lib/school-data";
 
     /* eslint-disable no-unused-vars */
@@ -143,13 +147,12 @@ const metadata = {
     };
     type Leaflet = {
       map: (...args: [HTMLElement, { zoomControl: boolean; preferCanvas: boolean; scrollWheelZoom: boolean }]) => LeafletMap;
-      tileLayer: (...args: [string, { attribution: string; maxZoom: number }]) => { addTo: (...args: [LeafletMap]) => void };
+      tileLayer: (...args: [string, { attribution: string; maxZoom: number }]) => { addTo: (...args: [LeafletMap]) => void; redraw(): void };
       canvas: (...args: [{ padding: number; tolerance: number }]) => Renderer;
       bounds: (...args: [Point, Point]) => unknown;
       CircleMarker: { extend: (...args: [ThisType<PinInternals> & Record<string, unknown>]) => new (...args: [LatLng, PinOptions]) => PinMarker };
     };
     /* eslint-enable no-unused-vars */
-    type WindowWithLeaflet = Window & { L?: Leaflet };
 
     type Specialization = { name: string; schoolIds: Set<string> };
     type Program = { code: string; name: string; schoolIds: Set<string>; specializations: Specialization[] };
@@ -168,7 +171,8 @@ const metadata = {
     const clearButton = document.getElementById("map-clear");
     const summary = document.getElementById("map-summary");
     const mapElement = document.getElementById("schools-map");
-    const leaflet = (window as WindowWithLeaflet).L;
+    /** Set once the visitor loads the map (see the "Načíst mapu" button). */
+    let leaflet: Leaflet | undefined;
     const REGION_VALUES = regionSelect instanceof HTMLSelectElement ? [...regionSelect.options].map((option) => option.value) : [];
 
     const params = new URLSearchParams(window.location.search);
@@ -233,7 +237,7 @@ const metadata = {
       ? new Path2D("M14 1.5C7.1 1.5 1.5 7 1.5 13.9c0 9.3 12.5 24.6 12.5 24.6s12.5-15.3 12.5-24.6C26.5 7 20.9 1.5 14 1.5z")
       : null;
     const pinSize = (large: boolean): LatLng => (large ? [30, 42] : [20, 28]);
-    const CanvasPin = leaflet && PIN_PATH ? leaflet.CircleMarker.extend({
+    const createCanvasPin = (L: Leaflet) => L.CircleMarker.extend({
       // The pin's tip sits on the school; its box (for redraws and clicks) is above the point.
       _updateBounds() {
         if (!leaflet) return;
@@ -277,19 +281,70 @@ const metadata = {
         const dy = point.y - this._point.y;
         return Math.abs(dx) <= width / 2 + 2 && dy <= 2 && dy >= -height - 2;
       },
-    }) : null;
+    });
 
-    const map = mapElement && leaflet ? leaflet.map(mapElement, { zoomControl: true, preferCanvas: true, scrollWheelZoom: true }) : null;
-    const pinRenderer = leaflet ? leaflet.canvas({ padding: 0.5, tolerance: 0 }) : null;
-    if (map && leaflet) {
-      leaflet.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    let map: LeafletMap | null = null;
+    let pinRenderer: Renderer | null = null;
+    let CanvasPin: ReturnType<typeof createCanvasPin> | null = null;
+
+    /** Builds the map once Leaflet is loaded, then draws the current selection. */
+    const initMap = (L: Leaflet) => {
+      if (map || !mapElement) return;
+      leaflet = L;
+      map = L.map(mapElement, { zoomControl: true, preferCanvas: true, scrollWheelZoom: true });
+      pinRenderer = L.canvas({ padding: 0.5, tolerance: 0 });
+      CanvasPin = PIN_PATH ? createCanvasPin(L) : null;
+      const tileLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
         maxZoom: 19,
-      }).addTo(map);
+      });
+      tileLayer.addTo(map);
+      tiles = tileLayer;
       map.fitBounds(CZECHIA, { padding: [8, 8], maxZoom: 8, animate: false });
-    } else if (summary) {
-      summary.textContent = "Mapu se nepodařilo načíst.";
-    }
+      renderMap();
+    };
+
+    /**
+     * The map loads by itself; the "Načíst mapu" button shows up only when that fails or takes too long (slow phones
+     * and connections), and "Načíst mapu znovu" redraws a map whose tiles did not come.
+     */
+    const loadOverlay = document.getElementById("map-load");
+    const loadButton = document.getElementById("map-load-button");
+    const loadStatus = document.getElementById("map-load-status");
+    const reloadButton = document.getElementById("map-reload");
+    const SLOW_LOAD_MS = 8000;
+    let tiles: { redraw(): void } | null = null;
+    const offerButton = (message: string) => {
+      if (map || !(loadButton instanceof HTMLButtonElement)) return;
+      loadButton.hidden = false;
+      loadButton.disabled = false;
+      if (loadStatus) loadStatus.textContent = message;
+    };
+    const startMapLoad = () => {
+      if (loadButton instanceof HTMLButtonElement) loadButton.disabled = true;
+      if (loadStatus) loadStatus.textContent = "Načítám mapu…";
+      const slow = window.setTimeout(() => offerButton("Mapa se načítá dlouho. Zkus ji načíst tlačítkem."), SLOW_LOAD_MS);
+      loadLeaflet<Leaflet>()
+        .then((L) => {
+          window.clearTimeout(slow);
+          if (loadOverlay) loadOverlay.hidden = true;
+          if (reloadButton) reloadButton.hidden = false;
+          initMap(L);
+        })
+        .catch(() => {
+          window.clearTimeout(slow);
+          offerButton("Mapu se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.");
+        });
+    };
+    loadButton?.addEventListener("click", startMapLoad);
+    reloadButton?.addEventListener("click", () => {
+      if (!map) {
+        startMapLoad();
+        return;
+      }
+      tiles?.redraw();
+      renderMap();
+    });
 
     /**
      * The second filter level: the district, but Prague is a single district, so there it is the part of the city
@@ -373,14 +428,29 @@ const metadata = {
       }).join("");
     };
 
+    const renderSummary = (shown: readonly SchoolSummary[]) => {
+      if (summary && pickedSchools.length) {
+        summary.textContent = selected.length
+          ? `${plural(shown.length, "vybraná škola", "vybrané školy", "vybraných škol")} s vybranými obory`
+          : `${plural(shown.length, "vybraná škola", "vybrané školy", "vybraných škol")}. Klepni na špendlík a uvidíš její obory.`;
+      } else if (summary) {
+        const where = district ? (district.startsWith("Praha") ? district : `okres ${district}`) : region || "celé Česko";
+        summary.textContent = selected.length
+          ? `${plural(shown.length, "škola", "školy", "škol")} s vybranými obory · ${where}`
+          : `${plural(shown.length, "škola", "školy", "škol")} · ${where}. Vyber obory a obarvíme školy, kde se učí.`;
+      }
+    };
+
     const renderMap = () => {
-      if (!map || !leaflet || !schoolsLoaded || !CanvasPin || !pinRenderer) return;
-      markers.forEach((marker) => marker.remove());
-      markers = [];
+      if (!schoolsLoaded) return;
       const area = schools.filter(inArea);
       const shown = selected.length
         ? area.filter((school) => selected.some((key) => teaches(school.id, key)))
         : area;
+      renderSummary(shown);
+      if (!map || !leaflet || !CanvasPin || !pinRenderer) return;
+      markers.forEach((marker) => marker.remove());
+      markers = [];
       const points: LatLng[] = [];
       // Schools teaching more of the selected programs are drawn last, so their pins stay on top.
       const pins = shown
@@ -410,16 +480,6 @@ const metadata = {
         // The popup is built on click, not for all schools up front.
         markers.push(new CanvasPin(point, { radius: 20, color, count: taught.length, large: selected.length > 0, renderer: pinRenderer })
           .bindPopup(popupHtml, { maxWidth: 250, autoPanPadding: [56, 40] }).addTo(map));
-      }
-      if (summary && pickedSchools.length) {
-        summary.textContent = selected.length
-          ? `${plural(shown.length, "vybraná škola", "vybrané školy", "vybraných škol")} s vybranými obory`
-          : `${plural(shown.length, "vybraná škola", "vybrané školy", "vybraných škol")}. Klepni na špendlík a uvidíš její obory.`;
-      } else if (summary) {
-        const where = district ? (district.startsWith("Praha") ? district : `okres ${district}`) : region || "celé Česko";
-        summary.textContent = selected.length
-          ? `${plural(shown.length, "škola", "školy", "škol")} s vybranými obory · ${where}`
-          : `${plural(shown.length, "škola", "školy", "škol")} · ${where}. Vyber obory a obarvíme školy, kde se učí.`;
       }
       map.invalidateSize();
       if (points.length) map.fitBounds(points, { padding: [32, 32], maxZoom: 12, animate: false });
@@ -571,6 +631,7 @@ const metadata = {
     };
     retryButton?.addEventListener("click", loadMapSchools);
     loadMapSchools();
+    startMapLoad();
 
   </script>
 </BaseLayout>
