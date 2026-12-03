@@ -90,6 +90,7 @@ const metadata = {
     import { formatOpenDay, localToday, openDayChipHtml } from "../lib/school-extras";
     import { downloadIcs, googleCalendarUrl, icsCalendar, openDayEvents, type OpenDayEvent } from "../lib/calendar";
     import { track } from "../lib/analytics";
+    import { specializationCounts, specializationDetailsHtml, type SpecializationCount } from "../lib/program-specializations";
 
     /** Schools listed on a program card; the rest are on the Obory page. */
     const SCHOOLS_PER_PROGRAM = 6;
@@ -109,6 +110,8 @@ const metadata = {
       const status = document.getElementById("favorite-status");
       let schools: SchoolSummary[] = [];
       let schoolPrograms: SchoolProgramsById = {};
+      /** Per program code: the schools' specializations with their school counts. */
+      let specializationsByCode = new Map<string, SpecializationCount[]>();
       // Show the stored count immediately, even if the school data fails to load.
       if (favoriteTotal) favoriteTotal.textContent = String(getFavorites().length + getFavoritePrograms().length);
 
@@ -160,6 +163,7 @@ const metadata = {
             <span class="text-xs font-semibold tracking-wide text-primary">${escapeHtml(code)}</span>
             <a href="${programPageUrl(code)}" class="mt-1 text-lg font-semibold leading-snug text-ink hover:text-primary">${escapeHtml(programName(code))}</a>
             <p class="mt-1 text-sm text-muted-foreground">${offering.length ? `Školy, kde ho můžeš studovat: ${offering.length}` : "Žádná škola ho teď nenabízí."}</p>
+            ${specializationDetailsHtml(specializationsByCode.get(code))}
             ${listed ? `<ul class="mt-2 flex-1 space-y-0.5 text-sm">${listed}</ul>` : `<div class="flex-1"></div>`}
             ${more > 0 ? `<p class="mt-1 px-2 text-xs text-muted-foreground">${pluralMoreSchools(more)}</p>` : ""}
             <div class="mt-4 flex items-center justify-between gap-3">
@@ -258,6 +262,7 @@ const metadata = {
         .then(([list, programs]) => {
           schools = list;
           schoolPrograms = programs;
+          specializationsByCode = specializationCounts(programs);
           render();
         })
         .catch(() => {

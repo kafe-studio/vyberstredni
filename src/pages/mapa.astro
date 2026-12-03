@@ -174,6 +174,8 @@ const metadata = {
     const params = new URLSearchParams(window.location.search);
     let selected: string[] = params.getAll("obor");
     let region = params.get("kraj") ?? "";
+    /** Programs whose whole list of specializations is unfolded in the program list. */
+    const expanded = new Set<string>();
     /** Schools picked by name; empty = every school of the area. */
     let pickedSchools: string[] = params.getAll("skola");
     let district = params.get("okres") ?? "";
@@ -339,7 +341,7 @@ const metadata = {
           const byName = !query || normalize(program.name).includes(query) || program.code.includes(query);
           // Specializations: those matching the search, and those already picked.
           const specializations = program.specializations
-            .filter((item) => (query.length >= 3 && normalize(item.name).includes(query)) || selected.includes(keyOf(program.code, item.name)))
+            .filter((item) => expanded.has(program.code) || (query.length >= 3 && normalize(item.name).includes(query)) || selected.includes(keyOf(program.code, item.name)))
             .map((item) => ({ item, count: countIn(item.schoolIds) }))
             .filter(({ item, count }) => count > 0 || selected.includes(keyOf(program.code, item.name)));
           return { program, count: countIn(program.schoolIds), byName, specializations };
@@ -365,7 +367,9 @@ const metadata = {
           <input type="checkbox" class="mt-0.5 size-4 shrink-0" data-code="${escapeHtml(program.code)}"${checked ? " checked" : ""} />
           <span class="min-w-0"><span class="font-semibold">${escapeHtml(program.name)}</span>
           <span class="block text-xs text-muted-foreground">${escapeHtml(program.code)} · ${plural(count, "škola", "školy", "škol")}</span></span>
-        </label>${subRows}</li>`;
+        </label>${program.specializations.length
+          ? `<button type="button" data-expand="${escapeHtml(program.code)}" aria-expanded="${expanded.has(program.code)}" class="ml-8 text-xs font-semibold text-primary hover:underline">${expanded.has(program.code) ? "▾ Skrýt zaměření" : `▸ Zaměření na školách (${program.specializations.length})`}</button>`
+          : ""}${subRows}</li>`;
       }).join("");
     };
 
@@ -468,6 +472,14 @@ const metadata = {
       update();
     };
 
+    programList?.addEventListener("click", (event) => {
+      const button = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-expand]") : null;
+      const code = button?.dataset.expand;
+      if (!code) return;
+      if (expanded.has(code)) expanded.delete(code);
+      else expanded.add(code);
+      renderPrograms();
+    });
     programList?.addEventListener("change", (event) => {
       const box = event.target;
       if (box instanceof HTMLInputElement && box.dataset.code) toggle(box.dataset.code, box.checked);

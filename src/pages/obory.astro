@@ -81,6 +81,26 @@ const metadata = {
                   </span>
                   <span class="program-school-count shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{program.schoolIds.length}</span>
                 </button>
+                {program.specializations.length > 0 && (
+                  <details class="program-specs ml-3">
+                    <summary class="cursor-pointer rounded-lg px-3 py-1 text-xs font-semibold text-primary hover:bg-lilac">🎯 Zaměření na školách ({program.specializations.length})</summary>
+                    <ul class="mb-1 space-y-0.5 border-l-2 border-ink/15 pl-2">
+                      {program.specializations.map((specialization) => (
+                        <li>
+                          <button
+                            type="button"
+                            class="program-spec-option flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1 text-left text-sm hover:bg-lilac"
+                            data-program-index={index}
+                            data-specialization={specialization.name}
+                          >
+                            <span>{specialization.name}</span>
+                            <span class="shrink-0 text-xs text-muted-foreground">{specialization.schoolIds.length}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
               </li>
             ))}
           </ul>
@@ -283,6 +303,7 @@ const metadata = {
       let schoolsLoaded = false;
       let selectedIndex: number | null = null;
       let pendingIndex: number | null = null;
+      let pendingSpecialization: string | undefined;
       let schoolCounts: number[] = programs.map((program) => program.schoolIds.length);
       let map: LeafletMap | null = null;
       let markers: Marker[] = [];
@@ -530,15 +551,18 @@ const metadata = {
         selectProgram(selectedIndex, false);
       });
 
-      const selectProgram = (index: number, scroll: boolean) => {
+      /** `pickedSpecialization`: a name to filter the program's schools by (from the list), or undefined to keep the filter. */
+      const selectProgram = (index: number, scroll: boolean, pickedSpecialization?: string) => {
         if (!schoolsLoaded) {
           pendingIndex = index;
+          pendingSpecialization = pickedSpecialization;
           if (programCount) programCount.textContent = "Načítám školy…";
           return;
         }
         const program = programs[index];
         if (!program || !results || !placeholder || !selectedName || !selectedCount || !schoolList) return;
         if (selectedIndex !== index) selectedSpecialization = null;
+        if (pickedSpecialization !== undefined) selectedSpecialization = pickedSpecialization || null;
         selectedIndex = index;
         const specialization = program.specializations.find((item) => item.name === selectedSpecialization) ?? null;
         const allMatching = schoolsFor(program);
@@ -577,6 +601,11 @@ const metadata = {
 
       programList.addEventListener("click", (event) => {
         const target = event.target;
+        const specializationButton = target instanceof Element ? target.closest<HTMLButtonElement>(".program-spec-option") : null;
+        if (specializationButton) {
+          selectProgram(Number(specializationButton.dataset.programIndex), true, specializationButton.dataset.specialization ?? "");
+          return;
+        }
         const button = target instanceof Element ? target.closest<HTMLButtonElement>(".program-option") : null;
         if (button) selectProgram(Number(button.dataset.programIndex), true);
       });
@@ -613,7 +642,7 @@ const metadata = {
           schoolsLoaded = true;
           updateCounts();
           renderList();
-          if (pendingIndex !== null) selectProgram(pendingIndex, true);
+          if (pendingIndex !== null) selectProgram(pendingIndex, true, pendingSpecialization);
         })
         .catch(() => {
           if (programCount) programCount.textContent = "Seznam škol se nepodařilo načíst. Zkus stránku obnovit.";
