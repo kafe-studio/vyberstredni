@@ -2,6 +2,7 @@
 import { siteConfig } from "../../config/site";
 import { withBase } from "../../lib/urls";
 import Character from "../Character.astro";
+import ContactForm from "../ContactForm.astro";
 
 interface Props {
   /** The banner advertises the quiz; pages like the quiz itself or the admin turn it off. */
@@ -9,6 +10,8 @@ interface Props {
 }
 
 const { showQuizBanner = true } = Astro.props;
+/** The contact page has the same form in its body; the footer one would only repeat it. */
+const showContactForm = !Astro.url.pathname.endsWith("/napiste-nam/");
 ---
 
 <footer class="no-print mt-24">
@@ -29,6 +32,19 @@ const { showQuizBanner = true } = Astro.props;
     </section>
   )}
   <div class="bg-ink text-white">
+    {showContactForm && (
+      <section id="napiste-nam" class="scroll-mt-24 border-b border-white/10" aria-labelledby="footer-contact-form-heading">
+        <div class="mx-auto grid max-w-7xl gap-6 px-6 py-10 lg:grid-cols-[1fr_2fr] lg:px-8">
+          <div>
+            <h2 id="footer-contact-form-heading" class="text-2xl font-extrabold">💬 Napište nám</h2>
+            <p class="mt-2 max-w-sm text-sm leading-relaxed text-white/70">
+              Otázka, nápad, chyba v datech o škole? Napiš nám. Čteme každou zprávu, a když necháš e-mail, odpovíme.
+            </p>
+          </div>
+          <ContactForm variant="footer" />
+        </div>
+      </section>
+    )}
     <div class="mx-auto grid max-w-7xl gap-10 px-6 py-12 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-8">
       <div>
         <p class="font-hand text-4xl font-bold leading-none">vyber<span class="text-[#ff8f86]">střední</span></p>

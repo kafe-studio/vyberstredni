@@ -1,0 +1,123 @@
+---
+import { siteConfig } from "../config/site";
+import { withBase } from "../lib/urls";
+import { CONTACT_LIMITS } from "../lib/contact-input";
+
+interface Props {
+  /** "page" on the light /napiste-nam/ page, "footer" on the dark site footer. */
+  variant?: "page" | "footer";
+}
+
+const { variant = "page" } = Astro.props;
+const dark = variant === "footer";
+const field = dark
+  ? "w-full rounded-[6px] border-2 border-white/25 bg-white/10 px-3 py-2 text-white placeholder:text-white/40 focus:border-sun focus:outline-none"
+  : "w-full rounded-[6px] border-2 border-ink/60 bg-card px-3 py-2.5 text-foreground";
+const label = dark ? "mb-1 block text-xs font-semibold text-white/80" : "mb-1 block text-sm font-semibold";
+const hint = dark ? "font-normal text-white/50" : "font-normal text-muted-foreground";
+---
+
+<div class="contact-box">
+  <form class="contact-form space-y-3" novalidate data-variant={variant}>
+    <div class:list={["grid gap-3", dark && "sm:grid-cols-2"]}>
+      <label class="block">
+        <span class={label}>Jméno <span class={hint}>(nepovinné)</span></span>
+        <input name="name" type="text" maxlength={CONTACT_LIMITS.name} autocomplete="name" class={field} />
+      </label>
+      <label class="block">
+        <span class={label}>E-mail <span class={hint}>(abychom ti mohli odpovědět)</span></span>
+        <input name="email" type="email" maxlength={CONTACT_LIMITS.email} autocomplete="email" inputmode="email" class={field} />
+      </label>
+    </div>
+    <label class="block">
+      <span class={label}>Zpráva</span>
+      <textarea name="message" required rows={dark ? 3 : 7} minlength={CONTACT_LIMITS.minMessage} maxlength={CONTACT_LIMITS.message} class={field}></textarea>
+    </label>
+    <!-- Hidden from people; bots fill it in. -->
+    <label class="hidden" aria-hidden="true">
+      Web <input name="website" type="text" tabindex="-1" autocomplete="off" />
+    </label>
+    <p class:list={["text-xs leading-5", dark ? "text-white/50" : "text-muted-foreground"]}>
+      Zprávu a e-mail použijeme jen k odpovědi, smažeme je nejpozději po 2 letech.
+      Více v <a class:list={["underline", dark ? "hover:text-white" : "text-primary"]} href={withBase(siteConfig.privacyLink.href)}>ochraně osobních údajů</a>.
+    </p>
+    <div class="flex flex-wrap items-center gap-3">
+      <button type="submit" class:list={["contact-submit", dark ? "btn-primary px-5 py-2 text-sm" : "btn-primary px-6 py-3"]}>Odeslat zprávu</button>
+      <p class:list={["contact-status text-sm font-semibold", dark && "text-white"]} role="status" aria-live="polite"></p>
+    </div>
+  </form>
+  <div class:list={["contact-done rounded-[3px] p-5", dark ? "bg-white/10 text-white" : "bg-mint/50 text-ink"]} hidden>
+    <p class="text-lg font-extrabold">✓ Díky, zprávu máme.</p>
+    <p class="mt-1 text-sm">Pokud jsi nechal(a) e-mail, ozveme se. <button type="button" class="contact-again font-semibold underline">Napsat další zprávu</button></p>
+  </div>
+</div>
+
+<script>
+  import { withBase } from "../lib/urls";
+  import { track } from "../lib/analytics";
+
+  /** Wires every contact form on the page (the footer one and, on /napiste-nam/, the page one). */
+  const setUpContactForms = () => {
+    document.querySelectorAll<HTMLElement>(".contact-box").forEach((box) => {
+      const form = box.querySelector(".contact-form");
+      if (!(form instanceof HTMLFormElement) || form.dataset.ready) return;
+      form.dataset.ready = "1";
+      const status = box.querySelector(".contact-status");
+      const submit = box.querySelector(".contact-submit");
+      const done = box.querySelector<HTMLElement>(".contact-done");
+      const say = (text: string, error = false) => {
+        if (!status) return;
+        status.textContent = text;
+        status.classList.toggle(form.dataset.variant === "footer" ? "text-sun" : "text-primary", error);
+      };
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const data = new FormData(form);
+        const value = (name: string) => String(data.get(name) ?? "").trim();
+        if (value("message").length < 5) {
+          say("Napiš prosím zprávu.", true);
+          return;
+        }
+        if (submit instanceof HTMLButtonElement) submit.disabled = true;
+        say("Odesílám…");
+        // The page the message was written on helps to understand it ("chyba na stránce školy …").
+        const onContactPage = window.location.pathname.endsWith("/napiste-nam/");
+        const referrer = document.referrer && URL.canParse(document.referrer) ? new URL(document.referrer) : null;
+        const page = onContactPage
+          ? (referrer && referrer.host === window.location.host ? referrer.pathname : "")
+          : window.location.pathname;
+        fetch(withBase("/api/contact/"), {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ name: value("name"), email: value("email"), message: value("message"), website: value("website"), page }),
+        })
+          .then(async (response) => {
+            const parsed: unknown = await response.json().catch(() => null);
+            const result = typeof parsed === "object" && parsed !== null ? { ...parsed } : {};
+            const ok = "ok" in result && result.ok === true;
+            const error = "error" in result && typeof result.error === "string" ? result.error : null;
+            if (!response.ok || !ok) {
+              say(error ?? "Zprávu se nepodařilo odeslat. Zkus to prosím znovu.", true);
+              return;
+            }
+            track("contact_sent", { withEmail: Boolean(value("email")), where: form.dataset.variant ?? "" });
+            form.reset();
+            form.hidden = true;
+            if (done) done.hidden = false;
+            say("");
+          })
+          .catch(() => say("Zprávu se nepodařilo odeslat. Zkontroluj připojení a zkus to znovu.", true))
+          .finally(() => {
+            if (submit instanceof HTMLButtonElement) submit.disabled = false;
+          });
+      });
+      box.querySelector(".contact-again")?.addEventListener("click", () => {
+        form.hidden = false;
+        if (done) done.hidden = true;
+      });
+    });
+  };
+
+  document.addEventListener("astro:page-load", setUpContactForms);
+</script>
