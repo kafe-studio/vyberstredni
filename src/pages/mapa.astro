@@ -57,7 +57,7 @@ const metadata = {
               </select>
             </label>
             <label class="block text-sm">
-              <span class="mb-1 block font-semibold">Okres</span>
+              <span class="mb-1 block font-semibold">Okres / část Prahy</span>
               <select id="map-district" class="w-full rounded-[6px] border-2 border-ink/60 bg-card px-2 py-2">
                 <option value="">Všechny okresy</option>
               </select>
@@ -230,7 +230,12 @@ const metadata = {
       summary.textContent = "Mapu se nepodařilo načíst.";
     }
 
-    const inArea = (school: SchoolSummary) => (!region || school.region === region) && (!district || school.district === district);
+    /**
+     * The second filter level: the district, but Prague is a single district, so there it is the part of the city
+     * the register gives as the school's town ("Praha 1" … "Praha 10").
+     */
+    const subAreaOf = (school: SchoolSummary) => (school.region === "Praha" && /^Praha \d+$/.test(school.town) ? school.town : school.district);
+    const inArea = (school: SchoolSummary) => (!region || school.region === region) && (!district || subAreaOf(school) === district);
 
     const syncUrl = () => {
       const next = new URLSearchParams();
@@ -243,11 +248,11 @@ const metadata = {
 
     const fillDistricts = () => {
       if (!(districtSelect instanceof HTMLSelectElement)) return;
-      const names = [...new Set(schools.filter((school) => !region || school.region === region).map((school) => school.district))]
+      const names = [...new Set(schools.filter((school) => !region || school.region === region).map(subAreaOf))]
         .filter(Boolean)
-        .sort((left, right) => left.localeCompare(right, "cs"));
+        .sort((left, right) => left.localeCompare(right, "cs", { numeric: true }));
       if (district && !names.includes(district)) district = "";
-      districtSelect.replaceChildren(new Option("Všechny okresy", ""), ...names.map((name) => new Option(name, name)));
+      districtSelect.replaceChildren(new Option(region === "Praha" ? "Celá Praha" : "Všechny okresy", ""), ...names.map((name) => new Option(name, name)));
       districtSelect.value = district;
     };
 
@@ -324,7 +329,7 @@ const metadata = {
           return `<li class="flex items-start gap-1.5"><span class="mt-1 size-2.5 shrink-0 rounded-full" style="background:${colorOf(key)}"></span><span>${escapeHtml(programs.get(code)?.name ?? code)}${own.length ? `<span class="block text-muted-foreground">🎯 ${escapeHtml(own.join(", "))}</span>` : ""}</span></li>`;
         }).join("");
         const popup = `<a href="${href}" class="block font-bold leading-snug text-ink! hover:text-primary!">${escapeHtml(school.name)}</a>
-          <span class="mt-1 block text-xs text-muted-foreground">${escapeHtml(school.town)} · okres ${escapeHtml(school.district)}</span>
+          <span class="mt-1 block text-xs text-muted-foreground">${escapeHtml(school.town)}${school.region === "Praha" ? "" : ` · okres ${escapeHtml(school.district)}`}</span>
           ${programLines ? `<ul class="mt-2 space-y-0.5 text-xs">${programLines}</ul>` : ""}
           <a href="${href}" class="mt-2 inline-block rounded-full border border-ink/40 bg-sun px-3 py-1 text-xs font-bold text-ink! no-underline! hover:bg-primary hover:text-white!">Detail školy →</a>`;
         const icon = pinIcon(color, taught.length, selected.length > 0);
@@ -333,7 +338,7 @@ const metadata = {
           .bindPopup(popup, { maxWidth: 250, autoPanPadding: [56, 40] }).addTo(map));
       }
       if (summary) {
-        const where = district ? `okres ${district}` : region || "celé Česko";
+        const where = district ? (district.startsWith("Praha") ? district : `okres ${district}`) : region || "celé Česko";
         summary.textContent = selected.length
           ? `${plural(shown.length, "škola", "školy", "škol")} s vybranými obory · ${where}`
           : `${plural(shown.length, "škola", "školy", "škol")} · ${where}. Vyber obory a obarvíme školy, kde se učí.`;
