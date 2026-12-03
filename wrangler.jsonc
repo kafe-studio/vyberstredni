@@ -30,6 +30,20 @@
       "namespace_id": "4202",
       // Visit statistics: at most 120 events per minute per IP, so a script cannot flood the database.
       "simple": { "limit": 120, "period": 60 }
+    },
+    {
+      "name": "CONTACT_RATE_LIMITER",
+      "namespace_id": "4203",
+      // "Napište nám" form: at most 5 messages per minute per IP (the period can only be 10 or 60 seconds).
+      "simple": { "limit": 5, "period": 60 }
+    }
+  ],
+  // Notifications about "Napište nám" messages. Restricted to the operator's own (Email Routing verified) address,
+  // so the form can never send mail anywhere else.
+  "send_email": [
+    {
+      "name": "CONTACT_EMAIL",
+      "destination_address": "kacirek.jiri@gmail.com"
     }
   ],
   "d1_databases": [

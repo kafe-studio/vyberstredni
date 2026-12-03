@@ -30,6 +30,8 @@ export const EVENT_TYPES = [
   "shared_open",
   // Open days added to a calendar (Google link or .ics download) from a school page or the favourites.
   "calendar",
+  // A message sent through "Napište nám" (only whether it had an e-mail, never its content).
+  "contact_sent",
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 

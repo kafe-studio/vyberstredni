@@ -1,0 +1,114 @@
+---
+export const prerender = true;
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { withBase } from "../../lib/urls";
+
+const metadata = {
+  title: "Zprávy z webu",
+  description: "Zprávy z formuláře Napište nám.",
+};
+---
+
+<BaseLayout {metadata} showQuizBanner={false}>
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <section class="px-4 pb-24 pt-24 sm:px-6">
+    <div class="mx-auto max-w-4xl">
+      <a href={withBase("/admin/")} class="text-sm font-semibold text-primary hover:underline">← Administrace</a>
+      <h1 class="mt-2 text-3xl font-extrabold md:text-4xl">Zprávy z webu</h1>
+      <p class="mt-1 text-sm text-muted-foreground">
+        Zprávy z formuláře „Napište nám“, nejnovější nahoře. Každá zároveň přišla e-mailem; na e-mail odpovíš rovnou
+        tlačítkem Odpovědět. Zprávy se po dvou letech mažou samy.
+      </p>
+
+      <p id="messages-login" class="mt-8 hidden rounded-[3px] bg-card p-6 shadow-paper">
+        Pro zobrazení se nejdřív <a class="font-bold text-primary underline" href={withBase("/admin/")}>přihlas do administrace</a>.
+      </p>
+
+      <div id="messages-body" class="mt-6 hidden">
+        <div class="flex flex-wrap items-center gap-3">
+          <p id="messages-count" class="rounded-[3px] bg-card px-4 py-2 text-sm font-bold shadow-paper"></p>
+          <button id="messages-refresh" type="button" class="btn-outline px-4 py-2 text-sm">Obnovit</button>
+          <p id="messages-status" class="text-sm text-muted-foreground" aria-live="polite"></p>
+        </div>
+        <ul id="messages-list" class="mt-4 space-y-3"></ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { withBase } from "../../lib/urls";
+  import { escapeHtml } from "../../lib/school-data";
+
+  type Row = { id: number; ts: number; name: string; email: string | null; message: string; page: string; emailed: number };
+
+  document.addEventListener("astro:page-load", () => {
+    const body = document.getElementById("messages-body");
+    if (!body) return;
+    const login = document.getElementById("messages-login");
+    const list = document.getElementById("messages-list");
+    const count = document.getElementById("messages-count");
+    const status = document.getElementById("messages-status");
+    const endpoint = withBase("/api/admin/messages/");
+
+    const render = (rows: Row[]) => {
+      if (count) count.textContent = `Zpráv: ${rows.length}`;
+      if (!list) return;
+      list.innerHTML = rows.length
+        ? rows.map((row) => {
+          const reply = row.email
+            ? `<a class="font-semibold text-primary underline" href="mailto:${encodeURIComponent(row.email)}?subject=${encodeURIComponent("Re: Vyber střední")}">${escapeHtml(row.email)}</a>`
+            : `<span class="text-muted-foreground">bez e-mailu</span>`;
+          return `<li class="rounded-[3px] bg-card p-4 shadow-paper">
+            <div class="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+              <p><span class="font-bold">${escapeHtml(row.name || "Bez jména")}</span> · ${reply}</p>
+              <p class="text-xs text-muted-foreground">${escapeHtml(new Date(row.ts).toLocaleString("cs-CZ"))}${row.emailed ? "" : " · ⚠️ e-mail neodešel"}</p>
+            </div>
+            <p class="mt-2 whitespace-pre-wrap text-sm leading-6">${escapeHtml(row.message)}</p>
+            <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+              <span>${row.page ? `Odesláno ze stránky ${escapeHtml(row.page)}` : ""}</span>
+              <button type="button" data-delete="${row.id}" class="rounded-[3px] border border-border px-3 py-1 font-semibold text-ink hover:bg-pink">Smazat</button>
+            </div>
+          </li>`;
+        }).join("")
+        : `<li class="rounded-[3px] bg-card p-6 text-center text-sm text-muted-foreground shadow-paper">Zatím žádné zprávy.</li>`;
+    };
+
+    const load = async () => {
+      if (status) status.textContent = "Načítám…";
+      try {
+        const response = await fetch(endpoint, { credentials: "same-origin" });
+        if (response.status === 401) {
+          body.classList.add("hidden");
+          login?.classList.remove("hidden");
+          if (status) status.textContent = "";
+          return;
+        }
+        if (!response.ok) throw new Error(String(response.status));
+        const data: { rows: Row[] } = await response.json();
+        login?.classList.add("hidden");
+        body.classList.remove("hidden");
+        render(data.rows);
+        if (status) status.textContent = `Aktualizováno ${new Date().toLocaleTimeString("cs-CZ")}`;
+      } catch {
+        body.classList.remove("hidden");
+        if (status) status.textContent = "Zprávy se nepodařilo načíst. Zkus to znovu.";
+      }
+    };
+
+    list?.addEventListener("click", (event) => {
+      const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("[data-delete]") : null;
+      if (!button || !window.confirm("Opravdu zprávu smazat?")) return;
+      button.disabled = true;
+      void fetch(`${endpoint}?id=${encodeURIComponent(button.dataset.delete ?? "")}`, { method: "DELETE", credentials: "same-origin" })
+        .then((response) => (response.ok ? load() : Promise.reject(new Error(String(response.status)))))
+        .catch(() => {
+          button.disabled = false;
+          if (status) status.textContent = "Smazání se nepovedlo.";
+        });
+    });
+    document.getElementById("messages-refresh")?.addEventListener("click", () => void load());
+    void load();
+  });
+</script>

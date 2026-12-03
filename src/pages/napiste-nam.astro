@@ -1,0 +1,124 @@
+---
+export const prerender = true;
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteConfig } from "../config/site";
+import { withBase } from "../lib/urls";
+import { CONTACT_LIMITS } from "../lib/contact-input";
+
+const metadata = {
+  title: "Napište nám",
+  description: "Máš otázku, nápad nebo jsi našel/našla chybu? Napiš nám, čteme každou zprávu.",
+};
+---
+
+<BaseLayout {metadata} showQuizBanner={false}>
+  <section class="px-6 pb-20 pt-28">
+    <div class="track-card mx-auto max-w-2xl p-6 sm:p-10">
+      <h1 class="text-4xl font-extrabold">Napište nám</h1>
+      <p class="mt-3 text-muted-foreground">
+        Otázka, nápad, chyba v datech o škole? Napiš nám. Čteme každou zprávu, a když necháš e-mail, odpovíme.
+      </p>
+
+      <form id="contact-form" class="mt-6 space-y-4" novalidate>
+        <label class="block">
+          <span class="mb-1 block text-sm font-semibold">Jméno <span class="font-normal text-muted-foreground">(nepovinné)</span></span>
+          <input name="name" type="text" maxlength={CONTACT_LIMITS.name} autocomplete="name"
+            class="w-full rounded-[6px] border-2 border-ink/60 bg-card px-3 py-2.5 text-foreground" />
+        </label>
+        <label class="block">
+          <span class="mb-1 block text-sm font-semibold">E-mail <span class="font-normal text-muted-foreground">(abychom ti mohli odpovědět)</span></span>
+          <input name="email" type="email" maxlength={CONTACT_LIMITS.email} autocomplete="email" inputmode="email"
+            class="w-full rounded-[6px] border-2 border-ink/60 bg-card px-3 py-2.5 text-foreground" />
+        </label>
+        <label class="block">
+          <span class="mb-1 block text-sm font-semibold">Zpráva</span>
+          <textarea name="message" required rows="7" minlength={CONTACT_LIMITS.minMessage} maxlength={CONTACT_LIMITS.message}
+            class="w-full rounded-[6px] border-2 border-ink/60 bg-card px-3 py-2.5 text-foreground"></textarea>
+        </label>
+        <!-- Hidden from people; bots fill it in. -->
+        <label class="hidden" aria-hidden="true">
+          Web <input name="website" type="text" tabindex="-1" autocomplete="off" />
+        </label>
+        <p class="text-xs leading-5 text-muted-foreground">
+          Zprávu a e-mail použijeme jen k odpovědi, smažeme je nejpozději po 2 letech.
+          Více v <a class="text-primary underline" href={withBase(siteConfig.privacyLink.href)}>ochraně osobních údajů</a>.
+        </p>
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="contact-submit" type="submit" class="btn-primary px-6 py-3">Odeslat zprávu</button>
+          <p id="contact-status" class="text-sm font-semibold" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+
+      <div id="contact-done" class="mt-6 rounded-[3px] bg-mint/50 p-5 text-ink" hidden>
+        <p class="text-lg font-extrabold">✓ Díky, zprávu máme.</p>
+        <p class="mt-1 text-sm">Pokud jsi nechal(a) e-mail, ozveme se. <button id="contact-again" type="button" class="font-semibold underline">Napsat další zprávu</button></p>
+      </div>
+
+      <p class="mt-8 text-sm text-muted-foreground">
+        Raději e-mailem? <a class="text-primary underline" href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { withBase } from "../lib/urls";
+  import { track } from "../lib/analytics";
+
+  document.addEventListener("astro:page-load", () => {
+    const form = document.getElementById("contact-form");
+    if (!(form instanceof HTMLFormElement)) return;
+    const status = document.getElementById("contact-status");
+    const submit = document.getElementById("contact-submit");
+    const done = document.getElementById("contact-done");
+    const say = (text: string, error = false) => {
+      if (!status) return;
+      status.textContent = text;
+      status.classList.toggle("text-primary", error);
+    };
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const value = (name: string) => String(data.get(name) ?? "").trim();
+      if (value("message").length < 5) {
+        say("Napiš prosím zprávu.", true);
+        return;
+      }
+      if (submit instanceof HTMLButtonElement) submit.disabled = true;
+      say("Odesílám…");
+      // Where the visitor came from helps to understand the message ("chyba na stránce školy …").
+      const page = document.referrer && new URL(document.referrer).host === window.location.host
+        ? new URL(document.referrer).pathname
+        : "";
+      fetch(withBase("/api/contact/"), {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name: value("name"), email: value("email"), message: value("message"), website: value("website"), page }),
+      })
+        .then(async (response) => {
+          const parsed: unknown = await response.json().catch(() => null);
+          const result = typeof parsed === "object" && parsed !== null ? { ...parsed } : {};
+          const ok = "ok" in result && result.ok === true;
+          const error = "error" in result && typeof result.error === "string" ? result.error : null;
+          if (!response.ok || !ok) {
+            say(error ?? "Zprávu se nepodařilo odeslat. Zkus to prosím znovu.", true);
+            return;
+          }
+          track("contact_sent", { withEmail: Boolean(value("email")) });
+          form.reset();
+          form.hidden = true;
+          if (done) done.hidden = false;
+          say("");
+        })
+        .catch(() => say("Zprávu se nepodařilo odeslat. Zkontroluj připojení a zkus to znovu.", true))
+        .finally(() => {
+          if (submit instanceof HTMLButtonElement) submit.disabled = false;
+        });
+    });
+    document.getElementById("contact-again")?.addEventListener("click", () => {
+      form.hidden = false;
+      if (done) done.hidden = true;
+    });
+  });
+</script>

@@ -60,6 +60,7 @@ const { showQuizBanner = true } = Astro.props;
           <li>
             <a href={siteConfig.operator.url} target="_blank" rel="noopener" class="text-sun hover:underline">{siteConfig.operator.name}</a>
           </li>
+          <li><a href={withBase("/napiste-nam/")} class="font-semibold text-sun hover:underline">💬 Napište nám</a></li>
           <li><a href={`mailto:${siteConfig.email}`} class="text-white/80 hover:text-white hover:underline">✉️ {siteConfig.email}</a></li>
           <li><a href={`tel:${siteConfig.phone.replace(/\s+/g, "")}`} class="text-white/80 hover:text-white hover:underline">📞 {siteConfig.phone}</a></li>
           <li class="pt-1">
