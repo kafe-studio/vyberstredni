@@ -127,17 +127,26 @@ const metadata = {
     };
     type PinMarker = {
       addTo: (...args: [LeafletMap]) => PinMarker;
-      bindPopup: (...args: [string, { maxWidth?: number; autoPanPadding?: [number, number] }?]) => PinMarker;
+      bindPopup: (...args: [() => string, { maxWidth?: number; autoPanPadding?: [number, number] }?]) => PinMarker;
       remove(): PinMarker;
     };
-    type DivIcon = { readonly divIcon: true };
-    type DivIconOptions = { html: string; className: string; iconSize: LatLng; iconAnchor: LatLng; popupAnchor: LatLng };
-    type MarkerOptions = { icon: DivIcon; title: string; riseOnHover: boolean; zIndexOffset: number };
+    type Point = { x: number; y: number; add: (...args: [LatLng]) => Point; subtract: (...args: [LatLng]) => Point };
+    type Renderer = { readonly renderer: true };
+    type PinOptions = { radius: number; color: string; count: number; large: boolean; renderer: Renderer };
+    /** The Leaflet internals a canvas pin uses (see CircleMarker in leaflet-src.js 1.9.4). */
+    type PinInternals = {
+      _point: Point;
+      _pxBounds: unknown;
+      _renderer: { _drawing: boolean; _ctx: CanvasRenderingContext2D };
+      options: PinOptions;
+      _empty(): boolean;
+    };
     type Leaflet = {
       map: (...args: [HTMLElement, { zoomControl: boolean; preferCanvas: boolean; scrollWheelZoom: boolean }]) => LeafletMap;
       tileLayer: (...args: [string, { attribution: string; maxZoom: number }]) => { addTo: (...args: [LeafletMap]) => void };
-      divIcon: (...args: [DivIconOptions]) => DivIcon;
-      marker: (...args: [LatLng, MarkerOptions]) => PinMarker;
+      canvas: (...args: [{ padding: number; tolerance: number }]) => Renderer;
+      bounds: (...args: [Point, Point]) => unknown;
+      CircleMarker: { extend: (...args: [ThisType<PinInternals> & Record<string, unknown>]) => new (...args: [LatLng, PinOptions]) => PinMarker };
     };
     /* eslint-enable no-unused-vars */
     type WindowWithLeaflet = Window & { L?: Leaflet };
@@ -214,25 +223,62 @@ const metadata = {
     /**
      * A map pin (teardrop with a white rim and a shadow) in the program's colour; the head shows how many of the
      * selected programs the school teaches when it is more than one. Grey and smaller before any program is picked.
+     *
+     * All pins are drawn into one canvas: as 1 400 separate elements they took seconds to create and every zoom
+     * moved each of them, which froze the map on phones.
      */
-    const pinIcons = new Map<string, DivIcon>();
-    const pinIcon = (color: string, count: number, large: boolean) => {
-      const key = `${color}|${count}|${large}`;
-      const cached = pinIcons.get(key);
-      if (cached || !leaflet) return cached;
-      const [width, height] = large ? [30, 42] : [20, 28];
-      const head = count > 1
-        ? `<text x="14" y="18.5" text-anchor="middle" font-size="12" font-weight="800" font-family="Nunito, sans-serif" fill="${color}">${count}</text>`
-        : "";
-      const html = `<svg width="${width}" height="${height}" viewBox="0 0 28 40" aria-hidden="true" style="display:block;overflow:visible;filter:drop-shadow(0 2px 2px rgb(0 0 0 / .45))">
-        <path d="M14 1.5C7.1 1.5 1.5 7 1.5 13.9c0 9.3 12.5 24.6 12.5 24.6s12.5-15.3 12.5-24.6C26.5 7 20.9 1.5 14 1.5z" fill="${color}" stroke="#fff" stroke-width="2.5"/>
-        <circle cx="14" cy="14" r="${count > 1 ? 7.5 : 5}" fill="#fff"/>${head}</svg>`;
-      const icon = leaflet.divIcon({ html, className: "map-pin", iconSize: [width, height], iconAnchor: [width / 2, height], popupAnchor: [0, -height + 4] });
-      pinIcons.set(key, icon);
-      return icon;
-    };
+    const PIN_PATH = typeof Path2D === "function"
+      ? new Path2D("M14 1.5C7.1 1.5 1.5 7 1.5 13.9c0 9.3 12.5 24.6 12.5 24.6s12.5-15.3 12.5-24.6C26.5 7 20.9 1.5 14 1.5z")
+      : null;
+    const pinSize = (large: boolean): LatLng => (large ? [30, 42] : [20, 28]);
+    const CanvasPin = leaflet && PIN_PATH ? leaflet.CircleMarker.extend({
+      // The pin's tip sits on the school; its box (for redraws and clicks) is above the point.
+      _updateBounds() {
+        if (!leaflet) return;
+        const [width, height] = pinSize(this.options.large);
+        this._pxBounds = leaflet.bounds(this._point.subtract([width / 2 + 2, height + 4]), this._point.add([width / 2 + 2, 2]));
+      },
+      _updatePath() {
+        const renderer = this._renderer;
+        if (!renderer._drawing || this._empty() || !PIN_PATH) return;
+        const context = renderer._ctx;
+        const [width, height] = pinSize(this.options.large);
+        const { color, count } = this.options;
+        context.save();
+        context.globalAlpha = 1;
+        context.translate(this._point.x - width / 2, this._point.y - height);
+        context.scale(width / 28, height / 40);
+        context.shadowColor = "rgb(0 0 0 / 0.45)";
+        context.shadowBlur = 3;
+        context.shadowOffsetY = 2;
+        context.fillStyle = color;
+        context.fill(PIN_PATH);
+        context.shadowColor = "transparent";
+        context.lineWidth = 2.5;
+        context.strokeStyle = "#fff";
+        context.stroke(PIN_PATH);
+        context.beginPath();
+        context.arc(14, 14, count > 1 ? 7.5 : 5, 0, Math.PI * 2);
+        context.fillStyle = "#fff";
+        context.fill();
+        if (count > 1) {
+          context.fillStyle = color;
+          context.font = "800 12px Nunito, sans-serif";
+          context.textAlign = "center";
+          context.fillText(String(count), 14, 18.5);
+        }
+        context.restore();
+      },
+      _containsPoint(point: Point) {
+        const [width, height] = pinSize(this.options.large);
+        const dx = point.x - this._point.x;
+        const dy = point.y - this._point.y;
+        return Math.abs(dx) <= width / 2 + 2 && dy <= 2 && dy >= -height - 2;
+      },
+    }) : null;
 
-    const map = mapElement && leaflet ? leaflet.map(mapElement, { zoomControl: true, preferCanvas: false, scrollWheelZoom: true }) : null;
+    const map = mapElement && leaflet ? leaflet.map(mapElement, { zoomControl: true, preferCanvas: true, scrollWheelZoom: true }) : null;
+    const pinRenderer = leaflet ? leaflet.canvas({ padding: 0.5, tolerance: 0 }) : null;
     if (map && leaflet) {
       leaflet.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -324,7 +370,7 @@ const metadata = {
     };
 
     const renderMap = () => {
-      if (!map || !leaflet || !schoolsLoaded) return;
+      if (!map || !leaflet || !schoolsLoaded || !CanvasPin || !pinRenderer) return;
       markers.forEach((marker) => marker.remove());
       markers = [];
       const area = schools.filter(inArea);
@@ -332,12 +378,17 @@ const metadata = {
         ? area.filter((school) => selected.some((key) => teaches(school.id, key)))
         : area;
       const points: LatLng[] = [];
-      for (const school of shown) {
+      // Schools teaching more of the selected programs are drawn last, so their pins stay on top.
+      const pins = shown
+        .filter((school) => school.latitude !== null && school.longitude !== null)
+        .map((school) => ({ school, taught: selected.filter((key) => teaches(school.id, key)) }))
+        .sort((left, right) => left.taught.length - right.taught.length);
+      for (const { school, taught } of pins) {
         if (school.latitude === null || school.longitude === null) continue;
         const point: LatLng = [school.latitude, school.longitude];
         points.push(point);
-        const taught = selected.filter((key) => teaches(school.id, key));
         const color = taught[0] ? colorOf(taught[0]) : "#64748b";
+        const popupHtml = () => {
         const href = withBase(`/skoly/${encodeURIComponent(school.id)}/`);
         const lines = taught.length ? taught : pickedSchools.length ? [...(codesBySchool.get(school.id) ?? [])]
           .sort((left, right) => (programs.get(left)?.name ?? left).localeCompare(programs.get(right)?.name ?? right, "cs")) : [];
@@ -347,14 +398,14 @@ const metadata = {
           const dot = selected.includes(key) ? colorOf(key) : "#64748b";
           return `<li class="flex items-start gap-1.5"><span class="mt-1 size-2.5 shrink-0 rounded-full" style="background:${dot}"></span><span>${escapeHtml(programs.get(code)?.name ?? code)}${own.length ? `<span class="block text-muted-foreground">🎯 ${escapeHtml(own.join(", "))}</span>` : ""}</span></li>`;
         }).join("");
-        const popup = `<a href="${href}" class="block font-bold leading-snug text-ink! hover:text-primary!">${escapeHtml(school.name)}</a>
+        return `<a href="${href}" class="block font-bold leading-snug text-ink! hover:text-primary!">${escapeHtml(school.name)}</a>
           <span class="mt-1 block text-xs text-muted-foreground">${escapeHtml(school.town)}${school.region === "Praha" ? "" : ` · okres ${escapeHtml(school.district)}`}</span>
           ${programLines ? `<ul class="mt-2 space-y-0.5 text-xs">${programLines}</ul>` : ""}
           <a href="${href}" class="mt-2 inline-block rounded-full border border-ink/40 bg-sun px-3 py-1 text-xs font-bold text-ink! no-underline! hover:bg-primary hover:text-white!">Detail školy →</a>`;
-        const icon = pinIcon(color, taught.length, selected.length > 0);
-        if (!icon) continue;
-        markers.push(leaflet.marker(point, { icon, title: school.name, riseOnHover: true, zIndexOffset: taught.length * 100 })
-          .bindPopup(popup, { maxWidth: 250, autoPanPadding: [56, 40] }).addTo(map));
+        };
+        // The popup is built on click, not for all schools up front.
+        markers.push(new CanvasPin(point, { radius: 20, color, count: taught.length, large: selected.length > 0, renderer: pinRenderer })
+          .bindPopup(popupHtml, { maxWidth: 250, autoPanPadding: [56, 40] }).addTo(map));
       }
       if (summary && pickedSchools.length) {
         summary.textContent = selected.length
