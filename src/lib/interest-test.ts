@@ -1,5 +1,6 @@
 import { distanceKm, type CatalogProgram, type SchoolProgramsById, type SchoolSummary } from "./school-data";
 import { isPlacementInstitution, type SupportType } from "./special-needs";
+import { specializationCategories } from "./specialization-interests";
 
 export const CATEGORIES = [
   "digital",
@@ -238,6 +239,33 @@ const recommendable = (code: string, allowSupportLevels: boolean) => {
   return allowSupportLevels || !SUPPORT_ONLY_LEVELS.has(level);
 };
 
+type ProgramVariant = { categories: Category[]; score: number; specialization: string | null };
+
+/**
+ * A program at one school, judged by its best variant: the program itself, or the program with one of the school's
+ * specializations (an Obchodní akademie with "Informatika" also serves "Počítače a IT"). One specialization at a
+ * time: a school does not fit better just for listing many of them. The main interest wins over a higher score.
+ */
+export const bestProgramVariant = (
+  base: readonly Category[],
+  specializations: readonly string[] | undefined,
+  totals: Record<Category, number>,
+  mainInterest: Category | null = null,
+): ProgramVariant => {
+  const scoreOf = (categories: readonly Category[]) => categories.reduce((sum, category) => sum + totals[category], 0);
+  const servesMain = (categories: readonly Category[]) => mainInterest !== null && categories.includes(mainInterest);
+  let best: ProgramVariant = { categories: [...base], score: scoreOf(base), specialization: null };
+  for (const name of specializations ?? []) {
+    const added = specializationCategories(name).filter((category) => !base.includes(category));
+    if (added.length === 0) continue;
+    const categories = [...base, ...added];
+    const score = scoreOf(categories);
+    const better = Number(servesMain(categories)) - Number(servesMain(best.categories)) || score - best.score;
+    if (better > 0) best = { categories, score, specialization: name };
+  }
+  return best;
+};
+
 /**
  * How well a school fits the quiz answers: the best score among programs a 9th grader can enter.
  * Used to sort the catalog; the quiz itself uses rankSchools with its track and support rules.
@@ -249,7 +277,7 @@ export const schoolInterestScore = (schoolName: string, programs: readonly Catal
     if (program.isPhasingOut || !recommendable(program.code, false)) continue;
     const base = programCategories(program);
     const categories = programLevel(program.code) === "K" ? [...new Set([...base, ...profile])] : base;
-    best = Math.max(best, categories.reduce((sum, category) => sum + totals[category], 0));
+    best = Math.max(best, bestProgramVariant(categories, program.specializations, totals).score);
   }
   return best;
 };
@@ -300,7 +328,13 @@ const uniqueByName = <T extends { name: string }>(programs: readonly T[]) => {
 };
 
 export type HomeLocation = { label: string; latitude: number; longitude: number };
-export type MatchedProgram = CatalogProgram & { score: number; categories: Category[]; matchesMain: boolean };
+export type MatchedProgram = CatalogProgram & {
+  score: number;
+  categories: Category[];
+  matchesMain: boolean;
+  /** The school's specialization that makes the program fit better than its name alone, if any. */
+  specialization: string | null;
+};
 export type Recommendation = SchoolSummary & {
   score: number;
   /** The school (or, for SVP, the program level) fits the special support the student asked for. */
@@ -322,6 +356,8 @@ export type RecommendedProgram = {
   matchesMain: boolean;
   /** How many of the recommended schools list it. */
   schools: number;
+  /** Specializations that made it fit at some of those schools ("Informatika" for an Obchodní akademie). */
+  specializations: string[];
 };
 
 /**
@@ -341,10 +377,12 @@ export const recommendedPrograms = (schools: readonly Recommendation[], limit = 
           score: program.score,
           matchesMain: program.matchesMain,
           schools: 1,
+          specializations: program.specialization ? [program.specialization] : [],
         });
         continue;
       }
       known.schools += 1;
+      if (program.specialization && !known.specializations.includes(program.specialization)) known.specializations.push(program.specialization);
       known.matchesMain ||= program.matchesMain;
       if (program.score > known.score) {
         known.score = program.score;
@@ -408,13 +446,14 @@ export const rankSchools = ({
       const current = (programsById[school.id] ?? []).filter((program) => !program.isPhasingOut);
 
       const toMatched = (program: CatalogProgram): MatchedProgram => {
-        const categories = categoriesOf(program);
+        const variant = bestProgramVariant(categoriesOf(program), program.specializations, totals, mainInterest);
         const bonus = track === "general" ? GENERAL_TRACK_BONUS : 0;
         return {
           ...program,
-          categories,
-          score: categories.reduce((sum, category) => sum + totals[category], 0) + bonus,
-          matchesMain: mainInterest !== null && categories.includes(mainInterest),
+          categories: variant.categories,
+          score: variant.score + bonus,
+          matchesMain: mainInterest !== null && variant.categories.includes(mainInterest),
+          specialization: variant.specialization,
         };
       };
       const byFit = (left: MatchedProgram, right: MatchedProgram) =>
@@ -441,7 +480,8 @@ export const rankSchools = ({
 
       // Only programs a 9th grader can actually enter count towards the school's affinity.
       const mainAffinity = mainInterest !== null && current.some((program) =>
-        recommendable(program.code, allowSupportLevels) && categoriesOf(program).includes(mainInterest));
+        recommendable(program.code, allowSupportLevels) &&
+        bestProgramVariant(categoriesOf(program), program.specializations, totals, mainInterest).categories.includes(mainInterest));
       const distance = home && school.latitude !== null && school.longitude !== null
         ? distanceKm(home.latitude, home.longitude, school.latitude, school.longitude)
         : null;

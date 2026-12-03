@@ -5,6 +5,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { REGIONS } from "../lib/regions";
 import { withBase } from "../lib/urls";
 import { currentProgramGroups, schoolSnapshotDate, schoolSource } from "../data/schools";
+import extrasData from "../data/school-extras.json";
+import { extrasSourceFrom, specializationsAcrossSchools } from "../lib/school-extras";
 
 /**
  * Current programs by code with the schools that teach them, rendered into the page so the program list shows
@@ -16,8 +18,15 @@ for (const group of currentProgramGroups().values()) {
   group.schoolIds.forEach((id) => entry.schoolIds.add(id));
   byCode.set(group.code, entry);
 }
+const extras = extrasSourceFrom(extrasData).schools;
 const mapPrograms = [...byCode.values()]
-  .map((program) => ({ code: program.code, name: program.name, schoolIds: [...program.schoolIds] }))
+  .map((program) => ({
+    code: program.code,
+    name: program.name,
+    schoolIds: [...program.schoolIds],
+    // The schools' own specializations, so the map can show e.g. only Obchodní akademie with "Cestovní ruch".
+    specializations: specializationsAcrossSchools(extras, program.code, program.name, program.schoolIds),
+  }))
   .sort((left, right) => left.name.localeCompare(right.name, "cs") || left.code.localeCompare(right.code, "cs"));
 
 const metadata = {
@@ -67,7 +76,7 @@ const metadata = {
           <div class="flex min-h-0 flex-1 flex-col">
             <label class="block">
               <span class="mb-1 block text-sm font-semibold">Obory</span>
-              <input id="map-search" type="search" placeholder="Hledej obor, např. kuchař, IT…" autocomplete="off"
+              <input id="map-search" type="search" placeholder="Hledej obor nebo zaměření, např. kuchař, IT…" autocomplete="off"
                 class="w-full rounded-[6px] border-2 border-ink/60 bg-card px-3 py-2 text-foreground placeholder:text-muted-foreground" />
             </label>
             <p id="map-program-count" class="mt-2 text-xs text-muted-foreground" aria-live="polite">{mapPrograms.length} oborů</p>
@@ -122,7 +131,8 @@ const metadata = {
     /* eslint-enable no-unused-vars */
     type WindowWithLeaflet = Window & { L?: Leaflet };
 
-    type Program = { code: string; name: string; schoolIds: Set<string> };
+    type Specialization = { name: string; schoolIds: Set<string> };
+    type Program = { code: string; name: string; schoolIds: Set<string>; specializations: Specialization[] };
 
     /** Distinct marker colours for the selected programs, in the order they were picked (then repeated). */
     const COLORS = ["#d9493f", "#2f6fdf", "#2e9e5b", "#e08a00", "#8a4fd8", "#0f9fb0", "#c2408f", "#6b7a1f"];
@@ -156,7 +166,37 @@ const metadata = {
     const normalize = (value: string) => value.toLocaleLowerCase("cs").normalize("NFD").replace(/[̀-ͯ]/g, "");
     const plural = (count: number, one: string, few: string, many: string) =>
       `${count} ${count === 1 ? one : count > 1 && count < 5 ? few : many}`;
-    const colorOf = (code: string) => COLORS[selected.indexOf(code) % COLORS.length] ?? COLORS[0];
+    const colorOf = (key: string) => COLORS[selected.indexOf(key) % COLORS.length] ?? COLORS[0];
+
+    /**
+     * A selection is a program ("63-41-M/02") or one of its specializations ("63-41-M/02~Cestovní ruch"): then only
+     * the schools with that specialization count.
+     */
+    const SPECIALIZATION_MARK = "~";
+    const parseKey = (key: string) => {
+      const at = key.indexOf(SPECIALIZATION_MARK);
+      return at === -1 ? { code: key, name: null } : { code: key.slice(0, at), name: key.slice(at + 1) };
+    };
+    const keyOf = (code: string, name: string | null) => (name ? `${code}${SPECIALIZATION_MARK}${name}` : code);
+    const keyLabel = (key: string) => {
+      const { code, name } = parseKey(key);
+      const programName = programs.get(code)?.name ?? code;
+      return name ? `${programName} – ${name}` : programName;
+    };
+    /** The school's specializations of a program (names as the school gives them). */
+    const specializationsAt = (schoolId: string, code: string) =>
+      (programs.get(code)?.specializations ?? []).filter((item) => item.schoolIds.has(schoolId)).map((item) => item.name);
+    const teaches = (schoolId: string, key: string) => {
+      const { code, name } = parseKey(key);
+      if (!codesBySchool.get(schoolId)?.has(code)) return false;
+      return name === null || specializationsAt(schoolId, code).includes(name);
+    };
+    const schoolsOf = (key: string) => {
+      const { code, name } = parseKey(key);
+      const program = programs.get(code);
+      if (!program) return new Set<string>();
+      return name === null ? program.schoolIds : program.specializations.find((item) => item.name === name)?.schoolIds ?? new Set<string>();
+    };
 
     /**
      * A map pin (teardrop with a white rim and a shadow) in the program's colour; the head shows how many of the
@@ -213,11 +253,8 @@ const metadata = {
 
     const renderSelected = () => {
       if (!selectedList) return;
-      selectedList.innerHTML = selected.map((code) => {
-        const program = programs.get(code);
-        return `<li><button type="button" data-remove="${escapeHtml(code)}" class="inline-flex items-center gap-1.5 rounded-full border border-ink/30 bg-card px-2.5 py-1 text-xs font-semibold text-ink hover:bg-sun" title="Odebrat obor">
-          <span class="size-3 shrink-0 rounded-full" style="background:${colorOf(code)}" aria-hidden="true"></span>${escapeHtml(program?.name ?? code)} <span aria-hidden="true">×</span><span class="sr-only">odebrat</span></button></li>`;
-      }).join("");
+      selectedList.innerHTML = selected.map((key) => `<li><button type="button" data-remove="${escapeHtml(key)}" class="inline-flex items-center gap-1.5 rounded-full border border-ink/30 bg-card px-2.5 py-1 text-xs font-semibold text-ink hover:bg-sun" title="Odebrat">
+          <span class="size-3 shrink-0 rounded-full" style="background:${colorOf(key)}" aria-hidden="true"></span>${escapeHtml(keyLabel(key))} <span aria-hidden="true">×</span><span class="sr-only">odebrat</span></button></li>`).join("");
       if (selectedEmpty) selectedEmpty.hidden = selected.length > 0;
       if (clearButton) clearButton.hidden = selected.length === 0;
     };
@@ -228,21 +265,40 @@ const metadata = {
       const query = searchInput instanceof HTMLInputElement ? normalize(searchInput.value.trim()) : "";
       // Until the schools arrive, the counts are nationwide (region and district need the schools).
       const area = schoolsLoaded ? new Set(schools.filter(inArea).map((school) => school.id)) : null;
+      const picked = (code: string) => selected.some((key) => parseKey(key).code === code);
+      const countIn = (ids: Set<string>) => (area ? [...ids].filter((id) => area.has(id)).length : ids.size);
       const rows = [...programs.values()]
-        .map((program) => ({ program, count: area ? [...program.schoolIds].filter((id) => area.has(id)).length : program.schoolIds.size }))
-        .filter(({ program, count }) => (count > 0 || selected.includes(program.code)) &&
-          (!query || normalize(program.name).includes(query) || program.code.includes(query)))
+        .map((program) => {
+          const byName = !query || normalize(program.name).includes(query) || program.code.includes(query);
+          // Specializations: those matching the search, and those already picked.
+          const specializations = program.specializations
+            .filter((item) => (query.length >= 3 && normalize(item.name).includes(query)) || selected.includes(keyOf(program.code, item.name)))
+            .map((item) => ({ item, count: countIn(item.schoolIds) }))
+            .filter(({ item, count }) => count > 0 || selected.includes(keyOf(program.code, item.name)));
+          return { program, count: countIn(program.schoolIds), byName, specializations };
+        })
+        .filter(({ program, count, byName, specializations }) =>
+          ((count > 0 && byName) || specializations.length > 0 || selected.includes(program.code)))
         .sort((left, right) =>
-          Number(selected.includes(right.program.code)) - Number(selected.includes(left.program.code)) ||
+          Number(picked(right.program.code)) - Number(picked(left.program.code)) ||
           left.program.name.localeCompare(right.program.name, "cs"));
       if (programCount) programCount.textContent = `${plural(rows.length, "obor", "obory", "oborů")}${region || district ? " v tomhle území" : ""}`;
-      programList.innerHTML = rows.map(({ program, count }) => {
+      programList.innerHTML = rows.map(({ program, count, specializations }) => {
         const checked = selected.includes(program.code);
+        const subRows = specializations.map(({ item, count: schoolsWith }) => {
+          const key = keyOf(program.code, item.name);
+          const on = selected.includes(key);
+          return `<label class="ml-6 flex cursor-pointer items-start gap-2 rounded-[3px] px-2 py-1 text-sm hover:bg-sun/40${on ? " bg-sun/50" : ""}">
+            <input type="checkbox" class="mt-0.5 size-4 shrink-0" data-code="${escapeHtml(key)}"${on ? " checked" : ""} />
+            <span class="min-w-0">🎯 zaměření <span class="font-semibold">${escapeHtml(item.name)}</span>
+            <span class="block text-xs text-muted-foreground">${plural(schoolsWith, "škola", "školy", "škol")}</span></span>
+          </label>`;
+        }).join("");
         return `<li><label class="flex cursor-pointer items-start gap-2 rounded-[3px] px-2 py-1.5 text-sm hover:bg-sun/40${checked ? " bg-sun/50" : ""}">
           <input type="checkbox" class="mt-0.5 size-4 shrink-0" data-code="${escapeHtml(program.code)}"${checked ? " checked" : ""} />
           <span class="min-w-0"><span class="font-semibold">${escapeHtml(program.name)}</span>
           <span class="block text-xs text-muted-foreground">${escapeHtml(program.code)} · ${plural(count, "škola", "školy", "škol")}</span></span>
-        </label></li>`;
+        </label>${subRows}</li>`;
       }).join("");
     };
 
@@ -252,17 +308,21 @@ const metadata = {
       markers = [];
       const area = schools.filter(inArea);
       const shown = selected.length
-        ? area.filter((school) => selected.some((code) => codesBySchool.get(school.id)?.has(code)))
+        ? area.filter((school) => selected.some((key) => teaches(school.id, key)))
         : area;
       const points: LatLng[] = [];
       for (const school of shown) {
         if (school.latitude === null || school.longitude === null) continue;
         const point: LatLng = [school.latitude, school.longitude];
         points.push(point);
-        const taught = selected.filter((code) => codesBySchool.get(school.id)?.has(code));
+        const taught = selected.filter((key) => teaches(school.id, key));
         const color = taught[0] ? colorOf(taught[0]) : "#64748b";
         const href = withBase(`/skoly/${encodeURIComponent(school.id)}/`);
-        const programLines = taught.map((code) => `<li class="flex items-start gap-1.5"><span class="mt-1 size-2.5 shrink-0 rounded-full" style="background:${colorOf(code)}"></span>${escapeHtml(programs.get(code)?.name ?? code)}</li>`).join("");
+        const programLines = taught.map((key) => {
+          const { code } = parseKey(key);
+          const own = specializationsAt(school.id, code);
+          return `<li class="flex items-start gap-1.5"><span class="mt-1 size-2.5 shrink-0 rounded-full" style="background:${colorOf(key)}"></span><span>${escapeHtml(programs.get(code)?.name ?? code)}${own.length ? `<span class="block text-muted-foreground">🎯 ${escapeHtml(own.join(", "))}</span>` : ""}</span></li>`;
+        }).join("");
         const popup = `<a href="${href}" class="block font-bold leading-snug text-ink! hover:text-primary!">${escapeHtml(school.name)}</a>
           <span class="mt-1 block text-xs text-muted-foreground">${escapeHtml(school.town)} · okres ${escapeHtml(school.district)}</span>
           ${programLines ? `<ul class="mt-2 space-y-0.5 text-xs">${programLines}</ul>` : ""}
@@ -321,16 +381,21 @@ const metadata = {
 
     // The program list comes with the page, so it works at once.
     const programData = document.getElementById("map-program-data")?.dataset.programs ?? "[]";
-    const catalog: Array<{ code: string; name: string; schoolIds: string[] }> = JSON.parse(programData);
+    const catalog: Array<{ code: string; name: string; schoolIds: string[]; specializations: Array<{ name: string; schoolIds: string[] }> }> = JSON.parse(programData);
     for (const item of catalog) {
-      programs.set(item.code, { code: item.code, name: item.name, schoolIds: new Set(item.schoolIds) });
+      programs.set(item.code, {
+        code: item.code,
+        name: item.name,
+        schoolIds: new Set(item.schoolIds),
+        specializations: item.specializations.map((specialization) => ({ name: specialization.name, schoolIds: new Set(specialization.schoolIds) })),
+      });
       for (const id of item.schoolIds) {
         const codes = codesBySchool.get(id) ?? new Set<string>();
         codes.add(item.code);
         codesBySchool.set(id, codes);
       }
     }
-    selected = selected.filter((code) => programs.has(code));
+    selected = selected.filter((key) => schoolsOf(key).size > 0);
     renderSelected();
     renderPrograms();
 

@@ -85,7 +85,23 @@ export type ProgramFit = {
   coreScore: number;
   qualifies: boolean;
   matchesTrack: boolean;
+  /** Core activities of the profile behind this fit: the program's own, or those of a specialization variant. */
+  core: ActivityId[];
+  /**
+   * Schools' specializations of this program that serve an activity the student likes, best first (e.g.
+   * "Informatika" of an Obchodní akademie for a student who likes programming). Offers prefer schools with them.
+   */
+  specializations: string[];
+  /** The program fits only through such a specialization: offers then list only schools that have one. */
+  viaSpecialization: boolean;
 };
+
+/**
+ * Specializations of one program across schools, grouped by what they are about (specialization-interests.ts):
+ * "Informatika" and "Aplikace IT" of an Obchodní akademie are one variant with the activities programming and networks.
+ */
+export type SpecializationVariant = { names: readonly string[]; activities: readonly ActivityId[] };
+export type SpecializationVariants = Readonly<Record<string, readonly SpecializationVariant[]>>;
 
 const ratingOf = (ratings: Ratings, activity: ActivityId): Rating | null => {
   const value = ratings[activity];
@@ -134,6 +150,56 @@ export const programFit = (
     coreScore: coreAnswered > 0 ? coreSum / coreAnswered : 0,
     qualifies: new Set(sortedLiked).size >= MIN_LIKED_ACTIVITIES && likedCore.length >= 1 && score >= MIN_TIP_SCORE,
     matchesTrack: matchesTrackPreference(code, track),
+    core: [...profile.main],
+    specializations: [],
+    viaSpecialization: false,
+  };
+};
+
+/**
+ * Fit of a program with the schools' specializations: each variant is the program with the specialization's
+ * activities as its core and the program's own activities as extra, so it still needs two liked activities (the
+ * specialization alone is not enough). The best of the program and its variants counts; a variant only wins when
+ * it fits better. Every variant serving a liked activity is listed, so offers can prefer schools that have it.
+ */
+export const programFitWithSpecializations = (
+  code: string,
+  profile: ProgramProfile,
+  ratings: Ratings,
+  track: TrackPreference = "any",
+  variants: readonly SpecializationVariant[] = [],
+): ProgramFit | null => {
+  const base = programFit(code, profile, ratings, track);
+  const own = new Set<ActivityId>([...profile.main, ...profile.extra]);
+  const variantFits: Array<{ fit: ProgramFit; variant: SpecializationVariant }> = [];
+  const isLiked = (activity: ActivityId) => {
+    const rating = ratings[activity];
+    return typeof rating === "number" && rating >= LIKED_FROM;
+  };
+  // The program stays the program: a student who rated its core "Vůbec" is not sent there for a specialization.
+  if (profile.main.some((activity) => ratings[activity] === 0)) return base;
+  for (const variant of variants) {
+    if (variant.activities.every((activity) => profile.main.includes(activity))) continue;
+    // Something of the program itself must appeal too, not only the specialization.
+    if (![...own].some((activity) => !variant.activities.includes(activity) && isLiked(activity))) continue;
+    const fit = programFit(code, {
+      ...profile,
+      main: variant.activities,
+      extra: [...own].filter((activity) => !variant.activities.includes(activity)),
+    }, ratings, track);
+    if (fit) variantFits.push({ fit, variant });
+  }
+  const serving = variantFits
+    .filter(({ variant, fit }) => fit.likedCore.length > 0 && variant.activities.some(isLiked))
+    .sort((left, right) => Number(right.fit.qualifies) - Number(left.fit.qualifies) || byFit(left.fit, right.fit));
+  const better = (left: ProgramFit, right: ProgramFit) => Number(right.qualifies) - Number(left.qualifies) || byFit(left, right);
+  const candidates = [...(base ? [base] : []), ...serving.map(({ fit }) => fit)].sort(better);
+  const chosen = candidates[0];
+  if (!chosen) return base;
+  return {
+    ...chosen,
+    specializations: serving.flatMap(({ variant }) => variant.names),
+    viaSpecialization: chosen !== base && !(base?.qualifies ?? false),
   };
 };
 
@@ -164,6 +230,8 @@ export type RecommendInput = {
   availableCodes?: ReadonlySet<string>;
   /** Chosen areas in the order of priority (first = priority 1); empty or missing = no priority. */
   areaPriority?: readonly string[];
+  /** Specializations the schools offer, per program code; without them only the programs themselves count. */
+  specializationVariants?: SpecializationVariants;
 };
 
 const AMBIGUITY_GAP = 0.1;
@@ -185,9 +253,13 @@ const byFit = (left: ProgramFit, right: ProgramFit) =>
  * Priority of a program: the best (lowest) priority among the areas of its core activities. Programs whose core lies
  * outside the chosen areas come after all of them.
  */
-export const programPriority = (code: string, areaPriority: readonly string[] = []) => {
+export const programPriority = (
+  code: string,
+  areaPriority: readonly string[] = [],
+  core: readonly ActivityId[] = PROGRAM_PROFILES[code]?.main ?? [],
+) => {
   let best = areaPriority.length;
-  for (const activity of PROGRAM_PROFILES[code]?.main ?? []) {
+  for (const activity of core) {
     const index = areaPriority.indexOf(areaOfActivity(activity)?.id ?? "");
     if (index !== -1 && index < best) best = index;
   }
@@ -199,16 +271,28 @@ export const programPriority = (code: string, areaPriority: readonly string[] = 
  * priority of the areas: each chosen area gets a place for its best program, in the order of priority, and the free
  * places go to the best remaining fits. Within one priority the fit decides.
  */
-export const recommendPrograms = ({ ratings, track, stage, availableCodes, areaPriority = [] }: RecommendInput): ProgramRecommendation => {
+export const recommendPrograms = ({
+  ratings,
+  track,
+  stage,
+  availableCodes,
+  areaPriority = [],
+  specializationVariants = {},
+}: RecommendInput): ProgramRecommendation => {
   const fits = Object.entries(PROGRAM_PROFILES)
     .filter(([code]) => isOpenForStage(code, stage) && (!availableCodes || availableCodes.has(code)))
-    .map(([code, profile]) => programFit(code, profile, ratings, track))
+    .map(([code, profile]) => programFitWithSpecializations(code, profile, ratings, track, specializationVariants[code]))
     .filter((fit): fit is ProgramFit => fit !== null);
 
   const byTrack = (left: ProgramFit, right: ProgramFit) =>
     track === "any" ? 0 : Number(right.matchesTrack) - Number(left.matchesTrack);
-  const priority = (fit: ProgramFit) => programPriority(fit.code, areaPriority);
-  const qualified = fits.filter((fit) => fit.qualifies).sort((left, right) => byTrack(left, right) || byFit(left, right));
+  const priority = (fit: ProgramFit) => programPriority(fit.code, areaPriority, fit.core);
+  // A program that fits on its own comes before one that fits only through some schools' specialization: the
+  // specialization variant's average rests on fewer answers, so it would otherwise beat the real thing.
+  const bySpecialization = (left: ProgramFit, right: ProgramFit) => Number(left.viaSpecialization) - Number(right.viaSpecialization);
+  const qualified = fits
+    .filter((fit) => fit.qualifies)
+    .sort((left, right) => byTrack(left, right) || bySpecialization(left, right) || byFit(left, right));
 
   const picked = new Set<ProgramFit>();
   areaPriority.forEach((_, index) => {
@@ -216,7 +300,8 @@ export const recommendPrograms = ({ ratings, track, stage, availableCodes, areaP
     if (best && picked.size < MAX_TIPS) picked.add(best);
   });
   for (const fit of qualified) if (picked.size < MAX_TIPS) picked.add(fit);
-  const tips = [...picked].sort((left, right) => byTrack(left, right) || priority(left) - priority(right) || byFit(left, right));
+  const tips = [...picked].sort((left, right) =>
+    byTrack(left, right) || priority(left) - priority(right) || bySpecialization(left, right) || byFit(left, right));
 
   const tipCodes = new Set(tips.map((tip) => tip.code));
   const partial = fits

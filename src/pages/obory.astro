@@ -7,6 +7,8 @@ import { currentProgramGroups, schoolSnapshotDate, schoolSource } from "../data/
 import { programLevel } from "../lib/interest-test";
 import { withBase } from "../lib/urls";
 import { REGIONS } from "../lib/regions";
+import extrasData from "../data/school-extras.json";
+import { extrasSourceFrom, specializationsAcrossSchools } from "../lib/school-extras";
 
 /** Plain-language label for the level letter (and gymnázium length) in a program code. */
 const programKind = (code: string) => {
@@ -23,10 +25,17 @@ const programKind = (code: string) => {
 };
 
 const programGroups = currentProgramGroups();
+const extras = extrasSourceFrom(extrasData).schools;
 
 // Only programs some school currently offers; the rendered list and the JSON payload share this order.
 const programCatalog = [...programGroups.values()]
-  .map((program) => ({ code: program.code, name: program.name, kind: programKind(program.code), schoolIds: [...program.schoolIds] }))
+  .map((program) => ({
+    code: program.code,
+    name: program.name,
+    kind: programKind(program.code),
+    schoolIds: [...program.schoolIds],
+    specializations: specializationsAcrossSchools(extras, program.code, program.name, program.schoolIds),
+  }))
   .sort((left, right) => left.name.localeCompare(right.name, "cs") || left.code.localeCompare(right.code, "cs"));
 
 const metadata = {
@@ -48,7 +57,7 @@ const metadata = {
         <section class="track-card p-4" aria-label="Seznam oborů">
           <label class="block">
             <span class="sr-only">Hledat obor</span>
-            <input id="program-search" type="search" class="w-full rounded-[6px] border-2 border-ink/60 bg-card px-4 py-3 text-foreground placeholder:text-muted-foreground" placeholder="🔍 Hledej obor, např. kuchař" />
+            <input id="program-search" type="search" class="w-full rounded-[6px] border-2 border-ink/60 bg-card px-4 py-3 text-foreground placeholder:text-muted-foreground" placeholder="🔍 Hledej obor nebo zaměření, např. kuchař" />
           </label>
           <select id="program-region" class="mt-3 w-full rounded-[6px] border-2 border-ink/60 bg-card px-3 py-2.5 text-foreground" aria-label="Kraj">
             <option value="">Celé Česko</option>
@@ -68,6 +77,7 @@ const metadata = {
                   <span>
                     <span class="block font-medium text-foreground">{program.name}</span>
                     <span class="text-xs text-muted-foreground">{program.kind ? `${program.kind} · ` : ""}{program.code}</span>
+                    <span class="program-spec-hit block text-xs font-semibold text-primary" hidden></span>
                   </span>
                   <span class="program-school-count shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{program.schoolIds.length}</span>
                 </button>
@@ -138,6 +148,7 @@ const metadata = {
               </div>
               <p id="obory-home-status" class="mt-2 text-xs text-muted-foreground" aria-live="polite"></p>
             </div>
+            <div id="program-specializations" class="mt-5" hidden></div>
             <ul id="program-school-list" class="mt-3 divide-y divide-border overflow-hidden rounded-[3px] border border-border bg-card"></ul>
             <div id="program-map" class="mt-5 h-80 w-full overflow-hidden rounded-[3px] border border-border shadow-paper"></div>
             <p id="program-map-status" class="mt-2 text-xs text-muted-foreground" aria-live="polite"></p>
@@ -147,7 +158,8 @@ const metadata = {
 
       <p class="mt-10 text-xs leading-5 text-muted-foreground">
         Zdroj: <a class="underline" href={schoolSource} target="_blank" rel="noreferrer">Rejstřík škol MŠMT</a>, stav k {schoolSnapshotDate}.
-        Obor zapsaný v rejstříku škola nemusí každý rok otevírat, ověř si to na jejím webu. Mapa: © OpenStreetMap.
+        Obor zapsaný v rejstříku škola nemusí každý rok otevírat, ověř si to na jejím webu. Zaměření (školní vzdělávací
+        programy) uvádějí školy na Infoabsolvent.cz, v nabídce přijímacího řízení (CERMAT) a na svých webech. Mapa: © OpenStreetMap.
       </p>
     </div>
   </section>
@@ -177,7 +189,8 @@ const metadata = {
     import { enableWageChartHover } from "../lib/wage-chart-hover";
     import { track } from "../lib/analytics";
 
-    type Program = { code: string; name: string; kind: string; schoolIds: string[] };
+    type Specialization = { name: string; schoolIds: string[] };
+    type Program = { code: string; name: string; kind: string; schoolIds: string[]; specializations: Specialization[] };
     /* eslint-disable no-unused-vars */
     type LeafletMap = {
       fitBounds: (...args: [Array<[number, number]>, { padding: [number, number]; maxZoom: number }]) => LeafletMap;
@@ -389,7 +402,17 @@ const metadata = {
           const index = Number(button.dataset.programIndex);
           const program = programs[index];
           const count = schoolCounts[index] ?? 0;
-          const matches = Boolean(program) && count > 0 && `${program.name} ${program.code}`.toLocaleLowerCase("cs").includes(query);
+          const byName = Boolean(program) && `${program.name} ${program.code}`.toLocaleLowerCase("cs").includes(query);
+          // "kybernetická" finds Informační technologie through the schools' specializations.
+          const bySpecialization = query.length >= 3 && !byName
+            ? program?.specializations.filter((item) => item.name.toLocaleLowerCase("cs").includes(query)) ?? []
+            : [];
+          const matches = Boolean(program) && count > 0 && (byName || bySpecialization.length > 0);
+          const hit = button.querySelector<HTMLElement>(".program-spec-hit");
+          if (hit) {
+            hit.hidden = bySpecialization.length === 0;
+            hit.textContent = bySpecialization.length ? `🎯 zaměření: ${bySpecialization.slice(0, 2).map((item) => item.name).join(", ")}` : "";
+          }
           const item = button.closest("li");
           if (item) item.hidden = !matches;
           const badge = button.querySelector(".program-school-count");
@@ -484,6 +507,29 @@ const metadata = {
           });
       };
 
+      const specializationBox = document.getElementById("program-specializations");
+      /** A specialization picked in the selected program's list; null = all its schools. */
+      let selectedSpecialization: string | null = null;
+
+      const renderSpecializations = (program: Program, region: string) => {
+        if (!specializationBox) return;
+        const inRegion = (item: Specialization) => region ? item.schoolIds.filter((id) => schoolsById.get(id)?.region === region).length : item.schoolIds.length;
+        const items = program.specializations.filter((item) => inRegion(item) > 0);
+        specializationBox.hidden = items.length === 0;
+        if (items.length === 0) return;
+        const chip = (label: string, value: string, count: number | null, active: boolean) =>
+          `<button type="button" data-specialization="${escapeHtml(value)}" aria-pressed="${active}" class="rounded-full border-2 px-3 py-1 text-xs font-bold transition ${active ? "border-ink bg-sun text-ink" : "border-border bg-card text-ink hover:border-ink/60"}">${escapeHtml(label)}${count === null ? "" : ` <span class="font-semibold text-muted-foreground">${count}</span>`}</button>`;
+        specializationBox.innerHTML = `<h3 class="font-display text-lg font-extrabold">🎯 Zaměření na školách</h3>
+          <p class="mt-1 text-sm text-muted-foreground">Školy učí obor po svém. Klepni na zaměření a ukážu jen školy, které ho mají.</p>
+          <div class="mt-2 flex flex-wrap gap-1.5">${chip("Všechny školy", "", null, selectedSpecialization === null)}${items.map((item) => chip(item.name, item.name, inRegion(item), item.name === selectedSpecialization)).join("")}</div>`;
+      };
+      specializationBox?.addEventListener("click", (event) => {
+        const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("[data-specialization]") : null;
+        if (!button || selectedIndex === null) return;
+        selectedSpecialization = button.dataset.specialization || null;
+        selectProgram(selectedIndex, false);
+      });
+
       const selectProgram = (index: number, scroll: boolean) => {
         if (!schoolsLoaded) {
           pendingIndex = index;
@@ -492,18 +538,24 @@ const metadata = {
         }
         const program = programs[index];
         if (!program || !results || !placeholder || !selectedName || !selectedCount || !schoolList) return;
+        if (selectedIndex !== index) selectedSpecialization = null;
         selectedIndex = index;
-        const matching = schoolsFor(program);
+        const specialization = program.specializations.find((item) => item.name === selectedSpecialization) ?? null;
+        const allMatching = schoolsFor(program);
+        const matching = specialization ? allMatching.filter(({ school }) => specialization.schoolIds.includes(school.id)) : allMatching;
+        renderSpecializations(program, regionSelect?.value ?? "");
         // Only a click counts as interest; region changes re-render the same program.
         if (scroll) track("program_view", { program: program.name, code: program.code, schools: matching.length });
         selectedName.textContent = program.name;
-        selectedCount.textContent = `${program.kind ? `${program.kind[0]?.toLocaleUpperCase("cs")}${program.kind.slice(1)} · ` : ""}${program.code} · nabízí ${pluralSchools(matching.length)}`;
+        selectedCount.textContent = `${program.kind ? `${program.kind[0]?.toLocaleUpperCase("cs")}${program.kind.slice(1)} · ` : ""}${program.code} · nabízí ${pluralSchools(allMatching.length)}${specialization ? `, se zaměřením ${specialization.name} ${pluralSchools(matching.length)}` : ""}`;
+        const specializationsAt = (schoolId: string) => program.specializations.filter((item) => item.schoolIds.includes(schoolId)).map((item) => item.name);
         schoolList.innerHTML = matching.map(({ school, distance }) => `
           <li>
             <a class="flex items-start justify-between gap-3 px-4 py-3 hover:bg-muted" href="${withBase(`/skoly/${encodeURIComponent(school.id)}/`)}">
               <span class="flex min-w-0 flex-col gap-1">
                 <span class="font-display text-lg font-extrabold leading-snug text-ink">${escapeHtml(school.name)}</span>
                 <span class="text-sm text-muted-foreground">${escapeHtml(school.address)}</span>
+                ${specializationsAt(school.id).length ? `<span class="text-xs font-semibold text-ink">🎯 Zaměření: ${escapeHtml(specializationsAt(school.id).join(", "))}</span>` : ""}
               </span>
               ${distance !== null ? `<span class="shrink-0 rounded-full bg-sun/50 px-2.5 py-1 text-xs font-bold text-ink">${escapeHtml(formatDistance(distance))}</span>` : ""}
             </a>

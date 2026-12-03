@@ -200,7 +200,9 @@ const metadata = {
       type EndingAlternative,
       type ProgramFit,
       type ProgramRecommendation,
+      type SpecializationVariants,
     } from "../lib/pilot/recommend";
+    import { specializationVariants } from "../lib/pilot/specializations";
     import {
       buildOffers,
       groupOffersBySchool,
@@ -498,6 +500,8 @@ const metadata = {
       const availableCodes = (programsById: SchoolProgramsById) =>
         new Set(Object.values(programsById).flat().filter((program) => !program.isPhasingOut).map((program) => program.code));
       let catalogCodes: Set<string> | undefined;
+      /** The schools' specializations per program, as variants the recommendation can weigh. */
+      let variants: SpecializationVariants = {};
       void loadSchoolPrograms().then((programs) => { catalogCodes = availableCodes(programs); }).catch(() => undefined);
 
       backButton.addEventListener("click", () => go(-1));
@@ -570,9 +574,10 @@ const metadata = {
         return `<li class="school-card border-l-8 ${look.edge} p-5 pt-7 before:hidden">
           <span class="sticker-note absolute -top-4 right-4 z-[2] ${look.rotate} ${look.bg} text-lg shadow-paper">${look.badge} Tip ${position}</span>
           <p class="text-xs font-bold uppercase tracking-widest text-muted-foreground">${escapeHtml(endingLabel(tip.code))}</p>
-          ${priorityChip(tip.code)}
+          ${priorityChip(tip.code, tip.core)}
           <a class="mt-1 block font-display text-xl font-extrabold leading-snug text-ink hover:text-primary" href="${programPageUrl(tip.code)}">${escapeHtml(programName(tip.code))} <span class="text-sm font-semibold text-muted-foreground">${escapeHtml(tip.code)}</span></a>
           <p class="mt-3 -rotate-[0.5deg] rounded-[3px] bg-lime/40 px-3 py-2 font-semibold text-ink">💡 Proč: ${escapeHtml(tipReason(tip))}</p>
+          ${specializationNote(tip)}
           ${offTrack ? `<p class="mt-1 text-xs font-semibold text-muted-foreground">Jiný typ školy, než jsi vybral/a – ukazujeme ho, protože ti obsahem sedí.</p>` : ""}
           <p class="mt-2 text-sm"><span class="font-semibold">Ukázka výuky:</span> ${escapeHtml(profile.sample)}</p>
           ${skillLines ? `<details class="mt-2 text-sm"><summary class="cursor-pointer font-semibold text-primary">Jak se ti budou hodit dovednosti z úloh</summary><ul class="mt-2 space-y-1">${skillLines}</ul></details>` : ""}
@@ -584,9 +589,20 @@ const metadata = {
         </li>`;
       };
 
+      /** "🎯 Sedí ti zaměření: Informatika, …": the schools' specializations of the program that fit the answers. */
+      const specializationNote = (fit: ProgramFit) => {
+        if (fit.specializations.length === 0) return "";
+        const shown = fit.specializations.slice(0, 4);
+        const more = fit.specializations.length - shown.length;
+        const list = `${shown.map(escapeHtml).join(", ")}${more > 0 ? ` a ${more} dalších` : ""}`;
+        return fit.viaSpecialization
+          ? `<p class="mt-2 rounded-[3px] bg-sky/30 px-3 py-2 text-sm text-ink">🎯 Vyšel hlavně díky zaměření, které mají jen některé školy: <span class="font-semibold">${list}</span>. Níže ukazujeme jen školy s ním.</p>`
+          : `<p class="mt-2 text-sm text-ink">🎯 <span class="font-semibold">Sedí ti zaměření:</span> ${list} – školy s ním řadíme výš.</p>`;
+      };
+
       /** "Priorita 1 · 💻 Počítače": the chosen area the tip belongs to (its best priority). */
-      const priorityChip = (code: string) => {
-        const position = programPriority(code, state.areas);
+      const priorityChip = (code: string, core?: readonly ActivityId[]) => {
+        const position = programPriority(code, state.areas, core);
         const area = AREAS.find((item) => item.id === state.areas[position]);
         if (!area) return "";
         return `<p class="mt-1"><span class="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-0.5 text-xs font-bold text-white">Priorita ${position + 1} · ${area.icon} ${escapeHtml(area.label)}</span></p>`;
@@ -685,6 +701,7 @@ const metadata = {
           return `<li class="flex gap-2"><span class="text-primary" aria-hidden="true">✓</span><span>
             <a class="font-semibold underline decoration-primary/40 underline-offset-2 hover:text-primary" href="${programPageUrl(program.code)}" title="Všechny školy s tímto oborem">${escapeHtml(program.programName)}</a>
             <span class="text-muted-foreground">${escapeHtml(program.code)} · ${escapeHtml(endingLabel(program.code))}</span>
+            ${program.specializations.length ? `<span class="ml-1 inline-block rounded-full bg-lime/40 px-2 py-0.5 align-middle text-[11px] font-bold text-ink">🎯 zaměření ${escapeHtml(program.specializations.join(", "))}</span>` : ""}
             <span class="ml-1 inline-block align-middle">${admission}</span>
           </span></li>`;
         }).join("");
@@ -763,6 +780,10 @@ const metadata = {
           ending: state.ending,
           needs: state.needs,
           onlyVerifiedSupport: state.onlyVerifiedSupport,
+          specializationWishes: Object.fromEntries(recommendation.tips.map((tip) => [
+            tip.code,
+            { names: tip.specializations, required: tip.viaSpecialization },
+          ])),
         });
         offers = sortSchoolOffers(groupOffersBySchool(result.offers), currentSort(), statsById, offerCodeCount);
         shownOffers = 0;
@@ -879,6 +900,7 @@ const metadata = {
           programsData = programsById;
           admissionsData = admissions;
           catalogCodes = availableCodes(programsById);
+          variants = specializationVariants(programsById);
           names = new Map(Object.values(programsById).flat().map((program) => [program.code, program.name]));
         } catch {
           if (stepLabel) stepLabel.textContent = "Data se nepodařilo načíst. Zkus to znovu.";
@@ -886,7 +908,14 @@ const metadata = {
           nextButton.textContent = "Ukázat výsledek";
           return;
         }
-        recommendation = recommendPrograms({ ratings: state.ratings, track: state.track, stage: state.stage, availableCodes: catalogCodes, areaPriority: state.areas });
+        recommendation = recommendPrograms({
+          ratings: state.ratings,
+          track: state.track,
+          stage: state.stage,
+          availableCodes: catalogCodes,
+          areaPriority: state.areas,
+          specializationVariants: variants,
+        });
         const status = document.getElementById("pilot-status");
         if (status) status.innerHTML = statusHtml(recommendation);
         const tipsList = document.getElementById("pilot-tips");
@@ -895,7 +924,7 @@ const metadata = {
         const partialList = document.getElementById("pilot-partial-list");
         if (partialSection && partialList) {
           partialSection.hidden = recommendation.partial.length === 0;
-          partialList.innerHTML = recommendation.partial.map((fit) => `<li><a class="flex h-full flex-col gap-1 rounded-[3px] border border-border bg-card p-3 shadow-paper hover:shadow-paper-lift" href="${programPageUrl(fit.code)}"><span class="font-semibold">${escapeHtml(programName(fit.code))}</span><span class="text-xs text-muted-foreground">${escapeHtml(endingLabel(fit.code))} · ${escapeHtml(tipReason(fit))}</span></a></li>`).join("");
+          partialList.innerHTML = recommendation.partial.map((fit) => `<li><a class="flex h-full flex-col gap-1 rounded-[3px] border border-border bg-card p-3 shadow-paper hover:shadow-paper-lift" href="${programPageUrl(fit.code)}"><span class="font-semibold">${escapeHtml(programName(fit.code))}</span><span class="text-xs text-muted-foreground">${escapeHtml(endingLabel(fit.code))} · ${escapeHtml(tipReason(fit))}${fit.specializations.length ? ` · zaměření ${escapeHtml(fit.specializations.slice(0, 2).join(", "))}` : ""}</span></a></li>`).join("");
         }
         renderSkills();
         syncFilters();

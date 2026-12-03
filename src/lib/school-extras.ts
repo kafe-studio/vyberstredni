@@ -82,6 +82,31 @@ const comparable = (value: string) =>
 export const programSpecializations = (extras: Pick<SchoolExtras, "specializations"> | undefined, code: string, programName: string) =>
   (extras?.specializations[code] ?? []).filter((name) => comparable(name) !== comparable(programName));
 
+/** One specialization of a program with the schools that offer it. */
+export type SpecializationSchools = { name: string; schoolIds: string[] };
+
+/**
+ * A program's specializations across the given schools, most common first: names differing only in case, accents
+ * or dashes are one specialization (the first spelling is kept).
+ */
+export const specializationsAcrossSchools = (
+  extrasById: Readonly<Record<string, Pick<SchoolExtras, "specializations">>>,
+  code: string,
+  programName: string,
+  schoolIds: Iterable<string>,
+): SpecializationSchools[] => {
+  const byKey = new Map<string, SpecializationSchools>();
+  for (const schoolId of schoolIds) {
+    for (const name of programSpecializations(extrasById[schoolId], code, programName)) {
+      const key = comparable(name);
+      const entry = byKey.get(key) ?? { name, schoolIds: [] };
+      byKey.set(key, entry);
+      if (!entry.schoolIds.includes(schoolId)) entry.schoolIds.push(schoolId);
+    }
+  }
+  return [...byKey.values()].sort((left, right) => right.schoolIds.length - left.schoolIds.length || left.name.localeCompare(right.name, "cs"));
+};
+
 export const socialLabels: Record<SocialNetwork, string> = {
   facebook: "Facebook",
   instagram: "Instagram",

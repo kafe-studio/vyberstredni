@@ -497,7 +497,10 @@ const stepBackgrounds = Array.from({ length: totalSteps }, (_, index) => backgro
                 const matched = matchedInterests(program.categories, activeInterests);
                 // Tags only where a program differs from the school's combination above; repeating it adds noise.
                 const tags = matched.join() === bestMatch.join() ? [] : matched;
-                return `<li class="flex gap-2"><span class="text-primary" aria-hidden="true">✓</span><span><a class="underline decoration-primary/40 underline-offset-2 hover:text-primary" href="${programPageUrl(program.code)}" title="Všechny školy s tímto oborem">${escapeHtml(program.name)}</a>${tags.length
+                const focus = program.specialization
+                  ? ` <span class="rounded-full bg-lime/40 px-2 py-0.5 text-[11px] font-bold text-ink">🎯 zaměření ${escapeHtml(program.specialization)}</span>`
+                  : "";
+                return `<li class="flex gap-2"><span class="text-primary" aria-hidden="true">✓</span><span><a class="underline decoration-primary/40 underline-offset-2 hover:text-primary" href="${programPageUrl(program.code)}" title="Všechny školy s tímto oborem">${escapeHtml(program.name)}</a>${focus}${tags.length
                   ? ` <span class="ml-1 inline-flex flex-wrap gap-1 align-middle">${tags.map((category) => interestTag(category, "program")).join("")}</span>`
                   : ""}</span></li>`;
               }).join("")}
@@ -530,6 +533,7 @@ const stepBackgrounds = Array.from({ length: totalSteps }, (_, index) => backgro
             <a class="flex h-full flex-col gap-1.5 rounded-[3px] border border-border bg-card p-3 shadow-paper transition hover:-translate-y-0.5 hover:shadow-paper-lift" href="${programPageUrl(program.code)}">
               <span class="font-semibold text-foreground">${escapeHtml(program.name)}${duplicate ? ` <span class="text-xs font-normal text-muted-foreground">${escapeHtml(program.code)}</span>` : ""}</span>
               ${matched.length ? `<span class="flex flex-wrap gap-1">${matched.map((category) => interestTag(category, "program")).join("")}</span>` : ""}
+              ${program.specializations.length ? `<span class="text-xs text-muted-foreground">🎯 Hlavně se zaměřením: ${escapeHtml(program.specializations.slice(0, 3).join(", "))}</span>` : ""}
               <span class="text-xs font-semibold text-primary">Školy s tímto oborem →</span>
             </a>
           </li>`;
