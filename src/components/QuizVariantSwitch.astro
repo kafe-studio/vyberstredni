@@ -7,22 +7,25 @@ type Props = { current: "quick" | "detailed" };
 
 const { current } = Astro.props;
 
+/** The detailed quiz is the main one: it comes first and is marked as recommended. */
 const variants = [
   {
-    id: "quick",
-    href: "/test/",
-    icon: "⚡",
-    title: "Rychlý test",
-    meta: "6 otázek · asi 2 minuty",
-    text: "Rychlý tip na školy podle toho, co tě baví.",
-  },
-  {
     id: "detailed",
-    href: siteConfig.detailedQuizLink.href,
+    href: siteConfig.quizLink.href,
     icon: "🔍",
     title: "Podrobný test",
     meta: "konkrétní činnosti · asi 5–8 minut",
     text: "Přesnější tipy na obory a u každého vysvětlení, proč ti vyšel.",
+    recommended: true,
+  },
+  {
+    id: "quick",
+    href: siteConfig.quickQuizLink.href,
+    icon: "⚡",
+    title: "Rychlý test",
+    meta: "6 otázek · asi 2 minuty",
+    text: "Rychlý tip na školy podle toho, co tě baví.",
+    recommended: false,
   },
 ] as const;
 ---
@@ -43,7 +46,7 @@ const variants = [
         <span aria-hidden="true">{variant.icon}</span>{variant.title}
         <span class="ml-auto text-sm font-bold text-primary" aria-hidden="true"><span class="hidden sm:inline">Přepnout </span>→</span>
       </p>
-      <p class="mt-1 text-xs font-bold uppercase tracking-wide text-muted-foreground">{variant.meta}</p>
+      <p class="mt-1 text-xs font-bold uppercase tracking-wide text-muted-foreground">{variant.meta}{variant.recommended && <span class="ml-1 rounded-full bg-sun px-2 py-0.5 text-[11px] text-ink normal-case tracking-normal">⭐ Doporučujeme</span>}</p>
       <p class="mt-1 hidden text-sm text-muted-foreground sm:block">{variant.text}</p>
     </a>
   ))}

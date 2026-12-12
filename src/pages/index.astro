@@ -19,8 +19,8 @@ const steps = [
     character: "bun" as const,
     background: "bg-peach",
     title: "Udělej si test podle zájmů",
-    text: "Pár krátkých otázek o tom, co tě baví. Na konci uvidíš obory, které odpovídají tvým zájmům.",
-    href: "/test/",
+    text: "Ohodnotíš konkrétní činnosti, které tě baví. Na konci uvidíš obory, proč ti vyšly, a školy, kde je najdeš.",
+    href: siteConfig.quizLink.href,
     link: "Spustit test",
   },
   {
@@ -73,9 +73,13 @@ const mapPins = [
           Zjisti, co tě baví, a podívej se, které školy to učí. Bez registrace a zadarmo.
         </p>
         <div class="mt-8 flex flex-col gap-4 sm:flex-row">
-          <a href={withBase("/test/")} class="btn-primary btn-cta">Udělej si test podle zájmů <span class="cta-arrow" aria-hidden="true">→</span></a>
+          <a href={withBase(siteConfig.quizLink.href)} class="btn-primary btn-cta">Udělej si test podle zájmů <span class="cta-arrow" aria-hidden="true">→</span></a>
           <a href={withBase("/skoly/")} class="btn-outline">Prohlédnout školy</a>
         </div>
+        <p class="mt-3 text-sm text-muted-foreground">
+          Podrobný test, asi 5–8 minut. Spěcháš?
+          <a href={withBase(siteConfig.quickQuizLink.href)} class="font-semibold text-primary underline underline-offset-2">Zkus rychlý test za 2 minuty</a>.
+        </p>
         <ul class="mt-8 flex flex-wrap gap-3 text-sm font-semibold">
           <li class="rounded-[3px] bg-card px-4 py-2 shadow-paper">🏫 {schools.length} škol</li>
           <li class="rounded-[3px] bg-card px-4 py-2 shadow-paper">📚 {programCount} oborů</li>

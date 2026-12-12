@@ -2,6 +2,7 @@
 export const prerender = true;
 
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { siteConfig } from "../../config/site";
 import { dormitoryLabel, inspectionSource, schoolProgramSources, schoolProgramsSnapshotDate, schoolSnapshotDate, schoolSource, schools, uniqueSchoolPrograms } from "../../data/schools";
 import towns from "../../data/towns.json";
 import { cermatFor, cermatInfo } from "../../data/cermat";
@@ -578,7 +579,7 @@ const metadata = {
         </section>
 
         <div class="mt-8 flex flex-wrap gap-3">
-          <a href={withBase("/test/")} class="btn-primary">Zkusit test zájmů</a>
+          <a href={withBase(siteConfig.quizLink.href)} class="btn-primary">Zkusit test zájmů</a>
           <a href={withBase("/skoly/")} class="btn-outline">Přejít na katalog</a>
           <a href={withBase("/oblibene/")} class="btn-outline">Moje oblíbené</a>
         </div>

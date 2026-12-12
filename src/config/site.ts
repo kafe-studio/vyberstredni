@@ -45,7 +45,8 @@ export const siteConfig = {
     { text: "Mapa oborů", href: "/mapa/" },
     { text: "Oblíbené", href: "/oblibene/" },
   ],
-  quizLink: { text: "Rychlý test zájmů", href: "/test/" },
-  /** The longer quiz built on concrete activities, next to the main quiz button. */
-  detailedQuizLink: { text: "Podrobný test", href: "/podrobnytest/" },
+  /** The main interest quiz (built on concrete activities): the call-to-action everywhere. */
+  quizLink: { text: "Podrobný test zájmů", href: "/podrobnytest/" },
+  /** The short quiz (6 questions), offered next to the main one. */
+  quickQuizLink: { text: "Rychlý test", href: "/test/" },
 };
