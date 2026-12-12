@@ -316,3 +316,19 @@ html.reveal-ready .reveal.active {
   .print-only { display: block !important; }
 }
 .print-only { display: none; }
+
+/* Quiz results (both tests): three numbered blocks with the same heading look, meters for fit and interests. */
+.results-block { margin-top: 3.5rem; }
+.results-heading { display: flex; align-items: center; gap: 0.75rem; font-size: 1.75rem; line-height: 1.15; font-weight: 800; }
+.results-num {
+  display: inline-grid; place-items: center; flex-shrink: 0; width: 2.25rem; height: 2.25rem; border-radius: 999px;
+  background: var(--color-ink); color: #fff; font-size: 1.1rem; font-weight: 800;
+}
+.results-jump {
+  display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.25rem 0.85rem 0.25rem 0.25rem; border-radius: 999px;
+  background: var(--color-card); border: 2px solid var(--color-ink); color: var(--color-ink); transition: background 0.15s;
+}
+.results-jump:hover { background: var(--color-sun); }
+.results-jump .results-num { width: 1.6rem; height: 1.6rem; font-size: 0.8rem; }
+.fit-meter { height: 0.6rem; border-radius: 999px; background: rgb(30 35 51 / 0.1); overflow: hidden; }
+.fit-meter > span { display: block; height: 100%; border-radius: 999px; }

@@ -29,7 +29,8 @@ const stepBackgrounds = Array.from({ length: totalSteps }, (_, index) => backgro
 
 <BaseLayout {metadata} showQuizBanner={false}>
   <section class="px-6 pb-20 pt-28 md:pt-32">
-    <div class="mx-auto max-w-2xl">
+    <div class="mx-auto max-w-5xl">
+      <div class="mx-auto max-w-2xl">
       <header class="no-print mb-8 text-center">
         <span class="sticker-note -rotate-2 bg-lime">6 otázek, zabere to asi 2 minuty</span>
         <h1 class="mt-4 text-4xl font-extrabold md:text-5xl">Test zájmů</h1>
@@ -127,6 +128,7 @@ const stepBackgrounds = Array.from({ length: totalSteps }, (_, index) => backgro
       </div>
       </div>
 
+      </div>
       <div id="results" class="scroll-mt-24" hidden>
         <PrintResults part="header" title="Test zájmů – rychlý: výsledek" />
         <div id="shared-banner" class="no-print mb-4 -rotate-1 rounded-[4px] border-2 border-ink bg-sun p-4 text-sm font-semibold text-ink shadow-paper" hidden>
@@ -138,7 +140,13 @@ const stepBackgrounds = Array.from({ length: totalSteps }, (_, index) => backgro
             <Character name="duo-hoodie-bun" class="w-full" />
           </div>
           <span class="sticker-note -rotate-2 bg-sun">Hotovo!</span>
-          <h2 class="mt-3 text-3xl font-extrabold">Tohle tě baví podle rychlého testu</h2>
+          <h2 class="mt-3 text-3xl font-extrabold md:text-4xl">Tohle ti vyšlo v rychlém testu</h2>
+          <ol class="mt-4 flex flex-wrap gap-2 text-sm font-bold" aria-label="Obsah výsledku">
+            <li><a href="#interests-block" class="results-jump"><span class="results-num">1</span> Co tě baví</a></li>
+            <li><a href="#recommended-programs" class="results-jump"><span class="results-num">2</span> Obory pro tebe</a></li>
+            <li><a href="#schools-block" class="results-jump"><span class="results-num">3</span> Kde studovat</a></li>
+          </ol>
+          <h3 id="interests-block" class="mt-6 flex scroll-mt-24 items-center gap-2 text-lg font-extrabold"><span class="results-num">1</span> Co tě baví</h3>
           <p id="interest-hint" class="no-print mt-2 text-sm text-muted-foreground" aria-live="polite" hidden>
             Klepnutím zájem vypneš nebo zapneš – obory a školy se hned přepočítají.
           </p>
@@ -148,21 +156,24 @@ const stepBackgrounds = Array.from({ length: totalSteps }, (_, index) => backgro
             <p id="track-hint-text"></p>
             <button id="switch-track" type="button" class="btn-primary mt-3 px-4 py-2 text-sm">Ukázat všechny typy škol</button>
           </div>
-          <div class="no-print mt-5 flex flex-wrap gap-3">
-            <button id="edit-answers" type="button" class="btn-outline">Změnit odpovědi</button>
-            <button id="restart" type="button" class="btn-outline">🔄 Začít úplně od nuly</button>
+          <div class="no-print mt-5 flex flex-wrap items-center gap-3">
+            <button id="edit-answers" type="button" class="btn-outline px-4 py-2 text-sm">✏️ Změnit odpovědi</button>
+            <button id="restart" type="button" class="btn-outline px-4 py-2 text-sm">🔄 Začít úplně od nuly</button>
+            <span class="text-xs text-muted-foreground">Odpovědi i bydliště si pamatuje jen tvůj prohlížeč.</span>
           </div>
-          <p class="no-print mt-3 text-xs text-muted-foreground">Odpovědi i bydliště si pamatuje jen tvůj prohlížeč, dokud je nesmažeš.</p>
         </div>
 
-        <section id="recommended-programs" class="mt-10" hidden>
-          <h2 class="text-2xl font-extrabold">Obory, které ti doporučuju</h2>
-          <p class="mt-1 text-sm text-muted-foreground">Klikni na obor a uvidíš všechny školy, které ho nabízejí, seřazené od nejbližší.</p>
-          <ul id="recommended-programs-list" class="mt-4 grid gap-2 sm:grid-cols-2"></ul>
+        <section id="recommended-programs" class="results-block scroll-mt-24" hidden>
+          <h2 class="results-heading"><span class="results-num">2</span> Obory pro tebe</h2>
+          <p class="mt-1 text-sm text-muted-foreground">Barevné štítky říkají, ke kterému tvému zájmu obor patří. Klikni na obor a uvidíš všechny školy, které ho nabízejí.</p>
+          <ul id="recommended-programs-list" class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></ul>
         </section>
 
-        <div class="mb-4 mt-10 flex flex-wrap items-end justify-between gap-3">
-          <h2 class="text-2xl font-extrabold">Školy, které by ti mohly sednout</h2>
+        <div id="schools-block" class="results-block mb-4 flex scroll-mt-24 flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 class="results-heading"><span class="results-num">3</span> Kde studovat</h2>
+            <p class="mt-1 text-sm text-muted-foreground">Školy, které ti můžou sednout. Barevný pruh ukazuje tvůj zájem, kterému škola odpovídá nejvíc.</p>
+          </div>
           <label class="no-print flex items-center gap-2 text-sm">
             <span class="font-medium text-muted-foreground">Řadit podle</span>
             <select id="results-sort" class="rounded-[6px] border-2 border-ink/60 bg-card px-2 py-1.5 font-semibold text-foreground">
@@ -170,7 +181,7 @@ const stepBackgrounds = Array.from({ length: totalSteps }, (_, index) => backgro
             </select>
           </label>
         </div>
-        <div id="recommendations" class="space-y-4"></div>
+        <div id="recommendations" class="grid gap-4 md:grid-cols-2"></div>
         <button id="more-results" type="button" class="no-print btn-outline mt-6 w-full" hidden>Zobrazit další školy</button>
         <p id="results-print-more" class="print-only mt-4 text-sm text-muted-foreground"></p>
         <div class="no-print mt-10 flex flex-wrap items-center gap-2 border-t-2 border-dashed border-border pt-4">
@@ -460,6 +471,10 @@ const stepBackgrounds = Array.from({ length: totalSteps }, (_, index) => backgro
         "bg-orange/40 text-ink",
       ];
       const interestColor = (category: Category) => INTEREST_COLORS[allInterests.indexOf(category)] ?? "bg-muted text-ink";
+      /** The same colours as card stripes, so a school or program shows which interest it serves. */
+      const INTEREST_STRIPES = ["border-primary", "border-sun", "border-mint", "border-sky", "border-peach", "border-pink", "border-lime", "border-orange"];
+      const interestStripe = (category: Category | undefined) =>
+        (category ? INTEREST_STRIPES[allInterests.indexOf(category)] : undefined) ?? "border-border";
       const interestTag = (category: Category, size: "card" | "program") => {
         const main = category === mainCategory;
         const sizing = size === "card" ? "px-2.5 py-1 text-xs" : "px-2 py-0.5 text-[11px]";
@@ -478,12 +493,12 @@ const stepBackgrounds = Array.from({ length: totalSteps }, (_, index) => backgro
         const href = withBase(`/skoly/${encodeURIComponent(school.id)}/`);
         const facts = schoolFacts(sortable(school), currentSort());
         return `
-          <article class="school-card p-5" data-school-id="${escapeHtml(school.id)}">
-            <a class="font-display text-xl font-extrabold leading-snug text-ink hover:text-primary" href="${href}">${escapeHtml(school.name)}</a>
-            <p class="mt-1 text-sm text-muted-foreground">${escapeHtml(school.region)}</p>
-            <p class="mt-2 flex flex-wrap gap-2 text-xs">
+          <article class="school-card flex flex-col border-l-8 ${interestStripe(bestMatch[0])} p-5 before:hidden" data-school-id="${escapeHtml(school.id)}">
+            <a class="font-display text-lg font-extrabold leading-snug text-ink hover:text-primary" href="${href}">${escapeHtml(school.name)}</a>
+            <p class="mt-0.5 text-sm text-muted-foreground">📍 ${escapeHtml(school.town ? `${school.town} · ${school.region}` : school.region)}</p>
+            <p class="mt-2 flex flex-wrap gap-1.5 text-xs">
               ${tuitionChipHtml(school.founderCode)}
-              ${school.dormitory ? `<span class="rounded-full bg-mint/40 px-2.5 py-1 font-bold text-ink">🛏️ Má internát: ${escapeHtml(school.dormitory)}</span>` : ""}
+              ${school.dormitory ? `<span class="rounded-full bg-mint/40 px-2.5 py-1 font-bold text-ink" title="${escapeHtml(school.dormitory)}">🛏️ internát</span>` : ""}
               ${openDayChipHtml(school.openDays, localToday())}
             </p>
             ${facts.length ? `<p class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold text-ink/80">${facts.map((fact) => `<span>${escapeHtml(fact)}</span>`).join("")}</p>` : ""}
@@ -504,14 +519,14 @@ const stepBackgrounds = Array.from({ length: totalSteps }, (_, index) => backgro
                 const focus = program.specialization
                   ? ` <span class="rounded-full bg-lime/40 px-2 py-0.5 text-[11px] font-bold text-ink">🎯 zaměření ${escapeHtml(program.specialization)}</span>`
                   : "";
-                return `<li class="flex gap-2"><span class="text-primary" aria-hidden="true">✓</span><span><a class="underline decoration-primary/40 underline-offset-2 hover:text-primary" href="${programPageUrl(program.code)}" title="Všechny školy s tímto oborem">${escapeHtml(program.name)}</a>${focus}${tags.length
-                  ? ` <span class="ml-1 inline-flex flex-wrap gap-1 align-middle">${tags.map((category) => interestTag(category, "program")).join("")}</span>`
-                  : ""}</span></li>`;
+                return `<li class="rounded-[3px] bg-muted/60 px-2.5 py-2"><a class="font-semibold text-ink underline decoration-primary/40 underline-offset-2 hover:text-primary" href="${programPageUrl(program.code)}" title="Všechny školy s tímto oborem">${escapeHtml(program.name)}</a>${focus || tags.length
+                  ? `<span class="mt-1 flex flex-wrap gap-1">${focus}${tags.map((category) => interestTag(category, "program")).join("")}</span>`
+                  : ""}</li>`;
               }).join("")}
             </ul>
             ${more > 0 ? `<p class="mt-1 text-xs text-muted-foreground">+ ${more} ${pluralPrograms(more)}</p>` : ""}
             ${schoolProgramsDetailsHtml(school.programs, `Doporučené obory a zaměření (${school.programs.length})`)}
-            <a class="btn-primary mt-4 w-full sm:w-auto" href="${href}">Detail školy →</a>
+            <a class="mt-auto pt-3 text-sm font-bold text-primary hover:underline" href="${href}">Detail školy →</a>
           </article>`;
       };
 
@@ -534,14 +549,15 @@ const stepBackgrounds = Array.from({ length: totalSteps }, (_, index) => backgro
         programsList.innerHTML = programs.map((program) => {
           const duplicate = names.filter((name) => name === program.name).length > 1;
           const matched = matchedInterests(program.categories, activeInterests);
-          return `<li class="flex flex-col rounded-[3px] border border-border bg-card p-3 shadow-paper">
-            <a class="flex flex-1 flex-col gap-1.5 transition hover:-translate-y-0.5" href="${programPageUrl(program.code)}">
-              <span class="font-semibold text-foreground">${escapeHtml(program.name)}${duplicate ? ` <span class="text-xs font-normal text-muted-foreground">${escapeHtml(program.code)}</span>` : ""}</span>
-              ${matched.length ? `<span class="flex flex-wrap gap-1">${matched.map((category) => interestTag(category, "program")).join("")}</span>` : ""}
-              ${program.specializations.length ? `<span class="text-xs text-muted-foreground">🎯 Hlavně se zaměřením: ${escapeHtml(program.specializations.slice(0, 3).join(", "))}</span>` : ""}
-              <span class="text-xs font-semibold text-primary">Školy s tímto oborem →</span>
-            </a>
+          const focus = program.specializations.slice(0, 3);
+          return `<li class="track-card flex flex-col border-t-8 ${interestStripe(matched[0])} p-4">
+            <a class="font-display text-lg font-extrabold leading-snug text-ink hover:text-primary" href="${programPageUrl(program.code)}">${escapeHtml(program.name)}${duplicate ? ` <span class="text-xs font-normal text-muted-foreground">${escapeHtml(program.code)}</span>` : ""}</a>
+            <p class="mt-1 text-xs text-muted-foreground">Nabízí ${program.schools} ${program.schools === 1 ? "doporučená škola" : program.schools < 5 ? "doporučené školy" : "doporučených škol"}</p>
+            ${matched.length ? `<p class="mt-2 flex flex-wrap gap-1">${matched.map((category) => interestTag(category, "program")).join("")}</p>` : ""}
+            ${focus.length ? `<p class="mt-3 text-xs font-bold uppercase tracking-widest text-muted-foreground">🎯 Hlavně se zaměřením</p>
+              <ul class="mt-1 flex flex-wrap gap-1">${focus.map((name) => `<li class="rounded-full bg-sky/40 px-2 py-0.5 text-[11px] font-bold text-ink">${escapeHtml(name)}</li>`).join("")}</ul>` : ""}
             ${specializationDetailsHtml(specializationsByCode.get(program.code), program.specializations)}
+            <a class="mt-auto pt-3 text-sm font-bold text-primary hover:underline" href="${programPageUrl(program.code)}">Školy s tímto oborem →</a>
           </li>`;
         }).join("");
       };

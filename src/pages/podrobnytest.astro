@@ -23,15 +23,15 @@ const metadata = {
 
 <BaseLayout {metadata} showQuizBanner={false}>
   <section class="px-6 pb-20 pt-28 md:pt-32">
-    <div class="mx-auto max-w-3xl">
-      <header class="no-print mb-8 text-center">
+    <div class="mx-auto max-w-5xl">
+      <header class="no-print mx-auto mb-8 max-w-3xl text-center">
         <span class="sticker-note -rotate-2 bg-peach">Zabere to asi 5–8 minut</span>
         <h1 class="mt-4 text-4xl font-extrabold md:text-5xl">Podrobný test zájmů</h1>
         <p class="mt-3 text-muted-foreground">Ohodnoť konkrétní činnosti. Na konci uvidíš obory, které je opravdu učí, a proč ti vyšly.</p>
       </header>
-      <div class="no-print"><QuizVariantSwitch current="detailed" /></div>
+      <div class="no-print mx-auto max-w-3xl"><QuizVariantSwitch current="detailed" /></div>
 
-      <div id="pilot-quiz" class="track-card scroll-mt-24 p-6 md:p-8">
+      <div id="pilot-quiz" class="track-card mx-auto max-w-3xl scroll-mt-24 p-6 md:p-8">
         <div class="mb-6">
           <div class="mb-2 flex items-center justify-between gap-3 text-sm text-muted-foreground">
             <span id="pilot-step-label" aria-live="polite"></span>
@@ -57,28 +57,55 @@ const metadata = {
           <a class="ml-1 text-primary underline" href={withBase(siteConfig.quizLink.href)}>Udělej si vlastní test →</a>
         </div>
         <div class="track-card relative overflow-hidden bg-lilac p-6 md:p-8 md:pr-56">
-          <div class="pointer-events-none absolute -bottom-6 -right-6 hidden w-56 md:block" aria-hidden="true">
+          <div class="pointer-events-none absolute -bottom-6 -right-6 hidden w-52 md:block" aria-hidden="true">
             <Character name="duo-vest-cap" class="w-full" />
           </div>
           <span class="sticker-note -rotate-2 bg-sun">Hotovo! 🎉</span>
-          <h2 class="mt-3 text-3xl font-extrabold">Tohle ti vyšlo v podrobném testu</h2>
-          <p class="mt-2 font-semibold text-ink"><span class="hl">Obory, které ti můžou sednout</span> – a proč zrovna ty.</p>
-          <div id="pilot-status" class="mt-3 text-sm"></div>
-          <div class="no-print mt-5 flex flex-wrap gap-3">
-            <button id="pilot-edit" type="button" class="btn-outline">Změnit odpovědi</button>
-            <button id="pilot-restart" type="button" class="btn-outline">🔄 Začít znovu</button>
+          <h2 class="mt-3 text-3xl font-extrabold md:text-4xl">Tohle ti vyšlo v podrobném testu</h2>
+          <ol class="mt-4 flex flex-wrap gap-2 text-sm font-bold" aria-label="Obsah výsledku">
+            <li><a href="#pilot-profile" class="results-jump"><span class="results-num">1</span> Co tě baví</a></li>
+            <li><a href="#pilot-tips-section" class="results-jump"><span class="results-num">2</span> Obory pro tebe</a></li>
+            <li><a href="#pilot-offers-section" class="results-jump"><span class="results-num">3</span> Kde studovat</a></li>
+          </ol>
+          <div id="pilot-status" class="mt-4 text-sm"></div>
+          <div class="no-print mt-5 flex flex-wrap items-center gap-3">
+            <button id="pilot-edit" type="button" class="btn-outline px-4 py-2 text-sm">✏️ Změnit odpovědi</button>
+            <button id="pilot-restart" type="button" class="btn-outline px-4 py-2 text-sm">🔄 Začít znovu</button>
+            <span class="text-xs text-muted-foreground">Odpovědi si pamatuje jen tvůj prohlížeč.</span>
           </div>
-          <p class="no-print mt-3 text-xs text-muted-foreground">Odpovědi si pamatuje jen tvůj prohlížeč.</p>
         </div>
 
-        <ol id="pilot-tips" class="mt-8 space-y-4"></ol>
-        <section id="pilot-partial" class="mt-8" hidden>
-          <h2 class="text-xl font-extrabold">👀 Možná tě zaujme i</h2>
-          <p class="mt-1 text-sm text-muted-foreground">Sedí ti část toho, co se tu učí. Mrkni, jestli tě lákají i ostatní činnosti.</p>
-          <ul id="pilot-partial-list" class="mt-3 grid gap-2 sm:grid-cols-2"></ul>
+        <section id="pilot-profile" class="results-block scroll-mt-24" aria-labelledby="pilot-profile-heading">
+          <h2 id="pilot-profile-heading" class="results-heading"><span class="results-num">1</span> Co tě baví</h2>
+          <p class="mt-1 text-sm text-muted-foreground">Z tvých odpovědí: jak moc tě baví jednotlivé oblasti a které činnosti nejvíc.</p>
+          <div class="mt-4 grid gap-4 md:grid-cols-2">
+            <div class="track-card p-5">
+              <h3 class="text-xs font-bold uppercase tracking-widest text-muted-foreground">Oblasti</h3>
+              <ul id="pilot-profile-bars" class="mt-3 space-y-2.5"></ul>
+            </div>
+            <div class="track-card p-5">
+              <h3 class="text-xs font-bold uppercase tracking-widest text-muted-foreground">Nejvíc tě baví</h3>
+              <ul id="pilot-profile-likes" class="mt-3 flex flex-wrap gap-1.5"></ul>
+              <div id="pilot-profile-dislikes" class="mt-4" hidden>
+                <h3 class="text-xs font-bold uppercase tracking-widest text-muted-foreground">Spíš ne</h3>
+                <ul class="mt-2 flex flex-wrap gap-1.5"></ul>
+              </div>
+            </div>
+          </div>
         </section>
 
-        <section id="pilot-skills" class="mt-10" hidden>
+        <section id="pilot-tips-section" class="results-block scroll-mt-24" aria-labelledby="pilot-tips-heading">
+          <h2 id="pilot-tips-heading" class="results-heading"><span class="results-num">2</span> Obory pro tebe</h2>
+          <p class="mt-1 text-sm text-muted-foreground">Seřazené podle toho, jak ti sedí. Ukazatel shody říká, jak moc tě baví, co se v oboru dělá.</p>
+          <ol id="pilot-tips" class="mt-6 grid gap-5 md:grid-cols-2"></ol>
+          <section id="pilot-partial" class="mt-8 rounded-[4px] border-2 border-dashed border-ink/25 p-4" hidden>
+            <h3 class="text-lg font-extrabold">👀 Možná tě zaujme i</h3>
+            <p class="mt-1 text-sm text-muted-foreground">Sedí ti část toho, co se tu učí. Mrkni, jestli tě lákají i ostatní činnosti.</p>
+            <ul id="pilot-partial-list" class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3"></ul>
+          </section>
+        </section>
+
+        <section id="pilot-skills" class="results-block" hidden>
           <h2 class="text-2xl font-extrabold">🧩 Jak řešíš úlohy</h2>
           <p class="mt-1 text-sm text-muted-foreground">
             Orientační zpětná vazba k dovednostem, ne IQ ani předpověď přijetí. Na doporučené obory nemá vliv.
@@ -86,10 +113,11 @@ const metadata = {
           <div id="pilot-skills-body" class="mt-4 space-y-3"></div>
         </section>
 
-        <section id="pilot-offers-section" class="mt-10">
-          <h2 class="text-2xl font-extrabold">🏫 Kde se dá studovat</h2>
-          <p class="mt-1 text-sm text-muted-foreground">Školy s doporučenými obory. Nejdřív ty s oborem, který ti sedí nejvíc, pak podle vzdálenosti.</p>
-          <div class="no-print mt-4 grid gap-3 rounded-[4px] border border-border bg-card p-4 sm:grid-cols-2">
+        <section id="pilot-offers-section" class="results-block scroll-mt-24" aria-labelledby="pilot-offers-heading">
+          <h2 id="pilot-offers-heading" class="results-heading"><span class="results-num">3</span> Kde studovat</h2>
+          <p class="mt-1 text-sm text-muted-foreground">Školy s tvými obory. Barevná značka u oboru říká, ke kterému tipu patří.</p>
+          <div id="pilot-tip-legend" class="mt-3 flex flex-wrap gap-2 text-xs"></div>
+          <div class="no-print mt-4 grid gap-3 rounded-[4px] border-2 border-ink/15 bg-card p-4 sm:grid-cols-2 lg:grid-cols-4">
             <label class="block text-sm">
               <span class="mb-1 block font-medium">Kraj</span>
               <select id="pilot-region" class="w-full rounded-[6px] border-2 border-ink/60 bg-white px-2 py-2">
@@ -103,9 +131,9 @@ const metadata = {
                 <option value="">Nejdřív vyber kraj</option>
               </select>
             </label>
-            <div class="sm:col-span-2">
-              <button id="pilot-geolocation" type="button" class="btn-outline w-full px-3 py-2 text-sm">📍 Použít moji polohu</button>
-              <p id="pilot-home-status" class="mt-1 text-sm text-muted-foreground" aria-live="polite"></p>
+            <div class="flex flex-wrap items-center gap-3 sm:col-span-2 lg:order-last lg:col-span-4">
+              <button id="pilot-geolocation" type="button" class="btn-outline px-3 py-1.5 text-sm">📍 Použít moji polohu</button>
+              <p id="pilot-home-status" class="text-sm text-muted-foreground" aria-live="polite"></p>
             </div>
             <label class="block text-sm">
               <span class="mb-1 block font-medium">Dojezd (vzdušnou čarou)</span>
@@ -125,7 +153,7 @@ const metadata = {
                 <option value="vyucni">Jen s výučním listem</option>
               </select>
             </label>
-            <label id="pilot-verified-field" class="flex items-center gap-2 text-sm sm:col-span-2" hidden>
+            <label id="pilot-verified-field" class="flex items-center gap-2 text-sm sm:col-span-2 lg:order-last lg:col-span-4" hidden>
               <input id="pilot-verified" type="checkbox" class="size-4" />
               <span>Jen školy, kde je zvolená podpora ověřená v rejstříku</span>
             </label>
@@ -140,7 +168,7 @@ const metadata = {
               </select>
             </label>
           </div>
-          <ul id="pilot-offers" class="mt-3 space-y-4"></ul>
+          <ul id="pilot-offers" class="mt-3 grid gap-4 md:grid-cols-2"></ul>
           <button id="pilot-more" type="button" class="no-print btn-outline mt-4 w-full" hidden>Zobrazit další školy</button>
           <p id="pilot-print-more" class="print-only mt-3 text-sm text-muted-foreground"></p>
           <div class="no-print mt-10 flex flex-wrap items-center gap-2 border-t-2 border-dashed border-border pt-4">
@@ -185,7 +213,7 @@ const metadata = {
     import { isInCzechRepublic } from "../lib/regions";
     import { tuitionChipHtml } from "../lib/tuition";
     import { localToday, openDayChipHtml } from "../lib/school-extras";
-    import { ACTIVITIES, AREAS, RATING_SCALE, UNKNOWN_LABEL, isActivityId, isRating, type ActivityId } from "../lib/pilot/activities";
+    import { ACTIVITIES, ACTIVITY_IDS, AREAS, RATING_SCALE, UNKNOWN_LABEL, areaOfActivity, isActivityId, isRating, type ActivityId } from "../lib/pilot/activities";
     import { PROGRAM_PROFILES, programSourceUrl } from "../lib/pilot/program-activities";
     import {
       endingAlternatives,
@@ -195,6 +223,7 @@ const metadata = {
       recommendPrograms,
       refinementActivities,
       matchesEnding,
+      programLevel,
       programPriority,
       tipReason,
       type EndingAlternative,
@@ -552,15 +581,59 @@ const metadata = {
       const tipLabel = (code: string | undefined) => (code ? `${code} ${programName(code)}` : "");
       const skillsByArea = () => new Map(skillResults(state.skills).map((result) => [result.area, result]));
 
-      /** Sticky-note badge (in place of the tape) and edge colour per tip: medals for the top three. */
+      /** Badge, colours and meter colour per tip: medals for the top three. Offers use the same looks. */
       const TIP_LOOKS = [
-        { badge: "🥇", bg: "bg-sun", rotate: "rotate-2", edge: "border-sun" },
-        { badge: "🥈", bg: "bg-lime", rotate: "-rotate-2", edge: "border-lime" },
-        { badge: "🥉", bg: "bg-peach", rotate: "rotate-1", edge: "border-orange" },
-        { badge: "⭐", bg: "bg-sky", rotate: "-rotate-1", edge: "border-sky" },
-        { badge: "⭐", bg: "bg-pink", rotate: "rotate-2", edge: "border-pink" },
+        { badge: "🥇", bg: "bg-sun", edge: "border-sun", color: "var(--color-sun)" },
+        { badge: "🥈", bg: "bg-lime", edge: "border-lime", color: "var(--color-lime)" },
+        { badge: "🥉", bg: "bg-peach", edge: "border-orange", color: "var(--color-orange)" },
+        { badge: "⭐", bg: "bg-sky", edge: "border-sky", color: "var(--color-sky)" },
+        { badge: "⭐", bg: "bg-pink", edge: "border-pink", color: "var(--color-pink)" },
       ] as const;
+      const lookOf = (index: number) => TIP_LOOKS[index % TIP_LOOKS.length] ?? TIP_LOOKS[0];
 
+      /** "🎓 maturita", "🔧 výuční list" …: how the program ends, as a coloured badge. */
+      const endingBadge = (code: string) => {
+        const level = programLevel(code);
+        const style = level === "K" ? "bg-mint" : code.startsWith("78-42-M") ? "bg-lilac" : level === "H" || level === "E"
+          ? "bg-peach" : level === "P" ? "bg-pink/60" : "bg-sky/60";
+        const icon = level === "H" || level === "E" ? "🔧" : level === "P" ? "🎻" : "🎓";
+        return `<span class="inline-flex items-center gap-1 rounded-full ${style} px-2.5 py-0.5 text-xs font-bold text-ink">${icon} ${escapeHtml(endingLabel(code))}</span>`;
+      };
+
+      const chip = (text: string, style = "bg-lime/50") =>
+        `<li class="rounded-full ${style} px-2.5 py-0.5 text-xs font-bold text-ink">${text}</li>`;
+
+      /** The tip's reasons as chips: the liked activities with their area's icon. */
+      const reasonChips = (fit: ProgramFit) => fit.liked.slice(0, 4)
+        .map((activity) => chip(`${areaOfActivity(activity)?.icon ?? ""} ${escapeHtml(ACTIVITIES[activity].short)}`))
+        .join("");
+
+      /** "🎯 Sedí ti zaměření": the schools' specializations of the program that fit the answers. */
+      const specializationNote = (fit: ProgramFit) => {
+        if (fit.specializations.length === 0) return "";
+        const shown = fit.specializations.slice(0, 3);
+        const more = fit.specializations.length - shown.length;
+        return `<div class="mt-3">
+          <p class="text-xs font-bold uppercase tracking-widest text-muted-foreground">🎯 Sedí ti zaměření</p>
+          <ul class="mt-1 flex flex-wrap gap-1.5">${shown.map((name) => chip(escapeHtml(name), "bg-sky/40")).join("")}${more > 0 ? chip(`+ ${more} dalších`, "bg-muted") : ""}</ul>
+          ${fit.viaSpecialization
+            ? `<p class="mt-1.5 text-xs font-semibold text-ink">Vyšel díky zaměření, které mají jen některé školy – v bloku 3 ukazujeme jen je.</p>`
+            : `<p class="mt-1.5 text-xs text-muted-foreground">Školy s tímto zaměřením řadíme výš.</p>`}
+        </div>`;
+      };
+
+      /** "Priorita 1 · 💻 Počítače": the chosen area the tip belongs to (its best priority). */
+      const priorityChip = (code: string, core?: readonly ActivityId[]) => {
+        const position = programPriority(code, state.areas, core);
+        const area = AREAS.find((item) => item.id === state.areas[position]);
+        if (!area) return "";
+        return `<span class="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-0.5 text-xs font-bold text-white">Priorita ${position + 1} · ${area.icon} ${escapeHtml(area.label)}</span>`;
+      };
+
+      /**
+       * A tip as a compact card: medal, name, how it ends, the fit as a meter and the reasons as chips; the program's
+       * description, all specializations, skills and follow-ups wait under "Víc o oboru". The first tip spans the row.
+       */
       const tipCard = (tip: ProgramFit, position: number) => {
         const profile = PROGRAM_PROFILES[tip.code];
         if (!profile) return "";
@@ -573,43 +646,92 @@ const metadata = {
           const practice = result?.level === "practice" ? `<br /><span class="text-ink">💡 Návrh na procvičení: ${escapeHtml(skillPractice[area])}</span>` : "";
           return `<li><span class="font-semibold">${escapeHtml(skillAreaLabels[area])}:</span> ${escapeHtml(use)}${practice}</li>`;
         }).join("");
-        const look = TIP_LOOKS[(position - 1) % TIP_LOOKS.length] ?? TIP_LOOKS[0];
-        return `<li class="school-card border-l-8 ${look.edge} p-5 pt-7 before:hidden">
-          <span class="sticker-note absolute -top-4 right-4 z-[2] ${look.rotate} ${look.bg} text-lg shadow-paper">${look.badge} Tip ${position}</span>
-          <p class="text-xs font-bold uppercase tracking-widest text-muted-foreground">${escapeHtml(endingLabel(tip.code))}</p>
-          ${priorityChip(tip.code, tip.core)}
-          <a class="mt-1 block font-display text-xl font-extrabold leading-snug text-ink hover:text-primary" href="${programPageUrl(tip.code)}">${escapeHtml(programName(tip.code))} <span class="text-sm font-semibold text-muted-foreground">${escapeHtml(tip.code)}</span></a>
-          <p class="mt-3 -rotate-[0.5deg] rounded-[3px] bg-lime/40 px-3 py-2 font-semibold text-ink">💡 Proč: ${escapeHtml(tipReason(tip))}</p>
+        const look = lookOf(position - 1);
+        const fit = Math.round(tip.score * 100);
+        return `<li class="track-card flex flex-col border-t-8 ${look.edge} p-5 md:p-6 ${position === 1 ? "md:col-span-2" : ""}">
+          <div class="flex items-start gap-4">
+            <span class="grid size-14 shrink-0 place-items-center rounded-full ${look.bg} text-3xl shadow-paper" aria-hidden="true">${look.badge}</span>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-bold uppercase tracking-widest text-muted-foreground">Tip ${position}</p>
+              <a class="block font-display text-xl font-extrabold leading-snug text-ink hover:text-primary ${position === 1 ? "md:text-3xl" : ""}" href="${programPageUrl(tip.code)}">${escapeHtml(programName(tip.code))}</a>
+              <p class="mt-1.5 flex flex-wrap items-center gap-1.5">${endingBadge(tip.code)}${priorityChip(tip.code, tip.core)}<span class="text-xs text-muted-foreground">${escapeHtml(tip.code)}</span></p>
+            </div>
+          </div>
+          <div class="mt-4">
+            <p class="flex items-baseline justify-between text-xs font-bold text-ink"><span>Shoda se zájmy</span><span class="text-base">${fit} %</span></p>
+            <div class="fit-meter mt-1" role="img" aria-label="Shoda ${fit} procent"><span style="width:${fit}%;background:${look.color}"></span></div>
+          </div>
+          <p class="mt-4 text-xs font-bold uppercase tracking-widest text-muted-foreground">💡 Proč ti vyšel</p>
+          <ul class="mt-1 flex flex-wrap gap-1.5">${reasonChips(tip)}</ul>
           ${specializationNote(tip)}
-          ${specializationDetailsHtml(specializationsByCode.get(tip.code), tip.specializations)}
-          ${offTrack ? `<p class="mt-1 text-xs font-semibold text-muted-foreground">Jiný typ školy, než jsi vybral/a – ukazujeme ho, protože ti obsahem sedí.</p>` : ""}
-          <p class="mt-2 text-sm"><span class="font-semibold">Ukázka výuky:</span> ${escapeHtml(profile.sample)}</p>
-          ${skillLines ? `<details class="mt-2 text-sm"><summary class="cursor-pointer font-semibold text-primary">Jak se ti budou hodit dovednosti z úloh</summary><ul class="mt-2 space-y-1">${skillLines}</ul></details>` : ""}
-          ${followUps.length ? `<p class="mt-2 text-sm">Po vyučení můžeš pokračovat nástavbou: ${followUps.map((code) => `<a class="underline" href="${programPageUrl(code)}">${escapeHtml(programName(code))} (${escapeHtml(code)})</a>`).join(", ")}.</p>` : ""}
-          <p class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
-            <a class="font-semibold text-primary underline" href="${programPageUrl(tip.code)}">Obor v katalogu →</a>
-            <a class="text-muted-foreground underline" href="${programSourceUrl(tip.code, profile.source)}" target="_blank" rel="noopener">Zdroj: ${profile.source === "infoabsolvent" ? "Infoabsolvent" : "RVP"}</a>
-          </p>
+          ${offTrack ? `<p class="mt-3 text-xs font-semibold text-muted-foreground">Jiný typ školy, než jsi vybral/a – ukazujeme ho, protože ti obsahem sedí.</p>` : ""}
+          <details class="mt-auto border-t border-dashed border-border pt-3 text-sm [&:not([open])]:mt-4">
+            <summary class="cursor-pointer font-semibold text-primary">Víc o oboru</summary>
+            <p class="mt-2"><span class="font-semibold">Ukázka výuky:</span> ${escapeHtml(profile.sample)}</p>
+            ${specializationDetailsHtml(specializationsByCode.get(tip.code), tip.specializations)}
+            ${skillLines ? `<p class="mt-2 font-semibold">Jak se ti budou hodit dovednosti z úloh</p><ul class="mt-1 space-y-1">${skillLines}</ul>` : ""}
+            ${followUps.length ? `<p class="mt-2">Po vyučení můžeš pokračovat nástavbou: ${followUps.map((code) => `<a class="underline" href="${programPageUrl(code)}">${escapeHtml(programName(code))} (${escapeHtml(code)})</a>`).join(", ")}.</p>` : ""}
+            <p class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+              <a class="font-semibold text-primary underline" href="${programPageUrl(tip.code)}">Obor v katalogu →</a>
+              <a class="text-muted-foreground underline" href="${programSourceUrl(tip.code, profile.source)}" target="_blank" rel="noopener">Zdroj: ${profile.source === "infoabsolvent" ? "Infoabsolvent" : "RVP"}</a>
+            </p>
+          </details>
         </li>`;
       };
 
-      /** "🎯 Sedí ti zaměření: Informatika, …": the schools' specializations of the program that fit the answers. */
-      const specializationNote = (fit: ProgramFit) => {
-        if (fit.specializations.length === 0) return "";
-        const shown = fit.specializations.slice(0, 4);
-        const more = fit.specializations.length - shown.length;
-        const list = `${shown.map(escapeHtml).join(", ")}${more > 0 ? ` a ${more} dalších` : ""}`;
-        return fit.viaSpecialization
-          ? `<p class="mt-2 rounded-[3px] bg-sky/30 px-3 py-2 text-sm text-ink">🎯 Vyšel hlavně díky zaměření, které mají jen některé školy: <span class="font-semibold">${list}</span>. Níže ukazujeme jen školy s ním.</p>`
-          : `<p class="mt-2 text-sm text-ink">🎯 <span class="font-semibold">Sedí ti zaměření:</span> ${list} – školy s ním řadíme výš.</p>`;
+      /**
+       * Block 1: how much the student likes each area (average of the answered activities, as bars) and the activities
+       * rated "Moc" and "Spíš ano" as chips; "Vůbec" ones listed apart.
+       */
+      const renderProfile = () => {
+        const bars = document.getElementById("pilot-profile-bars");
+        const likes = document.getElementById("pilot-profile-likes");
+        const dislikes = document.getElementById("pilot-profile-dislikes");
+        const rated = (activity: ActivityId) => {
+          const rating = state.ratings[activity];
+          return typeof rating === "number" ? rating : null;
+        };
+        const colors = ["--color-primary", "--color-orange", "--color-sun", "--color-lime", "--color-sky", "--color-lilac", "--color-pink"];
+        const rows = AREAS
+          .map((area) => {
+            const values = area.activities.flatMap((activity) => {
+              const rating = rated(activity);
+              return rating === null ? [] : [Number(rating)];
+            });
+            return values.length ? { area, share: values.reduce((sum, value) => sum + value, 0) / (values.length * 3) } : null;
+          })
+          .filter((row): row is { area: (typeof AREAS)[number]; share: number } => row !== null)
+          .sort((left, right) => right.share - left.share);
+        if (bars) {
+          bars.innerHTML = rows.length
+            ? rows.map(({ area, share }, index) => `<li>
+                <p class="flex items-baseline justify-between text-sm font-semibold"><span>${area.icon} ${escapeHtml(area.label)}</span><span class="text-xs text-muted-foreground">${Math.round(share * 100)} %</span></p>
+                <div class="fit-meter mt-1"><span style="width:${Math.max(4, Math.round(share * 100))}%;background:var(${colors[index % colors.length]})"></span></div>
+              </li>`).join("")
+            : `<li class="text-sm text-muted-foreground">Zatím jsi neohodnotil(a) žádnou činnost.</li>`;
+        }
+        const byRating = (value: number) => ACTIVITY_IDS.filter((activity) => rated(activity) === value);
+        if (likes) {
+          const loved = byRating(3).map((activity) => chip(`❤️ ${escapeHtml(ACTIVITIES[activity].short)}`, "bg-pink/50"));
+          const liked = byRating(2).map((activity) => chip(`👍 ${escapeHtml(ACTIVITIES[activity].short)}`, "bg-lime/50"));
+          likes.innerHTML = [...loved, ...liked].join("") || `<li class="text-sm text-muted-foreground">Nic jsi neoznačil(a) jako oblíbené.</li>`;
+        }
+        if (dislikes) {
+          const items = byRating(0).map((activity) => chip(escapeHtml(ACTIVITIES[activity].short), "bg-muted text-muted-foreground"));
+          dislikes.hidden = items.length === 0;
+          const list = dislikes.querySelector("ul");
+          if (list) list.innerHTML = items.join("");
+        }
       };
 
-      /** "Priorita 1 · 💻 Počítače": the chosen area the tip belongs to (its best priority). */
-      const priorityChip = (code: string, core?: readonly ActivityId[]) => {
-        const position = programPriority(code, state.areas, core);
-        const area = AREAS.find((item) => item.id === state.areas[position]);
-        if (!area) return "";
-        return `<p class="mt-1"><span class="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-0.5 text-xs font-bold text-white">Priorita ${position + 1} · ${area.icon} ${escapeHtml(area.label)}</span></p>`;
+      /** Block 3's legend: which colour and medal belongs to which tip. */
+      const renderTipLegend = () => {
+        const legend = document.getElementById("pilot-tip-legend");
+        if (!legend || !recommendation) return;
+        legend.innerHTML = recommendation.tips.map((tip, index) => {
+          const look = lookOf(index);
+          return `<span class="inline-flex items-center gap-1 rounded-full ${look.bg} px-2.5 py-1 font-bold text-ink">${look.badge} ${escapeHtml(programName(tip.code))}</span>`;
+        }).join("");
       };
 
       const statusHtml = (result: ProgramRecommendation) => {
@@ -687,40 +809,47 @@ const metadata = {
       };
 
       /**
-       * One card per school with the same facts as the quick quiz (tuition, dormitory, open day, distance and
-       * CERMAT figures), then the school's recommended programs, each with whether it admitted students.
+       * One compact card per school: name, place, the same facts as the quick quiz, then its programs from the tips,
+       * each marked with its tip's medal so the student sees why the school is here. The stripe has the best tip's colour.
        */
       const schoolCard = (group: SchoolOffers) => {
         const href = withBase(`/skoly/${encodeURIComponent(group.school.id)}/`);
         const year = admissionsData?.year;
-        const tipCount = offerCodeCount;
-        const facts = schoolFacts(sortableSchool(group, statsById, tipCount), currentSort());
+        const tipCount = recommendation?.tips.length ?? 0;
+        const facts = schoolFacts(sortableSchool(group, statsById, offerCodeCount), currentSort());
         const support = group.support.map((check) => check.verified
           ? `<span class="rounded-full bg-sky/30 px-2.5 py-1 font-bold text-ink">🤝 ${escapeHtml(supportNeedLabels[check.need])}: ověřeno</span>`
           : `<span class="rounded-full border border-dashed border-ink/40 px-2.5 py-1 font-semibold text-muted-foreground">${escapeHtml(supportNeedLabels[check.need])}: neověřeno – zeptej se školy</span>`).join("");
         const programs = group.programs.map((program) => {
+          const tipLook = program.rank < tipCount ? lookOf(program.rank) : null;
           const admission = program.admitted
-            ? `<span class="rounded-full bg-mint/50 px-2 py-0.5 text-[11px] font-bold text-ink">✓ V roce ${year ?? ""} přijímal (1. kolo, CERMAT)</span>`
-            : `<span class="rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold text-ink">Jen zápis v rejstříku – otevření ověř u školy</span>`;
-          return `<li class="flex gap-2"><span class="text-primary" aria-hidden="true">✓</span><span>
-            <a class="font-semibold underline decoration-primary/40 underline-offset-2 hover:text-primary" href="${programPageUrl(program.code)}" title="Všechny školy s tímto oborem">${escapeHtml(program.programName)}</a>
-            <span class="text-muted-foreground">${escapeHtml(program.code)} · ${escapeHtml(endingLabel(program.code))}</span>
-            ${program.specializations.length ? `<span class="ml-1 inline-block rounded-full bg-lime/40 px-2 py-0.5 align-middle text-[11px] font-bold text-ink">🎯 zaměření ${escapeHtml(program.specializations.join(", "))}</span>` : ""}
-            <span class="ml-1 inline-block align-middle">${admission}</span>
-          </span></li>`;
+            ? `<span class="rounded-full bg-mint/50 px-2 py-0.5 text-[11px] font-bold text-ink" title="V roce ${year ?? ""} přijímal uchazeče v 1. kole (CERMAT)">✓ přijímal ${year ?? ""}</span>`
+            : `<span class="rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold text-ink" title="Obor je zapsaný v rejstříku, ale v 1. kole nepřijímal – otevření ověř u školy">jen v rejstříku</span>`;
+          return `<li class="flex items-start gap-2 rounded-[3px] bg-muted/60 px-2.5 py-2">
+            <span class="grid size-7 shrink-0 place-items-center rounded-full ${tipLook?.bg ?? "bg-card"} text-sm" title="${tipLook ? `Tip ${program.rank + 1}` : "Blízký obor"}">${tipLook?.badge ?? "↳"}</span>
+            <span class="min-w-0">
+              <a class="font-semibold text-ink underline decoration-primary/40 underline-offset-2 hover:text-primary" href="${programPageUrl(program.code)}" title="Všechny školy s tímto oborem">${escapeHtml(program.programName)}</a>
+              <span class="block text-xs text-muted-foreground">${escapeHtml(endingLabel(program.code))}</span>
+              <span class="mt-1 flex flex-wrap gap-1">
+                ${program.specializations.length ? `<span class="rounded-full bg-sky/40 px-2 py-0.5 text-[11px] font-bold text-ink">🎯 ${escapeHtml(program.specializations.join(", "))}</span>` : ""}
+                ${admission}
+              </span>
+            </span>
+          </li>`;
         }).join("");
-        return `<li class="school-card p-5" data-school-id="${escapeHtml(group.school.id)}">
-          <a class="font-display text-xl font-extrabold leading-snug text-ink hover:text-primary" href="${href}">${escapeHtml(group.school.name)}</a>
-          <p class="mt-1 text-sm text-muted-foreground">${escapeHtml(group.school.town)} · ${escapeHtml(group.school.region)}</p>
-          <p class="mt-2 flex flex-wrap gap-2 text-xs">
+        const edge = group.rank < tipCount ? lookOf(group.rank).edge : "border-border";
+        return `<li class="school-card flex flex-col border-l-8 ${edge} p-5 before:hidden" data-school-id="${escapeHtml(group.school.id)}">
+          <a class="font-display text-lg font-extrabold leading-snug text-ink hover:text-primary" href="${href}">${escapeHtml(group.school.name)}</a>
+          <p class="mt-0.5 text-sm text-muted-foreground">📍 ${escapeHtml(group.school.town)} · ${escapeHtml(group.school.region)}</p>
+          <p class="mt-2 flex flex-wrap gap-1.5 text-xs">
             ${tuitionChipHtml(group.school.founderCode)}
-            ${group.school.dormitory ? `<span class="rounded-full bg-mint/40 px-2.5 py-1 font-bold text-ink">🛏️ Má internát: ${escapeHtml(group.school.dormitory)}</span>` : ""}
+            ${group.school.dormitory ? `<span class="rounded-full bg-mint/40 px-2.5 py-1 font-bold text-ink" title="${escapeHtml(group.school.dormitory)}">🛏️ internát</span>` : ""}
             ${openDayChipHtml(group.school.openDays, localToday())}
           </p>
           ${facts.length ? `<p class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold text-ink/80">${facts.map((fact) => `<span>${escapeHtml(fact)}</span>`).join("")}</p>` : ""}
-          ${support ? `<p class="mt-3 flex flex-wrap gap-2 text-xs">${support}</p>` : ""}
+          ${support ? `<p class="mt-2 flex flex-wrap gap-2 text-xs">${support}</p>` : ""}
           <ul class="mt-3 space-y-1.5 text-sm">${programs}</ul>
-          <a class="btn-primary mt-4 w-full sm:w-auto" href="${href}">Detail školy →</a>
+          <a class="mt-auto pt-3 text-sm font-bold text-primary hover:underline" href="${href}">Detail školy →</a>
         </li>`;
       };
 
@@ -929,8 +1058,14 @@ const metadata = {
         const partialList = document.getElementById("pilot-partial-list");
         if (partialSection && partialList) {
           partialSection.hidden = recommendation.partial.length === 0;
-          partialList.innerHTML = recommendation.partial.map((fit) => `<li><a class="flex h-full flex-col gap-1 rounded-[3px] border border-border bg-card p-3 shadow-paper hover:shadow-paper-lift" href="${programPageUrl(fit.code)}"><span class="font-semibold">${escapeHtml(programName(fit.code))}</span><span class="text-xs text-muted-foreground">${escapeHtml(endingLabel(fit.code))} · ${escapeHtml(tipReason(fit))}${fit.specializations.length ? ` · zaměření ${escapeHtml(fit.specializations.slice(0, 2).join(", "))}` : ""}</span></a></li>`).join("");
+          partialList.innerHTML = recommendation.partial.map((fit) => `<li><a class="flex h-full flex-col gap-1.5 rounded-[3px] border border-border bg-card p-3 shadow-paper hover:shadow-paper-lift" href="${programPageUrl(fit.code)}">
+            <span class="font-semibold text-ink">${escapeHtml(programName(fit.code))}</span>
+            <span>${endingBadge(fit.code)}</span>
+            <span class="text-xs text-muted-foreground">${escapeHtml(tipReason(fit))}</span>
+          </a></li>`).join("");
         }
+        renderProfile();
+        renderTipLegend();
         renderSkills();
         syncFilters();
         renderOffers();
