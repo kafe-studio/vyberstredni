@@ -1,6 +1,7 @@
 import { defineConfig, fontProviders } from "astro/config";
 import cloudflare from "@astrojs/cloudflare";
 import sitemap from "@astrojs/sitemap";
+import { siteConfig } from "./src/config/site";
 import tailwindcss from "@tailwindcss/vite";
 import icon from "astro-icon";
 import { unified } from "@astrojs/markdown-remark";
@@ -17,7 +18,8 @@ export default defineConfig({
     prerenderEnvironment: "node",
   }),
   integrations: [
-    sitemap(),
+    // While the quick quiz is off, /test/ is only a redirect page (see siteConfig.quickQuizEnabled).
+    sitemap({ filter: (page) => siteConfig.quickQuizEnabled || !page.endsWith("/vyberstredni/test/") }),
     icon(),
   ],
   markdown: {

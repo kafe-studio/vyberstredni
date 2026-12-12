@@ -113,7 +113,7 @@ const showContactForm = !Astro.url.pathname.endsWith("/napiste-nam/");
         <h2 id="footer-nav-heading" class="text-xs font-bold uppercase tracking-widest text-white/50">Navigace</h2>
         <ul class="mt-4 space-y-2 text-sm font-semibold">
           <li><a href={withBase(siteConfig.quizLink.href)} class="text-sun hover:underline">{siteConfig.quizLink.text}</a></li>
-          <li><a href={withBase(siteConfig.quickQuizLink.href)} class="text-white/80 hover:text-white hover:underline">{siteConfig.quickQuizLink.text}</a></li>
+          {siteConfig.quickQuizEnabled && <li><a href={withBase(siteConfig.quickQuizLink.href)} class="text-white/80 hover:text-white hover:underline">{siteConfig.quickQuizLink.text}</a></li>}
           {siteConfig.navLinks.map((link) => (
             <li><a href={withBase(link.href)} class="text-white/80 hover:text-white hover:underline">{link.text}</a></li>
           ))}

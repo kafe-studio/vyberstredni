@@ -49,4 +49,9 @@ export const siteConfig = {
   quizLink: { text: "Podrobný test zájmů", href: "/podrobnytest/" },
   /** The short quiz (6 questions), offered next to the main one. */
   quickQuizLink: { text: "Rychlý test", href: "/test/" },
+  /**
+   * The quick quiz is switched off for now: its links are hidden and /test/ redirects to the detailed quiz.
+   * Set back to true to bring it back; nothing else needs to change.
+   */
+  quickQuizEnabled: false,
 };

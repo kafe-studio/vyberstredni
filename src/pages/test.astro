@@ -11,6 +11,9 @@ import { REGIONS } from "../lib/regions";
 import { withBase } from "../lib/urls";
 import { sortLabels, type SortKey } from "../lib/school-sort";
 
+// Switched off for now (see siteConfig.quickQuizEnabled): old links and shared results land on the detailed quiz.
+if (!siteConfig.quickQuizEnabled) return Astro.redirect(withBase(siteConfig.quizLink.href));
+
 const resultSorts: SortKey[] = ["match", "distance", "maturita", "easiest", "popular"];
 
 const metadata = {
