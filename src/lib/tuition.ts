@@ -1,3 +1,4 @@
+import { icon } from "./icons";
 /**
  * Whether a school charges tuition (školné), from its founder in the MŠMT register.
  * § 123 odst. 1 zákona č. 561/2004 Sb. (školský zákon): secondary schools founded by the state, a region, a municipality
@@ -44,9 +45,9 @@ export const tuitionBadge = (founderCode: string): string | null => {
 export const tuitionChipHtml = (founderCode: string): string => {
   const tuition = tuitionOf(founderCode);
   if (!tuition) return "";
-  if (tuition === "private") return `<span class="rounded-full bg-sun/60 px-2.5 py-1 font-bold text-ink">💰 ${tuitionBadges.private}</span>`;
-  const icon = tuition === "free" ? "✓ " : "";
-  return `<span class="rounded-full bg-muted px-2.5 py-1 font-semibold text-muted-foreground">${icon}${tuitionBadges[tuition]}</span>`;
+  if (tuition === "private") return `<span class="rounded-full bg-sun/60 px-2.5 py-1 font-bold text-ink">${icon("coin")} ${tuitionBadges.private}</span>`;
+  const mark = tuition === "free" ? "✓ " : "";
+  return `<span class="rounded-full bg-muted px-2.5 py-1 font-semibold text-muted-foreground">${mark}${tuitionBadges[tuition]}</span>`;
 };
 
 export const TUITION_LAW_URL = "https://www.zakonyprolidi.cz/cs/2004-561#p123";

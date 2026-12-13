@@ -1,4 +1,5 @@
-import { formatDistance, type SchoolStats } from "./school-data";
+import { escapeHtml, formatDistance, type SchoolStats } from "./school-data";
+import { icon, type IconName } from "./icons";
 
 /**
  * Sorting of school lists (catalog and quiz results). Every option sorts by one value; schools without it go last,
@@ -64,19 +65,30 @@ export const compareSchools = (key: SortKey) => (left: SortableSchool, right: So
 const percent = new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 0 });
 const ratio = new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 1 });
 
+const FACT_ICONS: Partial<Record<SortKey, IconName>> = { distance: "map-pin", maturita: "school", easiest: "notes" };
+
 /** Short facts for a school card; the one the list is sorted by comes first. */
-export const schoolFacts = (school: SortableSchool, key: SortKey) => {
+export const schoolFacts = (school: SortableSchool, key: SortKey) => schoolFactItems(school, key).map(([, text]) => text);
+
+/** The same facts as HTML, each with its icon. */
+export const schoolFactsHtml = (school: SortableSchool, key: SortKey) =>
+  schoolFactItems(school, key).map(([factKey, text]) => {
+    const name = FACT_ICONS[factKey];
+    return `<span class="inline-flex items-center gap-1">${name ? icon(name) : ""}${escapeHtml(text)}</span>`;
+  });
+
+const schoolFactItems = (school: SortableSchool, key: SortKey) => {
   const facts: Array<[SortKey, string]> = [];
-  if (school.distanceKm !== null) facts.push(["distance", `📍 ${formatDistance(school.distanceKm)} od tebe`]);
+  if (school.distanceKm !== null) facts.push(["distance", `${formatDistance(school.distanceKm)} od tebe`]);
   const maturita = school.stats?.maturita ?? null;
-  if (maturita !== null) facts.push(["maturita", `🎓 maturitu udělá ${percent.format(maturita)} %`]);
+  if (maturita !== null) facts.push(["maturita", `maturitu udělá ${percent.format(maturita)} %`]);
   const applications = school.stats?.applicationsPerPlace ?? null;
   if (applications !== null) {
     const shown = Math.round(applications * 10) / 10;
     // Czech: 1 přihláška, 2–4 přihlášky, 5+ přihlášek, decimals přihlášky.
     const word = !Number.isInteger(shown) || (shown >= 2 && shown <= 4) ? "přihlášky" : shown === 1 ? "přihláška" : "přihlášek";
-    facts.push(["easiest", `📝 ${ratio.format(shown)} ${word} na místo`]);
+    facts.push(["easiest", `${ratio.format(shown)} ${word} na místo`]);
   }
   const sortedKey = key === "popular" ? "easiest" : key;
-  return facts.sort(([left], [right]) => Number(right === sortedKey) - Number(left === sortedKey)).map(([, text]) => text);
+  return facts.sort(([left], [right]) => Number(right === sortedKey) - Number(left === sortedKey));
 };

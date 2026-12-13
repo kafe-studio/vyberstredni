@@ -1,4 +1,5 @@
 ---
+import TablerIcon from "./TablerIcon.astro";
 import { siteConfig } from "../config/site";
 import { withBase } from "../lib/urls";
 
@@ -12,7 +13,7 @@ const variants = [
   {
     id: "detailed",
     href: siteConfig.quizLink.href,
-    icon: "🔍",
+    icon: "search",
     title: "Test studijních zájmů",
     meta: "konkrétní činnosti · asi 5–8 minut",
     text: "Přesnější tipy na obory a u každého vysvětlení, proč ti vyšel.",
@@ -21,7 +22,7 @@ const variants = [
   {
     id: "quick",
     href: siteConfig.quickQuizLink.href,
-    icon: "⚡",
+    icon: "bolt",
     title: "Rychlý test",
     meta: "6 otázek · asi 2 minuty",
     text: "Rychlý tip na školy podle toho, co tě baví.",
@@ -34,7 +35,7 @@ const variants = [
   {variants.map((variant) => variant.id === current ? (
     <div aria-current="page" class="rounded-[4px] border-2 border-ink bg-sun/60 p-3 text-left shadow-paper sm:p-4">
       <p class="flex items-center gap-2 font-display text-base font-extrabold leading-tight text-ink sm:text-lg">
-        <span aria-hidden="true">{variant.icon}</span>{variant.title}
+        <TablerIcon name={variant.icon} />{variant.title}
         <span class="ml-auto hidden rounded-full bg-ink px-2 py-0.5 text-[11px] font-bold text-white sm:inline">Právě tady</span>
       </p>
       <p class="mt-1 text-xs font-bold uppercase tracking-wide text-ink/70">{variant.meta}</p>
@@ -43,10 +44,10 @@ const variants = [
   ) : (
     <a href={withBase(variant.href)} class="rounded-[4px] border border-border bg-card p-3 text-left shadow-paper transition sm:p-4 hover:-translate-y-0.5 hover:bg-lilac hover:shadow-paper-lift">
       <p class="flex items-center gap-2 font-display text-base font-extrabold leading-tight text-ink sm:text-lg">
-        <span aria-hidden="true">{variant.icon}</span>{variant.title}
+        <TablerIcon name={variant.icon} />{variant.title}
         <span class="ml-auto text-sm font-bold text-primary" aria-hidden="true"><span class="hidden sm:inline">Přepnout </span>→</span>
       </p>
-      <p class="mt-1 text-xs font-bold uppercase tracking-wide text-muted-foreground">{variant.meta}{variant.recommended && <span class="ml-1 rounded-full bg-sun px-2 py-0.5 text-[11px] text-ink normal-case tracking-normal">⭐ Doporučujeme</span>}</p>
+      <p class="mt-1 text-xs font-bold uppercase tracking-wide text-muted-foreground">{variant.meta}{variant.recommended && <span class="ml-1 rounded-full bg-sun px-2 py-0.5 text-[11px] text-ink normal-case tracking-normal"><TablerIcon name="star" /> Doporučujeme</span>}</p>
       <p class="mt-1 hidden text-sm text-muted-foreground sm:block">{variant.text}</p>
     </a>
   ))}

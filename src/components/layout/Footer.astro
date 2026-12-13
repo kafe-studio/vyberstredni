@@ -1,4 +1,5 @@
 ---
+import TablerIcon from "../TablerIcon.astro";
 import { siteConfig } from "../../config/site";
 import { withBase } from "../../lib/urls";
 import Character from "../Character.astro";
@@ -36,7 +37,7 @@ const showContactForm = !Astro.url.pathname.endsWith("/napiste-nam/");
       <section id="napiste-nam" class="scroll-mt-24 border-b border-white/10" aria-labelledby="footer-contact-form-heading">
         <div class="mx-auto grid max-w-7xl gap-6 px-6 py-10 lg:grid-cols-[1fr_2fr] lg:px-8">
           <div>
-            <h2 id="footer-contact-form-heading" class="text-2xl font-extrabold">💬 Napište nám</h2>
+            <h2 id="footer-contact-form-heading" class="text-2xl font-extrabold"><TablerIcon name="message-circle" /> Napište nám</h2>
             <p class="mt-2 max-w-sm text-sm leading-relaxed text-white/70">
               Otázka, nápad, chyba v datech o škole? Napiš nám. Čteme každou zprávu, a když necháš e-mail, odpovíme.
             </p>
@@ -76,9 +77,9 @@ const showContactForm = !Astro.url.pathname.endsWith("/napiste-nam/");
           <li>
             <a href={siteConfig.operator.url} target="_blank" rel="noopener" class="text-sun hover:underline">{siteConfig.operator.name}</a>
           </li>
-          <li><a href={withBase("/napiste-nam/")} class="font-semibold text-sun hover:underline">💬 Napište nám</a></li>
-          <li><a href={`mailto:${siteConfig.email}`} class="text-white/80 hover:text-white hover:underline">✉️ {siteConfig.email}</a></li>
-          <li><a href={`tel:${siteConfig.phone.replace(/\s+/g, "")}`} class="text-white/80 hover:text-white hover:underline">📞 {siteConfig.phone}</a></li>
+          <li><a href={withBase("/napiste-nam/")} class="font-semibold text-sun hover:underline"><TablerIcon name="message-circle" /> Napište nám</a></li>
+          <li><a href={`mailto:${siteConfig.email}`} class="text-white/80 hover:text-white hover:underline"><TablerIcon name="mail" /> {siteConfig.email}</a></li>
+          <li><a href={`tel:${siteConfig.phone.replace(/\s+/g, "")}`} class="text-white/80 hover:text-white hover:underline"><TablerIcon name="phone" /> {siteConfig.phone}</a></li>
           <li class="pt-1">
             <span class="block text-xs text-white/50">Jak na školu</span>
             <span class="flex gap-4">

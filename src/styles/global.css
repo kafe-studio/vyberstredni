@@ -332,3 +332,6 @@ html.reveal-ready .reveal.active {
 .results-jump .results-num { width: 1.6rem; height: 1.6rem; font-size: 0.8rem; }
 .fit-meter { height: 0.6rem; border-radius: 999px; background: rgb(30 35 51 / 0.1); overflow: hidden; }
 .fit-meter > span { display: block; height: 100%; border-radius: 999px; }
+
+/* Tabler icons (src/lib/icons.ts): inline with the text, its colour and size. */
+.icon { display: inline-block; flex-shrink: 0; vertical-align: -0.14em; }

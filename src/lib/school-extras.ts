@@ -1,3 +1,4 @@
+import { icon } from "./icons";
 /** Open days, admission details and social profiles of a school, from src/data/school-extras.json. */
 
 export type ExamKind = "oral" | "written" | "talent" | "practical";
@@ -198,7 +199,7 @@ export const localToday = (now = new Date()) =>
 export const openDayChipHtml = (dates: readonly string[], today: string) => {
   const next = dates.find((day) => day >= today);
   return next
-    ? `<span class="rounded-full bg-sun/40 px-2.5 py-1 font-semibold text-ink">📅 Den otevřených dveří: ${formatOpenDay(next, false)}</span>`
+    ? `<span class="rounded-full bg-sun/40 px-2.5 py-1 font-semibold text-ink">${icon("calendar")} Den otevřených dveří: ${formatOpenDay(next, false)}</span>`
     : "";
 };
 

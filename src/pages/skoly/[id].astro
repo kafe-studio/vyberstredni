@@ -1,4 +1,5 @@
 ---
+import TablerIcon from "../../components/TablerIcon.astro";
 export const prerender = true;
 
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -143,10 +144,10 @@ const metadata = {
               <span class="inline-flex rounded-full bg-sky/25 px-3 py-1.5 text-sm font-medium text-ink">Škola {supportLabels[school.support]}</span>
             )}
             {tuition === "private" && (
-              <span class="inline-flex rounded-full bg-sun/60 px-3 py-1.5 text-sm font-medium text-ink">💰 {tuitionLabels.private}</span>
+              <span class="inline-flex rounded-full bg-sun/60 px-3 py-1.5 text-sm font-medium text-ink"><TablerIcon name="coin" /> {tuitionLabels.private}</span>
             )}
             {school.dormitory && (
-              <span class="inline-flex rounded-full bg-mint/40 px-3 py-1.5 text-sm font-medium text-ink">🛏️ Má internát</span>
+              <span class="inline-flex rounded-full bg-mint/40 px-3 py-1.5 text-sm font-medium text-ink"><TablerIcon name="bed" /> Má internát</span>
             )}
             <button id="favorite-school-btn" type="button" class="favorite-toggle inline-flex items-center gap-2 rounded-[3px] border border-border bg-card px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground transition hover:border-primary/50 hover:text-primary" data-school-id={school.id} aria-pressed="false">
               <span class="favorite-icon text-sm">♡</span><span>Oblíbené</span>
@@ -167,7 +168,7 @@ const metadata = {
             target="_blank"
             rel="noopener"
             class="btn-outline mt-4 px-4 py-2 text-sm"
-          >🧭 Jak se tam dostat (Google Mapy)</a>
+          ><TablerIcon name="route" /> Jak se tam dostat (Google Mapy)</a>
         )}
         <div class="mt-8 grid gap-4 sm:grid-cols-2">
           <div class="rounded-[3px] border border-border bg-card p-4">
@@ -189,7 +190,7 @@ const metadata = {
           {tuition && (
             <div class:list={["rounded-[3px] border p-4 sm:col-span-2", tuition === "private" ? "border-ink/40 bg-sun/30" : "border-border bg-card"]}>
               <p class="text-sm text-muted-foreground">Školné</p>
-              <p class="mt-2 text-lg font-semibold text-foreground">{tuition === "free" ? "✓ " : tuition === "private" ? "💰 " : ""}{tuitionLabels[tuition]}</p>
+              <p class="mt-2 text-lg font-semibold text-foreground">{tuition === "free" ? "✓ " : ""}{tuition === "private" && <><TablerIcon name="coin" /> </>}{tuitionLabels[tuition]}</p>
               <p class="mt-1 text-sm text-muted-foreground">
                 {tuitionNotes[tuition]} <a class="underline" href={TUITION_LAW_URL} target="_blank" rel="noopener">Znění zákona</a>
               </p>
@@ -198,7 +199,7 @@ const metadata = {
           {school.dormitory && (
             <div class="rounded-[3px] border border-border bg-card p-4 sm:col-span-2">
               <p class="text-sm text-muted-foreground">Ubytování</p>
-              <p class="mt-2 text-lg font-semibold text-foreground">🛏️ {dormitoryLabel(school.dormitory, school.town)}</p>
+              <p class="mt-2 text-lg font-semibold text-foreground"><TablerIcon name="bed" /> {dormitoryLabel(school.dormitory, school.town)}</p>
               <p class="mt-1 text-sm text-muted-foreground">Škola provozuje vlastní {school.dormitory.kind} pro žáky, kteří dojíždějí z dálky. Volná místa a cenu ubytování ověř u školy.</p>
             </div>
           )}
@@ -206,7 +207,7 @@ const metadata = {
 
         {extras?.openDays && (
           <section id="open-days" class="mt-8 rounded-[3px] border-2 border-ink/70 bg-sun/20 p-5" aria-labelledby="open-days-heading">
-            <h2 id="open-days-heading" class="text-sm font-semibold uppercase tracking-[0.18em] text-muted-foreground">📅 Dny otevřených dveří</h2>
+            <h2 id="open-days-heading" class="text-sm font-semibold uppercase tracking-[0.18em] text-muted-foreground"><TablerIcon name="calendar" /> Dny otevřených dveří</h2>
             {extras.openDays.dates.length > 0 ? (
               <ul class="mt-3 flex flex-wrap gap-2">
                 {extras.openDays.dates.map((day) => (
@@ -309,7 +310,7 @@ const metadata = {
                   <a class="mt-1 inline-block text-xs text-primary hover:underline" href={withBase(`/obory/?obor=${encodeURIComponent(program.code)}`)}>Další školy s tímto oborem →</a>
                   {program.entrance && (
                     <div class="mt-3 border-t border-border pt-3 text-xs">
-                      <p><span class:list={["inline-flex rounded-full px-2 py-0.5 font-semibold", gradesClasses[gradesRule(program.entrance)]]}>📄 {gradesLabels[gradesRule(program.entrance)]}</span></p>
+                      <p><span class:list={["inline-flex rounded-full px-2 py-0.5 font-semibold", gradesClasses[gradesRule(program.entrance)]]}><TablerIcon name="file-text" /> {gradesLabels[gradesRule(program.entrance)]}</span></p>
                       <ul class="mt-1.5 space-y-0.5 text-muted-foreground">
                         {admissionLines(program.entrance).map((line) => <li>{line}</li>)}
                       </ul>
@@ -348,7 +349,7 @@ const metadata = {
                   {(program.outlook.employment || program.outlook.demand || program.wages) && (
                     <div class="mt-3 border-t border-border pt-3">
                       <p class="text-xs text-muted-foreground">
-                        📈 Trh práce:{" "}
+                        <TablerIcon name="trending-up" /> Trh práce:{" "}
                         {program.outlook.demand ? (
                           <span class:list={["inline-flex rounded-full px-2 py-0.5 font-semibold text-ink", demandClasses[program.outlook.demand.level]]}>{program.outlook.demand.label}</span>
                         ) : (
@@ -357,11 +358,11 @@ const metadata = {
                       </p>
                       {program.wages && (
                         <p class="mt-1 text-xs text-muted-foreground">
-                          💰 Medián mzdy v povolání: <span class="font-semibold text-foreground">{formatCzk(program.wages.latest.median)}</span> ({program.wages.latest.year})
+                          <TablerIcon name="coin" /> Medián mzdy v povolání: <span class="font-semibold text-foreground">{formatCzk(program.wages.latest.median)}</span> ({program.wages.latest.year})
                         </p>
                       )}
                       <details class="mt-2 text-sm">
-                        <summary class="cursor-pointer text-xs font-semibold text-primary">💼 Uplatnění, poptávka a mzda</summary>
+                        <summary class="cursor-pointer text-xs font-semibold text-primary"><TablerIcon name="briefcase" /> Uplatnění, poptávka a mzda</summary>
                         <div class="mt-2 space-y-2 leading-6">
                           {program.outlook.employment && <p class="text-foreground">{program.outlook.employment}</p>}
                           {program.outlook.occupations.length > 0 && (
@@ -386,7 +387,7 @@ const metadata = {
                           </p>
                           {program.wages && program.wageSummary && (
                             <div class="border-t border-border pt-2">
-                              <p class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">💰 Mzda v typickém povolání</p>
+                              <p class="text-xs font-semibold uppercase tracking-wide text-muted-foreground"><TablerIcon name="coin" /> Mzda v typickém povolání</p>
                               <p class="mt-1 text-xs text-muted-foreground">{program.wages.occupation} (CZ-ISCO {program.wages.isco}), {sphereLabels[program.wages.sphere]}</p>
                               <p class="mt-1 text-foreground">{program.wageSummary.current}</p>
                               <Fragment set:html={program.wageChart} />
@@ -498,7 +499,7 @@ const metadata = {
               </p>
               <div class="mt-4 flex flex-wrap gap-3">
                 {inspection.reportUrl && (
-                  <a class="btn-outline px-4 py-2 text-sm" href={inspection.reportUrl} target="_blank" rel="noopener">📄 Inspekční zpráva (PDF)</a>
+                  <a class="btn-outline px-4 py-2 text-sm" href={inspection.reportUrl} target="_blank" rel="noopener"><TablerIcon name="file-text" /> Inspekční zpráva (PDF)</a>
                 )}
                 {inspection.portalUrl && (
                   <a class="btn-outline px-4 py-2 text-sm" href={inspection.portalUrl} target="_blank" rel="noopener">Profil školy na portálu ČŠI</a>
@@ -604,6 +605,7 @@ const metadata = {
   ></div>
   <script>
     import { withBase } from "../../lib/urls";
+    import { icon } from "../../lib/icons";
     import {
       distanceKm,
       escapeHtml,
@@ -780,7 +782,7 @@ const metadata = {
         const distance = formatDistance(distanceKm(activeHome.latitude, activeHome.longitude, schoolLatitude, schoolLongitude));
         distanceOutput.textContent = distance;
         if (homeDistance && homeKnown) {
-          homeDistance.innerHTML = `<span class="hl font-extrabold">📍 ${escapeHtml(distance)} od tvého bydliště</span>
+          homeDistance.innerHTML = `<span class="hl font-extrabold">${icon("map-pin")} ${escapeHtml(distance)} od tvého bydliště</span>
             <span class="text-muted-foreground">(${escapeHtml(activeHome.label)}, vzdušnou čarou)</span>
             <a href="#location-heading" class="ml-1 text-sm font-semibold text-primary hover:underline">změnit</a>`;
         }

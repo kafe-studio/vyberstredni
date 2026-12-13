@@ -1,3 +1,4 @@
+import { icon } from "./icons";
 import { escapeHtml, type CatalogProgram, type SchoolProgramsById } from "./school-data";
 
 /** One specialization of a program and how many schools offer it. */
@@ -35,7 +36,7 @@ export const specializationCounts = (programsById: Readonly<SchoolProgramsById>)
 const schoolsLabel = (count: number) => `${count} ${count === 1 ? "škola" : count > 1 && count < 5 ? "školy" : "škol"}`;
 
 /**
- * A closed "🎯 Zaměření na školách (N)" box listing a program's specializations with their school counts, or "" when
+ * A closed "Zaměření na školách (N)" box listing a program's specializations with their school counts, or "" when
  * the program has none. `highlight` marks names to stress (e.g. those fitting the student's answers).
  */
 export const specializationDetailsHtml = (items: readonly SpecializationCount[] | undefined, highlight: readonly string[] = []) => {
@@ -46,7 +47,7 @@ export const specializationDetailsHtml = (items: readonly SpecializationCount[] 
     return `<li class="rounded-full ${on ? "bg-lime/60 font-bold" : "bg-muted"} px-2.5 py-0.5 text-xs text-ink">${escapeHtml(item.name)} <span class="text-muted-foreground">· ${schoolsLabel(item.schools)}</span></li>`;
   }).join("");
   return `<details class="specialization-details mt-2 text-sm">
-    <summary class="cursor-pointer font-semibold text-primary">🎯 Zaměření na školách (${items.length})</summary>
+    <summary class="cursor-pointer font-semibold text-primary">${icon("target")} Zaměření na školách (${items.length})</summary>
     <ul class="mt-2 flex flex-wrap gap-1.5">${chips}</ul>
   </details>`;
 };
@@ -56,7 +57,7 @@ export const schoolProgramsDetailsHtml = (programs: readonly CatalogProgram[], s
   const current = programs.filter((program) => !program.isPhasingOut);
   if (current.length === 0) return "";
   const rows = current.map((program) => `<li><span class="font-semibold text-ink">${escapeHtml(program.name)}</span> <span class="text-xs text-muted-foreground">${escapeHtml(program.code)}</span>${program.specializations?.length
-    ? `<span class="block text-xs text-ink/80">🎯 ${escapeHtml(program.specializations.join(", "))}</span>`
+    ? `<span class="block text-xs text-ink/80">${icon("target")} ${escapeHtml(program.specializations.join(", "))}</span>`
     : ""}</li>`).join("");
   return `<details class="specialization-details mt-2 text-sm">
     <summary class="cursor-pointer font-semibold text-primary">${escapeHtml(summary)}</summary>

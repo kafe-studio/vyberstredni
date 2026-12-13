@@ -212,6 +212,7 @@ const detailPanels: Array<{ id: string; title: string; hint?: string; unit: stri
 
   <script>
     import { safeDecode, withBase } from "../../lib/urls";
+    import { icon } from "../../lib/icons";
     import { escapeHtml, loadSchools } from "../../lib/school-data";
     import { categoryLabels, isCategory } from "../../lib/interest-test";
     import { isSupportType, supportLabels } from "../../lib/special-needs";
@@ -237,7 +238,7 @@ const detailPanels: Array<{ id: string; title: string; hint?: string; unit: stri
       detail_reset: "Resetoval test studijních zájmů", share: "Sdílel výsledek", print: "Tisk / PDF výsledku", shared_open: "Otevřel sdílený výsledek",
       calendar: "Přidal dny otevřených dveří do kalendáře",
     };
-    const AREA_LABELS = new Map(AREAS.map((area) => [area.id, `${area.icon} ${area.label}`]));
+    const AREA_LABELS = new Map(AREAS.map((area) => [area.id, area.label]));
     const STATUS_LABELS: Record<string, string> = {
       ok: "Jasné tipy", ambiguous: "Víc podobných oborů", thin: "Tipy z málo odpovědí", none: "Žádný hlavní tip",
     };
@@ -321,7 +322,7 @@ const detailPanels: Array<{ id: string; title: string; hint?: string; unit: stri
       /** A page in a journey: school details by name, sections by their Czech name, other paths as they are. */
       const routeLabel = (key: string) => {
         if (key === "school") return "Detail školy";
-        if (key === EXIT) return "🚪 odchod";
+        if (key === EXIT) return "odchod ze stránek";
         const kind = pageKindOf(key);
         return kind === "other" || kind === "school" ? (key.replace(/^\/vyberstredni/, "") || "/") : SECTION_LABELS[kind] ?? key;
       };
@@ -398,7 +399,7 @@ const detailPanels: Array<{ id: string; title: string; hint?: string; unit: stri
             ? `<ol class="mt-1 flex flex-wrap gap-1">${page.steps.map((step) => `<li class="rounded-[3px] bg-lilac/60 px-2 py-0.5 text-xs">${escapeHtml(stepLabel(step.label))} <b>${duration(step.seconds)}</b></li>`).join("")}</ol>`
             : "";
           const actions = page.actions.length
-            ? `<p class="mt-1 text-xs text-muted-foreground">${page.actions.map((action) => `⚡ ${escapeHtml(EVENT_LABELS[action.type] ?? action.type)}${action.detail ? `: ${escapeHtml(action.detail)}` : ""}`).join(" · ")}</p>`
+            ? `<p class="mt-1 text-xs text-muted-foreground">${page.actions.map((action) => `${icon("bolt")} ${escapeHtml(EVENT_LABELS[action.type] ?? action.type)}${action.detail ? `: ${escapeHtml(action.detail)}` : ""}`).join(" · ")}</p>`
             : "";
           return `<li class="border-l-2 border-border pl-3">
             <div class="flex flex-wrap items-baseline justify-between gap-2"><span class="font-semibold">${escapeHtml(pageName(page.path))}</span>

@@ -1,4 +1,5 @@
 ---
+import TablerIcon from "../components/TablerIcon.astro";
 export const prerender = true;
 
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -53,14 +54,14 @@ const metadata = {
       <div id="pilot-results" class="scroll-mt-24" hidden>
         <PrintResults part="header" title="Test studijních zájmů: výsledek" />
         <div id="pilot-shared-banner" class="no-print mb-4 -rotate-1 rounded-[4px] border-2 border-ink bg-sun p-4 text-sm font-semibold text-ink shadow-paper" hidden>
-          👀 Díváš se na výsledek, který ti někdo poslal.
+          <TablerIcon name="eye" /> Díváš se na výsledek, který ti někdo poslal.
           <a class="ml-1 text-primary underline" href={withBase(siteConfig.quizLink.href)}>Udělej si vlastní test →</a>
         </div>
         <div class="track-card relative overflow-hidden bg-lilac p-6 md:p-8 md:pr-56">
           <div class="pointer-events-none absolute -bottom-6 -right-6 hidden w-52 md:block" aria-hidden="true">
             <Character name="duo-vest-cap" class="w-full" />
           </div>
-          <span class="sticker-note -rotate-2 bg-sun">Hotovo! 🎉</span>
+          <span class="sticker-note -rotate-2 bg-sun">Hotovo! <TablerIcon name="confetti" /></span>
           <h2 class="mt-3 text-3xl font-extrabold md:text-4xl">Tohle ti vyšlo v testu studijních zájmů</h2>
           <ol class="mt-4 flex flex-wrap gap-2 text-sm font-bold" aria-label="Obsah výsledku">
             <li><a href="#pilot-profile" class="results-jump"><span class="results-num">1</span> Co tě baví</a></li>
@@ -69,8 +70,8 @@ const metadata = {
           </ol>
           <div id="pilot-status" class="mt-4 text-sm"></div>
           <div class="no-print mt-5 flex flex-wrap items-center gap-3">
-            <button id="pilot-edit" type="button" class="btn-outline px-4 py-2 text-sm">✏️ Změnit odpovědi</button>
-            <button id="pilot-restart" type="button" class="btn-outline px-4 py-2 text-sm">🔄 Začít znovu</button>
+            <button id="pilot-edit" type="button" class="btn-outline px-4 py-2 text-sm"><TablerIcon name="pencil" /> Změnit odpovědi</button>
+            <button id="pilot-restart" type="button" class="btn-outline px-4 py-2 text-sm"><TablerIcon name="refresh" /> Začít znovu</button>
             <span class="text-xs text-muted-foreground">Odpovědi si pamatuje jen tvůj prohlížeč.</span>
           </div>
         </div>
@@ -99,14 +100,14 @@ const metadata = {
           <p class="mt-1 text-sm text-muted-foreground">Seřazené podle toho, jak ti sedí. Ukazatel shody říká, jak moc tě baví, co se v oboru dělá.</p>
           <ol id="pilot-tips" class="mt-6 grid gap-5 md:grid-cols-2"></ol>
           <section id="pilot-partial" class="mt-8 rounded-[4px] border-2 border-dashed border-ink/25 p-4" hidden>
-            <h3 class="text-lg font-extrabold">👀 Možná tě zaujme i</h3>
+            <h3 class="text-lg font-extrabold"><TablerIcon name="eye" /> Možná tě zaujme i</h3>
             <p class="mt-1 text-sm text-muted-foreground">Sedí ti část toho, co se tu učí. Mrkni, jestli tě lákají i ostatní činnosti.</p>
             <ul id="pilot-partial-list" class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3"></ul>
           </section>
         </section>
 
         <section id="pilot-skills" class="results-block" hidden>
-          <h2 class="text-2xl font-extrabold">🧩 Jak řešíš úlohy</h2>
+          <h2 class="text-2xl font-extrabold"><TablerIcon name="puzzle" /> Jak řešíš úlohy</h2>
           <p class="mt-1 text-sm text-muted-foreground">
             Orientační zpětná vazba k dovednostem, ne IQ ani předpověď přijetí. Na doporučené obory nemá vliv.
           </p>
@@ -132,7 +133,7 @@ const metadata = {
               </select>
             </label>
             <div class="flex flex-wrap items-center gap-3 sm:col-span-2 lg:order-last lg:col-span-4">
-              <button id="pilot-geolocation" type="button" class="btn-outline px-3 py-1.5 text-sm">📍 Použít moji polohu</button>
+              <button id="pilot-geolocation" type="button" class="btn-outline px-3 py-1.5 text-sm"><TablerIcon name="map-pin" /> Použít moji polohu</button>
               <p id="pilot-home-status" class="text-sm text-muted-foreground" aria-live="polite"></p>
             </div>
             <label class="block text-sm">
@@ -172,7 +173,7 @@ const metadata = {
           <button id="pilot-more" type="button" class="no-print btn-outline mt-4 w-full" hidden>Zobrazit další školy</button>
           <p id="pilot-print-more" class="print-only mt-3 text-sm text-muted-foreground"></p>
           <div class="no-print mt-10 flex flex-wrap items-center gap-2 border-t-2 border-dashed border-border pt-4">
-            <button id="pilot-share" type="button" class="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-bold text-ink transition hover:bg-sun">🔗 Sdílet výsledek</button>
+            <button id="pilot-share" type="button" class="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-bold text-ink transition hover:bg-sun"><TablerIcon name="link" /> Sdílet výsledek</button>
             <PrintResults part="button" title="Test studijních zájmů" />
             <p id="pilot-share-status" class="text-xs font-semibold text-ink" aria-live="polite"></p>
           </div>
@@ -199,6 +200,9 @@ const metadata = {
 
   <script>
     import { withBase } from "../lib/urls";
+    import { icon, type IconName } from "../lib/icons";
+    /** The icon, or nothing when there is none. */
+    const iconOf = (name: IconName | undefined) => (name ? icon(name) : "");
     import {
       escapeHtml,
       loadSchoolPrograms,
@@ -209,7 +213,7 @@ const metadata = {
       type SchoolStatsById,
       type SchoolSummary,
     } from "../lib/school-data";
-    import { isSortKey, schoolFacts, type SortKey } from "../lib/school-sort";
+    import { isSortKey, schoolFactsHtml, type SortKey } from "../lib/school-sort";
     import { isInCzechRepublic } from "../lib/regions";
     import { tuitionChipHtml } from "../lib/tuition";
     import { localToday, openDayChipHtml } from "../lib/school-extras";
@@ -388,13 +392,13 @@ const metadata = {
           stepBox.innerHTML = `<h2 class="text-2xl font-bold" tabindex="-1">Co tě láká? Klikej podle priority a vyber klidně více zájmů</h2>
             <p class="mt-1 text-sm text-muted-foreground">Nejdřív to, co tě láká nejvíc (priorita 1), pak další (priorita 2) a tak dál. Podle pořadí seřadíme obory. Dalším kliknutím oblast zrušíš.</p>
             <div class="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Oblasti podle priority">
-              ${AREAS.map((area) => `<button type="button" data-area="${area.id}" aria-pressed="${state.areas.includes(area.id)}" class="relative flex items-center gap-2 rounded-[4px] border border-border bg-card p-3 pr-10 text-left text-sm font-semibold text-ink shadow-paper hover:bg-lilac aria-pressed:bg-sun"><span aria-hidden="true" class="text-xl">${area.icon}</span>${escapeHtml(area.label)}<span data-priority class="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full bg-ink text-sm font-extrabold text-white" hidden></span></button>`).join("")}
+              ${AREAS.map((area) => `<button type="button" data-area="${area.id}" aria-pressed="${state.areas.includes(area.id)}" class="relative flex items-center gap-2 rounded-[4px] border border-border bg-card p-3 pr-10 text-left text-sm font-semibold text-ink shadow-paper hover:bg-lilac aria-pressed:bg-sun"><span aria-hidden="true" class="text-xl">${icon(area.icon)}</span>${escapeHtml(area.label)}<span data-priority class="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full bg-ink text-sm font-extrabold text-white" hidden></span></button>`).join("")}
             </div>`;
           paintPriorities();
           nextButton.disabled = state.areas.length === 0;
         } else if (step.kind === "rate") {
           const area = AREAS.find((item) => item.id === step.area);
-          stepBox.innerHTML = `<h2 class="text-2xl font-bold" tabindex="-1">${area?.icon ?? ""} ${escapeHtml(area?.label ?? "")}: jak moc by tě bavilo…</h2>
+          stepBox.innerHTML = `<h2 class="text-2xl font-bold" tabindex="-1">${area ? icon(area.icon) : ""} ${escapeHtml(area?.label ?? "")}: jak moc by tě bavilo…</h2>
             <p class="mt-1 text-sm text-muted-foreground">Když to neznáš, klikni na „${UNKNOWN_LABEL}“ – do výsledku se to nezapočítá.</p>
             <div class="mt-5 space-y-3">${(area?.activities ?? []).map(ratingField).join("")}</div>`;
           nextButton.disabled = false;
@@ -581,23 +585,23 @@ const metadata = {
       const tipLabel = (code: string | undefined) => (code ? `${code} ${programName(code)}` : "");
       const skillsByArea = () => new Map(skillResults(state.skills).map((result) => [result.area, result]));
 
-      /** Badge, colours and meter colour per tip: medals for the top three. Offers use the same looks. */
+      /** Number badge, colours and meter colour per tip. Offers use the same looks. */
       const TIP_LOOKS = [
-        { badge: "🥇", bg: "bg-sun", edge: "border-sun", color: "var(--color-sun)" },
-        { badge: "🥈", bg: "bg-lime", edge: "border-lime", color: "var(--color-lime)" },
-        { badge: "🥉", bg: "bg-peach", edge: "border-orange", color: "var(--color-orange)" },
-        { badge: "⭐", bg: "bg-sky", edge: "border-sky", color: "var(--color-sky)" },
-        { badge: "⭐", bg: "bg-pink", edge: "border-pink", color: "var(--color-pink)" },
+        { badge: "1", bg: "bg-sun", edge: "border-sun", color: "var(--color-sun)" },
+        { badge: "2", bg: "bg-lime", edge: "border-lime", color: "var(--color-lime)" },
+        { badge: "3", bg: "bg-peach", edge: "border-orange", color: "var(--color-orange)" },
+        { badge: "4", bg: "bg-sky", edge: "border-sky", color: "var(--color-sky)" },
+        { badge: "5", bg: "bg-pink", edge: "border-pink", color: "var(--color-pink)" },
       ] as const;
       const lookOf = (index: number) => TIP_LOOKS[index % TIP_LOOKS.length] ?? TIP_LOOKS[0];
 
-      /** "🎓 maturita", "🔧 výuční list" …: how the program ends, as a coloured badge. */
+      /** "maturita", "výuční list" …: how the program ends, as a coloured badge with an icon. */
       const endingBadge = (code: string) => {
         const level = programLevel(code);
         const style = level === "K" ? "bg-mint" : code.startsWith("78-42-M") ? "bg-lilac" : level === "H" || level === "E"
           ? "bg-peach" : level === "P" ? "bg-pink/60" : "bg-sky/60";
-        const icon = level === "H" || level === "E" ? "🔧" : level === "P" ? "🎻" : "🎓";
-        return `<span class="inline-flex items-center gap-1 rounded-full ${style} px-2.5 py-0.5 text-xs font-bold text-ink">${icon} ${escapeHtml(endingLabel(code))}</span>`;
+        const glyph: IconName = level === "H" || level === "E" ? "tool" : level === "P" ? "music" : "school";
+        return `<span class="inline-flex items-center gap-1 rounded-full ${style} px-2.5 py-0.5 text-xs font-bold text-ink">${icon(glyph)} ${escapeHtml(endingLabel(code))}</span>`;
       };
 
       const chip = (text: string, style = "bg-lime/50") =>
@@ -605,16 +609,16 @@ const metadata = {
 
       /** The tip's reasons as chips: the liked activities with their area's icon. */
       const reasonChips = (fit: ProgramFit) => fit.liked.slice(0, 4)
-        .map((activity) => chip(`${areaOfActivity(activity)?.icon ?? ""} ${escapeHtml(ACTIVITIES[activity].short)}`))
+        .map((activity) => chip(`${iconOf(areaOfActivity(activity)?.icon)} ${escapeHtml(ACTIVITIES[activity].short)}`))
         .join("");
 
-      /** "🎯 Sedí ti zaměření": the schools' specializations of the program that fit the answers. */
+      /** "Sedí ti zaměření": the schools' specializations of the program that fit the answers. */
       const specializationNote = (fit: ProgramFit) => {
         if (fit.specializations.length === 0) return "";
         const shown = fit.specializations.slice(0, 3);
         const more = fit.specializations.length - shown.length;
         return `<div class="mt-3">
-          <p class="text-xs font-bold uppercase tracking-widest text-muted-foreground">🎯 Sedí ti zaměření</p>
+          <p class="text-xs font-bold uppercase tracking-widest text-muted-foreground">${icon("target")} Sedí ti zaměření</p>
           <ul class="mt-1 flex flex-wrap gap-1.5">${shown.map((name) => chip(escapeHtml(name), "bg-sky/40")).join("")}${more > 0 ? chip(`+ ${more} dalších`, "bg-muted") : ""}</ul>
           ${fit.viaSpecialization
             ? `<p class="mt-1.5 text-xs font-semibold text-ink">Vyšel díky zaměření, které mají jen některé školy – v bloku 3 ukazujeme jen je.</p>`
@@ -622,12 +626,12 @@ const metadata = {
         </div>`;
       };
 
-      /** "Priorita 1 · 💻 Počítače": the chosen area the tip belongs to (its best priority). */
+      /** "Priorita 1 · Počítače": the chosen area the tip belongs to (its best priority). */
       const priorityChip = (code: string, core?: readonly ActivityId[]) => {
         const position = programPriority(code, state.areas, core);
         const area = AREAS.find((item) => item.id === state.areas[position]);
         if (!area) return "";
-        return `<span class="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-0.5 text-xs font-bold text-white">Priorita ${position + 1} · ${area.icon} ${escapeHtml(area.label)}</span>`;
+        return `<span class="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-0.5 text-xs font-bold text-white">Priorita ${position + 1} · ${icon(area.icon)} ${escapeHtml(area.label)}</span>`;
       };
 
       /**
@@ -643,14 +647,14 @@ const metadata = {
         const offTrack = state.track !== "any" && !tip.matchesTrack;
         const skillLines = uses.map(([area, use]) => {
           const result = skills.get(area);
-          const practice = result?.level === "practice" ? `<br /><span class="text-ink">💡 Návrh na procvičení: ${escapeHtml(skillPractice[area])}</span>` : "";
+          const practice = result?.level === "practice" ? `<br /><span class="text-ink">${icon("bulb")} Návrh na procvičení: ${escapeHtml(skillPractice[area])}</span>` : "";
           return `<li><span class="font-semibold">${escapeHtml(skillAreaLabels[area])}:</span> ${escapeHtml(use)}${practice}</li>`;
         }).join("");
         const look = lookOf(position - 1);
         const fit = Math.round(tip.score * 100);
         return `<li class="track-card flex flex-col border-t-8 ${look.edge} p-5 md:p-6 ${position === 1 ? "md:col-span-2" : ""}">
           <div class="flex items-start gap-4">
-            <span class="grid size-14 shrink-0 place-items-center rounded-full ${look.bg} text-3xl shadow-paper" aria-hidden="true">${look.badge}</span>
+            <span class="grid size-14 shrink-0 place-items-center rounded-full ${look.bg} font-display text-3xl font-extrabold text-ink shadow-paper" aria-hidden="true">${look.badge}</span>
             <div class="min-w-0 flex-1">
               <p class="text-xs font-bold uppercase tracking-widest text-muted-foreground">Tip ${position}</p>
               <a class="block font-display text-xl font-extrabold leading-snug text-ink hover:text-primary ${position === 1 ? "md:text-3xl" : ""}" href="${programPageUrl(tip.code)}">${escapeHtml(programName(tip.code))}</a>
@@ -661,7 +665,7 @@ const metadata = {
             <p class="flex items-baseline justify-between text-xs font-bold text-ink"><span>Shoda se zájmy</span><span class="text-base">${fit} %</span></p>
             <div class="fit-meter mt-1" role="img" aria-label="Shoda ${fit} procent"><span style="width:${fit}%;background:${look.color}"></span></div>
           </div>
-          <p class="mt-4 text-xs font-bold uppercase tracking-widest text-muted-foreground">💡 Proč ti vyšel</p>
+          <p class="mt-4 text-xs font-bold uppercase tracking-widest text-muted-foreground">${icon("bulb")} Proč ti vyšel</p>
           <ul class="mt-1 flex flex-wrap gap-1.5">${reasonChips(tip)}</ul>
           ${specializationNote(tip)}
           ${offTrack ? `<p class="mt-3 text-xs font-semibold text-muted-foreground">Jiný typ školy, než jsi vybral/a – ukazujeme ho, protože ti obsahem sedí.</p>` : ""}
@@ -705,15 +709,15 @@ const metadata = {
         if (bars) {
           bars.innerHTML = rows.length
             ? rows.map(({ area, share }, index) => `<li>
-                <p class="flex items-baseline justify-between text-sm font-semibold"><span>${area.icon} ${escapeHtml(area.label)}</span><span class="text-xs text-muted-foreground">${Math.round(share * 100)} %</span></p>
+                <p class="flex items-baseline justify-between text-sm font-semibold"><span class="inline-flex items-center gap-1.5">${icon(area.icon)} ${escapeHtml(area.label)}</span><span class="text-xs text-muted-foreground">${Math.round(share * 100)} %</span></p>
                 <div class="fit-meter mt-1"><span style="width:${Math.max(4, Math.round(share * 100))}%;background:var(${colors[index % colors.length]})"></span></div>
               </li>`).join("")
             : `<li class="text-sm text-muted-foreground">Zatím jsi neohodnotil(a) žádnou činnost.</li>`;
         }
         const byRating = (value: number) => ACTIVITY_IDS.filter((activity) => rated(activity) === value);
         if (likes) {
-          const loved = byRating(3).map((activity) => chip(`❤️ ${escapeHtml(ACTIVITIES[activity].short)}`, "bg-pink/50"));
-          const liked = byRating(2).map((activity) => chip(`👍 ${escapeHtml(ACTIVITIES[activity].short)}`, "bg-lime/50"));
+          const loved = byRating(3).map((activity) => chip(`${icon("heart")} ${escapeHtml(ACTIVITIES[activity].short)}`, "bg-pink/50"));
+          const liked = byRating(2).map((activity) => chip(`${icon("thumb-up")} ${escapeHtml(ACTIVITIES[activity].short)}`, "bg-lime/50"));
           likes.innerHTML = [...loved, ...liked].join("") || `<li class="text-sm text-muted-foreground">Nic jsi neoznačil(a) jako oblíbené.</li>`;
         }
         if (dislikes) {
@@ -730,7 +734,7 @@ const metadata = {
         if (!legend || !recommendation) return;
         legend.innerHTML = recommendation.tips.map((tip, index) => {
           const look = lookOf(index);
-          return `<span class="inline-flex items-center gap-1 rounded-full ${look.bg} px-2.5 py-1 font-bold text-ink">${look.badge} ${escapeHtml(programName(tip.code))}</span>`;
+          return `<span class="inline-flex items-center gap-1 rounded-full ${look.bg} px-2.5 py-1 font-bold text-ink"><span class="grid size-5 place-items-center rounded-full bg-ink text-[11px] text-white">${look.badge}</span>${escapeHtml(programName(tip.code))}</span>`;
         }).join("");
       };
 
@@ -764,7 +768,7 @@ const metadata = {
         const rows = results.map((result) => `<li class="rounded-[4px] border border-border bg-card p-3">
             <p class="font-bold">${escapeHtml(skillAreaLabels[result.area])}: ${result.level ? escapeHtml(skillLevelLabels[result.level]) : "Máme málo podkladů"}
               <span class="text-sm font-normal text-muted-foreground">(${result.correct} z ${result.answered} správně)</span></p>
-            ${result.level === "practice" ? `<p class="mt-1 text-sm">💡 ${escapeHtml(skillPractice[result.area])}</p>` : ""}
+            ${result.level === "practice" ? `<p class="mt-1 text-sm">${icon("bulb")} ${escapeHtml(skillPractice[result.area])}</p>` : ""}
           </li>`).join("");
         const review = SKILL_TASKS.filter((task) => typeof state.skills[task.id] === "string").map((task) => {
           const ok = state.skills[task.id] === task.correct;
@@ -816,9 +820,9 @@ const metadata = {
         const href = withBase(`/skoly/${encodeURIComponent(group.school.id)}/`);
         const year = admissionsData?.year;
         const tipCount = recommendation?.tips.length ?? 0;
-        const facts = schoolFacts(sortableSchool(group, statsById, offerCodeCount), currentSort());
+        const facts = schoolFactsHtml(sortableSchool(group, statsById, offerCodeCount), currentSort());
         const support = group.support.map((check) => check.verified
-          ? `<span class="rounded-full bg-sky/30 px-2.5 py-1 font-bold text-ink">🤝 ${escapeHtml(supportNeedLabels[check.need])}: ověřeno</span>`
+          ? `<span class="rounded-full bg-sky/30 px-2.5 py-1 font-bold text-ink">${icon("heart-handshake")} ${escapeHtml(supportNeedLabels[check.need])}: ověřeno</span>`
           : `<span class="rounded-full border border-dashed border-ink/40 px-2.5 py-1 font-semibold text-muted-foreground">${escapeHtml(supportNeedLabels[check.need])}: neověřeno – zeptej se školy</span>`).join("");
         const programs = group.programs.map((program) => {
           const tipLook = program.rank < tipCount ? lookOf(program.rank) : null;
@@ -826,12 +830,12 @@ const metadata = {
             ? `<span class="rounded-full bg-mint/50 px-2 py-0.5 text-[11px] font-bold text-ink" title="V roce ${year ?? ""} přijímal uchazeče v 1. kole (CERMAT)">✓ přijímal ${year ?? ""}</span>`
             : `<span class="rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold text-ink" title="Obor je zapsaný v rejstříku, ale v 1. kole nepřijímal – otevření ověř u školy">jen v rejstříku</span>`;
           return `<li class="flex items-start gap-2 rounded-[3px] bg-muted/60 px-2.5 py-2">
-            <span class="grid size-7 shrink-0 place-items-center rounded-full ${tipLook?.bg ?? "bg-card"} text-sm" title="${tipLook ? `Tip ${program.rank + 1}` : "Blízký obor"}">${tipLook?.badge ?? "↳"}</span>
+            <span class="grid size-7 shrink-0 place-items-center rounded-full ${tipLook?.bg ?? "bg-card"} text-sm font-extrabold text-ink" title="${tipLook ? `Tip ${program.rank + 1}` : "Blízký obor"}">${tipLook?.badge ?? "↳"}</span>
             <span class="min-w-0">
               <a class="font-semibold text-ink underline decoration-primary/40 underline-offset-2 hover:text-primary" href="${programPageUrl(program.code)}" title="Všechny školy s tímto oborem">${escapeHtml(program.programName)}</a>
               <span class="block text-xs text-muted-foreground">${escapeHtml(endingLabel(program.code))}</span>
               <span class="mt-1 flex flex-wrap gap-1">
-                ${program.specializations.length ? `<span class="rounded-full bg-sky/40 px-2 py-0.5 text-[11px] font-bold text-ink">🎯 ${escapeHtml(program.specializations.join(", "))}</span>` : ""}
+                ${program.specializations.length ? `<span class="rounded-full bg-sky/40 px-2 py-0.5 text-[11px] font-bold text-ink">${icon("target")} ${escapeHtml(program.specializations.join(", "))}</span>` : ""}
                 ${admission}
               </span>
             </span>
@@ -840,13 +844,13 @@ const metadata = {
         const edge = group.rank < tipCount ? lookOf(group.rank).edge : "border-border";
         return `<li class="school-card flex flex-col border-l-8 ${edge} p-5 before:hidden" data-school-id="${escapeHtml(group.school.id)}">
           <a class="font-display text-lg font-extrabold leading-snug text-ink hover:text-primary" href="${href}">${escapeHtml(group.school.name)}</a>
-          <p class="mt-0.5 text-sm text-muted-foreground">📍 ${escapeHtml(group.school.town)} · ${escapeHtml(group.school.region)}</p>
+          <p class="mt-0.5 text-sm text-muted-foreground">${icon("map-pin")} ${escapeHtml(group.school.town)} · ${escapeHtml(group.school.region)}</p>
           <p class="mt-2 flex flex-wrap gap-1.5 text-xs">
             ${tuitionChipHtml(group.school.founderCode)}
-            ${group.school.dormitory ? `<span class="rounded-full bg-mint/40 px-2.5 py-1 font-bold text-ink" title="${escapeHtml(group.school.dormitory)}">🛏️ internát</span>` : ""}
+            ${group.school.dormitory ? `<span class="rounded-full bg-mint/40 px-2.5 py-1 font-bold text-ink" title="${escapeHtml(group.school.dormitory)}">${icon("bed")} internát</span>` : ""}
             ${openDayChipHtml(group.school.openDays, localToday())}
           </p>
-          ${facts.length ? `<p class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold text-ink/80">${facts.map((fact) => `<span>${escapeHtml(fact)}</span>`).join("")}</p>` : ""}
+          ${facts.length ? `<p class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold text-ink/80">${facts.join("")}</p>` : ""}
           ${support ? `<p class="mt-2 flex flex-wrap gap-2 text-xs">${support}</p>` : ""}
           <ul class="mt-3 space-y-1.5 text-sm">${programs}</ul>
           <a class="mt-auto pt-3 text-sm font-bold text-primary hover:underline" href="${href}">Detail školy →</a>
@@ -889,7 +893,7 @@ const metadata = {
           return `<li><a class="font-semibold underline decoration-primary/40 underline-offset-2 hover:text-primary" href="${programPageUrl(item.code)}">${escapeHtml(programName(item.code))}</a>
             <span class="text-muted-foreground">${escapeHtml(item.code)} · ${escapeHtml(reason)}</span></li>`;
         }).join("");
-        alternativesBox.innerHTML = `<p class="font-bold">🔎 ${escapeHtml(intro)}</p><ul class="mt-2 space-y-1">${items}</ul>`;
+        alternativesBox.innerHTML = `<p class="font-bold">${icon("search")} ${escapeHtml(intro)}</p><ul class="mt-2 space-y-1">${items}</ul>`;
       };
 
       const renderOffers = () => {

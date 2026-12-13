@@ -1,4 +1,5 @@
 ---
+import TablerIcon from "./TablerIcon.astro";
 /**
  * "Save as PDF / print" for quiz results: a button for the screen and a header that only appears on paper.
  * The browser's print dialog does the rest (it offers "Uložit jako PDF"); the print styles in global.css keep only
@@ -10,7 +11,7 @@ const { title, part } = Astro.props;
 ---
 
 {part === "button" ? (
-  <button type="button" data-print-results class="no-print rounded-full border border-border bg-card px-3 py-1.5 text-xs font-bold text-ink transition hover:bg-sun">🖨️ Uložit do PDF / vytisknout</button>
+  <button type="button" data-print-results class="no-print rounded-full border border-border bg-card px-3 py-1.5 text-xs font-bold text-ink transition hover:bg-sun"><TablerIcon name="printer" /> Uložit do PDF / vytisknout</button>
 ) : (
   <div class="print-only mb-5 border-b-2 border-dashed border-ink/40 pb-3">
     <p class="font-hand text-3xl font-bold leading-none text-ink">vyber<span class="text-primary">střední</span></p>
