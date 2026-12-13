@@ -46,7 +46,7 @@ export const siteConfig = {
     { text: "Oblíbené", href: "/oblibene/" },
   ],
   /** The main interest quiz (built on concrete activities): the call-to-action everywhere. */
-  quizLink: { text: "Podrobný test zájmů", href: "/podrobnytest/" },
+  quizLink: { text: "Test studijních zájmů", href: "/podrobnytest/" },
   /** The short quiz (6 questions), offered next to the main one. */
   quickQuizLink: { text: "Rychlý test", href: "/test/" },
   /**

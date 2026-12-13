@@ -121,7 +121,7 @@ const detailPanels: Array<{ id: string; title: string; hint?: string; unit: stri
           </section>
 
           <section class="mt-6 rounded-[3px] bg-card p-5 shadow-paper" aria-labelledby="detail-heading">
-            <h2 id="detail-heading" class="text-lg font-extrabold">Podrobný test zájmů</h2>
+            <h2 id="detail-heading" class="text-lg font-extrabold">Test studijních zájmů</h2>
             <p class="mt-1 text-xs text-muted-foreground">Stránka /podrobnytest/ (dřív /test-pilot/). Kroky a výsledky se měří od 1. 12. 2026, návštěvy stránky i dřív.</p>
             <div id="detail-kpis" class="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4"></div>
             <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_2fr]">
@@ -227,14 +227,14 @@ const detailPanels: Array<{ id: string; title: string; hint?: string; unit: stri
     const WEEKDAYS = ["Po", "Út", "St", "Čt", "Pá", "So", "Ne"];
     const SECTION_LABELS: Record<string, string> = {
       home: "Úvodní stránka", catalog: "Katalog škol", school: "Detail školy", programs: "Obory", quiz: "Rychlý test zájmů",
-      detailedQuiz: "Podrobný test zájmů",
+      detailedQuiz: "Test studijních zájmů",
       favorites: "Oblíbené", blog: "Blog", other: "Ostatní",
     };
     const EVENT_LABELS: Record<string, string> = {
       pageview: "Zobrazení", quiz_start: "Začal test", quiz_complete: "Dokončil test", quiz_reset: "Resetoval test",
       search: "Hledání", directions: "Navigace", favorite: "Oblíbené", outbound: "Odkaz ven", program_view: "Otevřel obor",
-      detail_start: "Začal podrobný test", detail_step: "Krok podrobného testu", detail_complete: "Dokončil podrobný test",
-      detail_reset: "Resetoval podrobný test", share: "Sdílel výsledek", print: "Tisk / PDF výsledku", shared_open: "Otevřel sdílený výsledek",
+      detail_start: "Začal test studijních zájmů", detail_step: "Krok testu studijních zájmů", detail_complete: "Dokončil test studijních zájmů",
+      detail_reset: "Resetoval test studijních zájmů", share: "Sdílel výsledek", print: "Tisk / PDF výsledku", shared_open: "Otevřel sdílený výsledek",
       calendar: "Přidal dny otevřených dveří do kalendáře",
     };
     const AREA_LABELS = new Map(AREAS.map((area) => [area.id, `${area.icon} ${area.label}`]));
@@ -243,7 +243,7 @@ const detailPanels: Array<{ id: string; title: string; hint?: string; unit: stri
     };
     const SKILLS_LABELS: Record<string, string> = { doing: "Dělal/a úlohy", skipped: "Úlohy přeskočil/a", pending: "Nedošel/la k nim" };
     const ACTION_LABELS: Record<string, string> = { share: "Sdílení odkazu", print: "Tisk / PDF", shared_open: "Otevření sdíleného výsledku" };
-    const QUIZ_LABELS: Record<string, string> = { quick: "Rychlý test", detailed: "Podrobný test" };
+    const QUIZ_LABELS: Record<string, string> = { quick: "Rychlý test", detailed: "Test studijních zájmů" };
     /** Detailed-quiz step ids as people know them. */
     const stepLabel = (step: string) => {
       const [kind, detail = ""] = step.split(":");
