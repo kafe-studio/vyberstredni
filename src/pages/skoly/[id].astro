@@ -1,4 +1,5 @@
 ---
+import Pictogram from "../../components/Pictogram.astro";
 import TablerIcon from "../../components/TablerIcon.astro";
 export const prerender = true;
 
@@ -190,7 +191,7 @@ const metadata = {
           {tuition && (
             <div class:list={["rounded-[3px] border p-4 sm:col-span-2", tuition === "private" ? "border-ink/40 bg-sun/30" : "border-border bg-card"]}>
               <p class="text-sm text-muted-foreground">Školné</p>
-              <p class="mt-2 text-lg font-semibold text-foreground">{tuition === "free" ? "✓ " : ""}{tuition === "private" && <><TablerIcon name="coin" /> </>}{tuitionLabels[tuition]}</p>
+              <p class="mt-2 text-lg font-semibold text-foreground">{tuition === "free" ? "✓ " : ""}{tuition === "private" && <><Pictogram name="coin" /> </>}{tuitionLabels[tuition]}</p>
               <p class="mt-1 text-sm text-muted-foreground">
                 {tuitionNotes[tuition]} <a class="underline" href={TUITION_LAW_URL} target="_blank" rel="noopener">Znění zákona</a>
               </p>
@@ -199,7 +200,7 @@ const metadata = {
           {school.dormitory && (
             <div class="rounded-[3px] border border-border bg-card p-4 sm:col-span-2">
               <p class="text-sm text-muted-foreground">Ubytování</p>
-              <p class="mt-2 text-lg font-semibold text-foreground"><TablerIcon name="bed" /> {dormitoryLabel(school.dormitory, school.town)}</p>
+              <p class="mt-2 text-lg font-semibold text-foreground"><Pictogram name="bed" /> {dormitoryLabel(school.dormitory, school.town)}</p>
               <p class="mt-1 text-sm text-muted-foreground">Škola provozuje vlastní {school.dormitory.kind} pro žáky, kteří dojíždějí z dálky. Volná místa a cenu ubytování ověř u školy.</p>
             </div>
           )}
@@ -207,7 +208,7 @@ const metadata = {
 
         {extras?.openDays && (
           <section id="open-days" class="mt-8 rounded-[3px] border-2 border-ink/70 bg-sun/20 p-5" aria-labelledby="open-days-heading">
-            <h2 id="open-days-heading" class="text-sm font-semibold uppercase tracking-[0.18em] text-muted-foreground"><TablerIcon name="calendar" /> Dny otevřených dveří</h2>
+            <h2 id="open-days-heading" class="text-sm font-semibold uppercase tracking-[0.18em] text-muted-foreground"><Pictogram name="spiral-calendar" /> Dny otevřených dveří</h2>
             {extras.openDays.dates.length > 0 ? (
               <ul class="mt-3 flex flex-wrap gap-2">
                 {extras.openDays.dates.map((day) => (
@@ -387,7 +388,7 @@ const metadata = {
                           </p>
                           {program.wages && program.wageSummary && (
                             <div class="border-t border-border pt-2">
-                              <p class="text-xs font-semibold uppercase tracking-wide text-muted-foreground"><TablerIcon name="coin" /> Mzda v typickém povolání</p>
+                              <p class="text-xs font-semibold uppercase tracking-wide text-muted-foreground"><Pictogram name="coin" /> Mzda v typickém povolání</p>
                               <p class="mt-1 text-xs text-muted-foreground">{program.wages.occupation} (CZ-ISCO {program.wages.isco}), {sphereLabels[program.wages.sphere]}</p>
                               <p class="mt-1 text-foreground">{program.wageSummary.current}</p>
                               <Fragment set:html={program.wageChart} />

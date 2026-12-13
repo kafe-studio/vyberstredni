@@ -36,6 +36,7 @@
   "packageManager": "pnpm@10.12.1",
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260706.1",
+    "@iconify-json/fluent-emoji-flat": "^1.2.6",
     "@tailwindcss/typography": "^0.5.20",
     "@types/node": "^26.1.0",
     "@typescript-eslint/parser": "^8.62.1",

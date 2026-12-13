@@ -1,0 +1,13 @@
+---
+import { pictogram, type PictogramName } from "../lib/pictograms";
+
+/** A colour pictogram in a template; see src/lib/pictograms.ts. */
+interface Props {
+  name: PictogramName;
+  class?: string;
+}
+
+const { name, class: className = "" } = Astro.props;
+---
+
+<Fragment set:html={pictogram(name, className)} />

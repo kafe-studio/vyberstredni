@@ -1,4 +1,5 @@
 ---
+import Pictogram from "../components/Pictogram.astro";
 import TablerIcon from "../components/TablerIcon.astro";
 export const prerender = true;
 
@@ -61,7 +62,7 @@ const metadata = {
           <div class="pointer-events-none absolute -bottom-6 -right-6 hidden w-52 md:block" aria-hidden="true">
             <Character name="duo-vest-cap" class="w-full" />
           </div>
-          <span class="sticker-note -rotate-2 bg-sun">Hotovo! <TablerIcon name="confetti" /></span>
+          <span class="sticker-note -rotate-2 bg-sun">Hotovo! <Pictogram name="party-popper" /></span>
           <h2 class="mt-3 text-3xl font-extrabold md:text-4xl">Tohle ti vyšlo v testu studijních zájmů</h2>
           <ol class="mt-4 flex flex-wrap gap-2 text-sm font-bold" aria-label="Obsah výsledku">
             <li><a href="#pilot-profile" class="results-jump"><span class="results-num">1</span> Co tě baví</a></li>
@@ -100,14 +101,14 @@ const metadata = {
           <p class="mt-1 text-sm text-muted-foreground">Seřazené podle toho, jak ti sedí. Ukazatel shody říká, jak moc tě baví, co se v oboru dělá.</p>
           <ol id="pilot-tips" class="mt-6 grid gap-5 md:grid-cols-2"></ol>
           <section id="pilot-partial" class="mt-8 rounded-[4px] border-2 border-dashed border-ink/25 p-4" hidden>
-            <h3 class="text-lg font-extrabold"><TablerIcon name="eye" /> Možná tě zaujme i</h3>
+            <h3 class="text-lg font-extrabold"><Pictogram name="eyes" /> Možná tě zaujme i</h3>
             <p class="mt-1 text-sm text-muted-foreground">Sedí ti část toho, co se tu učí. Mrkni, jestli tě lákají i ostatní činnosti.</p>
             <ul id="pilot-partial-list" class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3"></ul>
           </section>
         </section>
 
         <section id="pilot-skills" class="results-block" hidden>
-          <h2 class="text-2xl font-extrabold"><TablerIcon name="puzzle" /> Jak řešíš úlohy</h2>
+          <h2 class="text-2xl font-extrabold"><Pictogram name="puzzle-piece" /> Jak řešíš úlohy</h2>
           <p class="mt-1 text-sm text-muted-foreground">
             Orientační zpětná vazba k dovednostem, ne IQ ani předpověď přijetí. Na doporučené obory nemá vliv.
           </p>
@@ -200,9 +201,10 @@ const metadata = {
 
   <script>
     import { withBase } from "../lib/urls";
-    import { icon, type IconName } from "../lib/icons";
+    import { icon } from "../lib/icons";
+    import { pictogram, type PictogramName } from "../lib/pictograms";
     /** The icon, or nothing when there is none. */
-    const iconOf = (name: IconName | undefined) => (name ? icon(name) : "");
+    const pictogramOf = (name: PictogramName | undefined) => (name ? pictogram(name) : "");
     import {
       escapeHtml,
       loadSchoolPrograms,
@@ -392,13 +394,13 @@ const metadata = {
           stepBox.innerHTML = `<h2 class="text-2xl font-bold" tabindex="-1">Co tě láká? Klikej podle priority a vyber klidně více zájmů</h2>
             <p class="mt-1 text-sm text-muted-foreground">Nejdřív to, co tě láká nejvíc (priorita 1), pak další (priorita 2) a tak dál. Podle pořadí seřadíme obory. Dalším kliknutím oblast zrušíš.</p>
             <div class="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Oblasti podle priority">
-              ${AREAS.map((area) => `<button type="button" data-area="${area.id}" aria-pressed="${state.areas.includes(area.id)}" class="relative flex items-center gap-2 rounded-[4px] border border-border bg-card p-3 pr-10 text-left text-sm font-semibold text-ink shadow-paper hover:bg-lilac aria-pressed:bg-sun"><span aria-hidden="true" class="text-xl">${icon(area.icon)}</span>${escapeHtml(area.label)}<span data-priority class="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full bg-ink text-sm font-extrabold text-white" hidden></span></button>`).join("")}
+              ${AREAS.map((area) => `<button type="button" data-area="${area.id}" aria-pressed="${state.areas.includes(area.id)}" class="relative flex items-center gap-2 rounded-[4px] border border-border bg-card p-3 pr-10 text-left text-sm font-semibold text-ink shadow-paper hover:bg-lilac aria-pressed:bg-sun"><span aria-hidden="true" class="text-xl">${pictogram(area.icon)}</span>${escapeHtml(area.label)}<span data-priority class="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full bg-ink text-sm font-extrabold text-white" hidden></span></button>`).join("")}
             </div>`;
           paintPriorities();
           nextButton.disabled = state.areas.length === 0;
         } else if (step.kind === "rate") {
           const area = AREAS.find((item) => item.id === step.area);
-          stepBox.innerHTML = `<h2 class="text-2xl font-bold" tabindex="-1">${area ? icon(area.icon) : ""} ${escapeHtml(area?.label ?? "")}: jak moc by tě bavilo…</h2>
+          stepBox.innerHTML = `<h2 class="text-2xl font-bold" tabindex="-1">${area ? pictogram(area.icon) : ""} ${escapeHtml(area?.label ?? "")}: jak moc by tě bavilo…</h2>
             <p class="mt-1 text-sm text-muted-foreground">Když to neznáš, klikni na „${UNKNOWN_LABEL}“ – do výsledku se to nezapočítá.</p>
             <div class="mt-5 space-y-3">${(area?.activities ?? []).map(ratingField).join("")}</div>`;
           nextButton.disabled = false;
@@ -600,8 +602,8 @@ const metadata = {
         const level = programLevel(code);
         const style = level === "K" ? "bg-mint" : code.startsWith("78-42-M") ? "bg-lilac" : level === "H" || level === "E"
           ? "bg-peach" : level === "P" ? "bg-pink/60" : "bg-sky/60";
-        const glyph: IconName = level === "H" || level === "E" ? "tool" : level === "P" ? "music" : "school";
-        return `<span class="inline-flex items-center gap-1 rounded-full ${style} px-2.5 py-0.5 text-xs font-bold text-ink">${icon(glyph)} ${escapeHtml(endingLabel(code))}</span>`;
+        const glyph: PictogramName = level === "H" || level === "E" ? "hammer-and-wrench" : level === "P" ? "musical-notes" : "graduation-cap";
+        return `<span class="inline-flex items-center gap-1 rounded-full ${style} px-2.5 py-0.5 text-xs font-bold text-ink">${pictogram(glyph)} ${escapeHtml(endingLabel(code))}</span>`;
       };
 
       const chip = (text: string, style = "bg-lime/50") =>
@@ -609,7 +611,7 @@ const metadata = {
 
       /** The tip's reasons as chips: the liked activities with their area's icon. */
       const reasonChips = (fit: ProgramFit) => fit.liked.slice(0, 4)
-        .map((activity) => chip(`${iconOf(areaOfActivity(activity)?.icon)} ${escapeHtml(ACTIVITIES[activity].short)}`))
+        .map((activity) => chip(`${pictogramOf(areaOfActivity(activity)?.icon)} ${escapeHtml(ACTIVITIES[activity].short)}`))
         .join("");
 
       /** "Sedí ti zaměření": the schools' specializations of the program that fit the answers. */
@@ -618,7 +620,7 @@ const metadata = {
         const shown = fit.specializations.slice(0, 3);
         const more = fit.specializations.length - shown.length;
         return `<div class="mt-3">
-          <p class="text-xs font-bold uppercase tracking-widest text-muted-foreground">${icon("target")} Sedí ti zaměření</p>
+          <p class="text-xs font-bold uppercase tracking-widest text-muted-foreground">${pictogram("bullseye")} Sedí ti zaměření</p>
           <ul class="mt-1 flex flex-wrap gap-1.5">${shown.map((name) => chip(escapeHtml(name), "bg-sky/40")).join("")}${more > 0 ? chip(`+ ${more} dalších`, "bg-muted") : ""}</ul>
           ${fit.viaSpecialization
             ? `<p class="mt-1.5 text-xs font-semibold text-ink">Vyšel díky zaměření, které mají jen některé školy – v bloku 3 ukazujeme jen je.</p>`
@@ -631,7 +633,7 @@ const metadata = {
         const position = programPriority(code, state.areas, core);
         const area = AREAS.find((item) => item.id === state.areas[position]);
         if (!area) return "";
-        return `<span class="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-0.5 text-xs font-bold text-white">Priorita ${position + 1} · ${icon(area.icon)} ${escapeHtml(area.label)}</span>`;
+        return `<span class="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-0.5 text-xs font-bold text-white">Priorita ${position + 1} · ${pictogram(area.icon)} ${escapeHtml(area.label)}</span>`;
       };
 
       /**
@@ -665,7 +667,7 @@ const metadata = {
             <p class="flex items-baseline justify-between text-xs font-bold text-ink"><span>Shoda se zájmy</span><span class="text-base">${fit} %</span></p>
             <div class="fit-meter mt-1" role="img" aria-label="Shoda ${fit} procent"><span style="width:${fit}%;background:${look.color}"></span></div>
           </div>
-          <p class="mt-4 text-xs font-bold uppercase tracking-widest text-muted-foreground">${icon("bulb")} Proč ti vyšel</p>
+          <p class="mt-4 text-xs font-bold uppercase tracking-widest text-muted-foreground">${pictogram("light-bulb")} Proč ti vyšel</p>
           <ul class="mt-1 flex flex-wrap gap-1.5">${reasonChips(tip)}</ul>
           ${specializationNote(tip)}
           ${offTrack ? `<p class="mt-3 text-xs font-semibold text-muted-foreground">Jiný typ školy, než jsi vybral/a – ukazujeme ho, protože ti obsahem sedí.</p>` : ""}
@@ -709,7 +711,7 @@ const metadata = {
         if (bars) {
           bars.innerHTML = rows.length
             ? rows.map(({ area, share }, index) => `<li>
-                <p class="flex items-baseline justify-between text-sm font-semibold"><span class="inline-flex items-center gap-1.5">${icon(area.icon)} ${escapeHtml(area.label)}</span><span class="text-xs text-muted-foreground">${Math.round(share * 100)} %</span></p>
+                <p class="flex items-baseline justify-between text-sm font-semibold"><span class="inline-flex items-center gap-1.5">${pictogram(area.icon)} ${escapeHtml(area.label)}</span><span class="text-xs text-muted-foreground">${Math.round(share * 100)} %</span></p>
                 <div class="fit-meter mt-1"><span style="width:${Math.max(4, Math.round(share * 100))}%;background:var(${colors[index % colors.length]})"></span></div>
               </li>`).join("")
             : `<li class="text-sm text-muted-foreground">Zatím jsi neohodnotil(a) žádnou činnost.</li>`;

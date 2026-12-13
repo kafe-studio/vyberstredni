@@ -1,4 +1,5 @@
 ---
+import Pictogram from "../components/Pictogram.astro";
 import TablerIcon from "../components/TablerIcon.astro";
 export const prerender = true;
 
@@ -84,7 +85,7 @@ const stepBackgrounds = Array.from({ length: totalSteps }, (_, index) => backgro
                   data-value={option.value}
                   aria-pressed="false"
                 >
-                  <span class="shrink-0 text-xl sm:text-2xl" aria-hidden="true"><TablerIcon name={option.icon} /></span>
+                  <span class="shrink-0 text-xl sm:text-2xl" aria-hidden="true"><Pictogram name={option.icon} /></span>
                   <span class="min-w-0 font-semibold leading-snug text-ink">{option.label}</span>
                 </button>
               ))}

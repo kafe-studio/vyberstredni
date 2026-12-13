@@ -1,4 +1,4 @@
-import type { IconName } from "../icons";
+import type { PictogramName } from "../pictograms";
 /**
  * Pilot interest quiz: concrete activities, one per item, grouped into areas the student picks first.
  * Things the original quiz merged are separate here: cooking / travel services / languages; car repair / car
@@ -137,21 +137,21 @@ export const ACTIVITIES: Record<ActivityId, Activity> = {
   mathPhysics: { id: "mathPhysics", label: "Řešit matematické nebo fyzikální úlohy", short: "matematika a fyzika" },
 };
 
-export type Area = { id: string; label: string; icon: IconName; activities: ActivityId[] };
+export type Area = { id: string; label: string; icon: PictogramName; activities: ActivityId[] };
 
 /** The student first picks areas; only their activities are rated, so a pass stays short. */
 export const AREAS: readonly Area[] = [
-  { id: "food", label: "Jídlo a služby hostům", icon: "tools-kitchen-2", activities: ["cooking", "baking", "meat", "serving"] },
-  { id: "travel", label: "Cestování a jazyky", icon: "world", activities: ["tripPlanning", "languages", "guiding"] },
-  { id: "cars", label: "Auta a doprava", icon: "car", activities: ["carRepair", "carElectronics", "transportPlanning", "driving"] },
-  { id: "computers", label: "Počítače", icon: "device-laptop", activities: ["programming", "pcNetworks", "visualDigital", "officeWork"] },
-  { id: "electro", label: "Elektro", icon: "bolt", activities: ["electronics", "electricalInstall"] },
-  { id: "machines", label: "Stroje a kov", icon: "settings", activities: ["metalwork", "machineCare"] },
-  { id: "building", label: "Stavby a dřevo", icon: "wall", activities: ["building", "plumbing", "woodwork", "technicalDrawing"] },
-  { id: "nature", label: "Příroda a laboratoř", icon: "leaf", activities: ["labExperiments", "plants", "animals", "forestOutdoor"] },
-  { id: "people", label: "Lidé a zdraví", icon: "heart-handshake", activities: ["nursing", "kids", "socialHelp", "rescue", "beauty", "massage", "sport"] },
+  { id: "food", label: "Jídlo a služby hostům", icon: "fork-and-knife-with-plate", activities: ["cooking", "baking", "meat", "serving"] },
+  { id: "travel", label: "Cestování a jazyky", icon: "globe-showing-europe-africa", activities: ["tripPlanning", "languages", "guiding"] },
+  { id: "cars", label: "Auta a doprava", icon: "automobile", activities: ["carRepair", "carElectronics", "transportPlanning", "driving"] },
+  { id: "computers", label: "Počítače", icon: "laptop", activities: ["programming", "pcNetworks", "visualDigital", "officeWork"] },
+  { id: "electro", label: "Elektro", icon: "high-voltage", activities: ["electronics", "electricalInstall"] },
+  { id: "machines", label: "Stroje a kov", icon: "gear", activities: ["metalwork", "machineCare"] },
+  { id: "building", label: "Stavby a dřevo", icon: "brick", activities: ["building", "plumbing", "woodwork", "technicalDrawing"] },
+  { id: "nature", label: "Příroda a laboratoř", icon: "seedling", activities: ["labExperiments", "plants", "animals", "forestOutdoor"] },
+  { id: "people", label: "Lidé a zdraví", icon: "handshake", activities: ["nursing", "kids", "socialHelp", "rescue", "beauty", "massage", "sport"] },
   { id: "business", label: "Obchod a úřad", icon: "briefcase", activities: ["selling", "money", "lawRules"] },
-  { id: "art", label: "Umění a design", icon: "palette", activities: ["drawing", "productDesign", "sewing", "artCraft", "music", "stage"] },
+  { id: "art", label: "Umění a design", icon: "artist-palette", activities: ["drawing", "productDesign", "sewing", "artCraft", "music", "stage"] },
   { id: "study", label: "Učení a teorie", icon: "books", activities: ["reading", "mathPhysics"] },
 ];
 

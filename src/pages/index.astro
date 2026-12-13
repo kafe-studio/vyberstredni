@@ -1,5 +1,5 @@
 ---
-import TablerIcon from "../components/TablerIcon.astro";
+import Pictogram from "../components/Pictogram.astro";
 export const prerender = true;
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Character from "../components/Character.astro";
@@ -82,8 +82,8 @@ const mapPins = [
           <a href={withBase(siteConfig.quickQuizLink.href)} class="font-semibold text-primary underline underline-offset-2">Zkus rychlý test za 2 minuty</a>.</>}
         </p>
         <ul class="mt-8 flex flex-wrap gap-3 text-sm font-semibold">
-          <li class="rounded-[3px] bg-card px-4 py-2 shadow-paper"><TablerIcon name="building" /> {schools.length} škol</li>
-          <li class="rounded-[3px] bg-card px-4 py-2 shadow-paper"><TablerIcon name="books" /> {programCount} oborů</li>
+          <li class="rounded-[3px] bg-card px-4 py-2 shadow-paper"><Pictogram name="school" /> {schools.length} škol</li>
+          <li class="rounded-[3px] bg-card px-4 py-2 shadow-paper"><Pictogram name="books" /> {programCount} oborů</li>
         </ul>
       </div>
 
@@ -121,7 +121,7 @@ const mapPins = [
   <section class="px-6 py-16" aria-labelledby="map-heading">
     <div class="track-card relative mx-auto grid max-w-5xl items-center gap-8 overflow-hidden p-8 md:grid-cols-[1fr_18rem] md:p-12">
       <div>
-        <span class="sticker-note -rotate-2 bg-mint text-ink"><TablerIcon name="map" /> Mapa oborů</span>
+        <span class="sticker-note -rotate-2 bg-mint text-ink"><Pictogram name="world-map" /> Mapa oborů</span>
         <h2 id="map-heading" class="mt-4 text-3xl font-extrabold md:text-4xl">Kde všude se dá tvůj obor studovat?</h2>
         <p class="mt-3 max-w-lg text-muted-foreground">
           Vyber jeden nebo víc oborů a na mapě celého Česka uvidíš všechny školy, které je učí. Zúžit to můžeš na kraj,

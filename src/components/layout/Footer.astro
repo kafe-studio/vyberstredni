@@ -1,4 +1,5 @@
 ---
+import Pictogram from "../Pictogram.astro";
 import TablerIcon from "../TablerIcon.astro";
 import { siteConfig } from "../../config/site";
 import { withBase } from "../../lib/urls";
@@ -37,7 +38,7 @@ const showContactForm = !Astro.url.pathname.endsWith("/napiste-nam/");
       <section id="napiste-nam" class="scroll-mt-24 border-b border-white/10" aria-labelledby="footer-contact-form-heading">
         <div class="mx-auto grid max-w-7xl gap-6 px-6 py-10 lg:grid-cols-[1fr_2fr] lg:px-8">
           <div>
-            <h2 id="footer-contact-form-heading" class="text-2xl font-extrabold"><TablerIcon name="message-circle" /> Napište nám</h2>
+            <h2 id="footer-contact-form-heading" class="text-2xl font-extrabold"><Pictogram name="speech-balloon" /> Napište nám</h2>
             <p class="mt-2 max-w-sm text-sm leading-relaxed text-white/70">
               Otázka, nápad, chyba v datech o škole? Napiš nám. Čteme každou zprávu, a když necháš e-mail, odpovíme.
             </p>

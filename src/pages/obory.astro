@@ -1,4 +1,5 @@
 ---
+import Pictogram from "../components/Pictogram.astro";
 import TablerIcon from "../components/TablerIcon.astro";
 export const prerender = true;
 
@@ -129,13 +130,13 @@ const metadata = {
             <a href="#program-schools" class="mt-2 inline-block text-sm font-semibold text-primary underline underline-offset-2">↓ Školy s tímto oborem od nejbližší</a>
             <div id="program-outlook" class="mt-5 grid gap-4 md:grid-cols-2" aria-live="polite" hidden>
               <section class="rounded-[3px] border border-border bg-card p-4">
-                <h3 class="font-display text-lg font-extrabold"><TablerIcon name="briefcase" /> Uplatnění v praxi</h3>
+                <h3 class="font-display text-lg font-extrabold"><Pictogram name="briefcase" /> Uplatnění v praxi</h3>
                 <p id="outlook-employment" class="mt-2 text-sm leading-6 text-foreground"></p>
                 <p id="outlook-occupations-title" class="mt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Navazující povolání</p>
                 <ul id="outlook-occupations" class="mt-1.5 flex flex-wrap gap-1.5"></ul>
               </section>
               <section class="rounded-[3px] border border-border bg-card p-4">
-                <h3 class="font-display text-lg font-extrabold"><TablerIcon name="trending-up" /> Poptávka na trhu práce</h3>
+                <h3 class="font-display text-lg font-extrabold"><Pictogram name="chart-increasing" /> Poptávka na trhu práce</h3>
                 <p id="outlook-demand-label" class="mt-2"></p>
                 <p id="outlook-demand-summary" class="mt-2 text-sm leading-6 text-foreground"></p>
                 <p class="mt-3 text-xs leading-5 text-muted-foreground">
@@ -143,7 +144,7 @@ const metadata = {
                 </p>
               </section>
               <section id="outlook-wages" class="rounded-[3px] border border-border bg-card p-4 md:col-span-2" hidden>
-                <h3 class="font-display text-lg font-extrabold"><TablerIcon name="coin" /> Mzda v typickém povolání</h3>
+                <h3 class="font-display text-lg font-extrabold"><Pictogram name="coin" /> Mzda v typickém povolání</h3>
                 <p id="outlook-wages-occupation" class="mt-1 text-sm text-muted-foreground"></p>
                 <p id="outlook-wages-current" class="mt-2 text-sm leading-6 text-foreground"></p>
                 <div id="outlook-wages-chart"></div>

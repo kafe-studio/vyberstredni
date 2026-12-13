@@ -6,18 +6,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
 const ICONS = [
-  // Interface
-  "alert-triangle", "bed", "bolt", "books", "briefcase", "building", "building-community", "bulb", "calendar", "chart-bar",
-  "coin", "confetti", "door-exit", "eye", "file-text", "heart", "heart-handshake", "link", "mail", "map", "map-pin",
-  "message-circle", "notes", "pencil", "phone", "printer", "puzzle", "refresh", "route", "school", "search", "star",
-  "target", "thumb-up", "tool", "trending-up", "zoom-in",
-  // Interest areas and quiz answers
-  "axe", "book", "brain", "brush", "bug", "building-factory", "building-hospital", "building-skyscraper", "camera", "car",
-  "clipboard", "crane", "device-desktop", "device-gamepad-2", "device-laptop", "dog", "ear", "eyeglass", "firetruck",
-  "flask", "guitar-pick", "hammer", "help-circle", "leaf", "masks-theater", "math", "message-language", "microscope",
-  "motorbike", "mood-smile", "mouse", "music", "needle", "needle-thread", "palette", "plane", "plug", "run", "scissors",
-  "settings", "sparkles", "stethoscope", "tools", "tools-kitchen-2", "tree", "truck", "wall", "wheelchair", "world",
-  "world-www",
+  // Interface symbols in buttons, links and small facts. Topic pictograms are colour: scripts/build-pictograms.mjs.
+  "alert-triangle", "bed", "bolt", "briefcase", "building", "bulb", "calendar", "chart-bar", "coin", "eye",
+  "file-text", "heart", "heart-handshake", "link", "mail", "map", "map-pin", "message-circle", "notes", "pencil",
+  "phone", "printer", "refresh", "route", "school", "search", "star", "target", "thumb-up", "trending-up",
 ];
 
 const set = JSON.parse(readFileSync(new URL("../node_modules/@iconify-json/tabler/icons.json", import.meta.url), "utf8"));

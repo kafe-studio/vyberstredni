@@ -335,3 +335,5 @@ html.reveal-ready .reveal.active {
 
 /* Tabler icons (src/lib/icons.ts): inline with the text, its colour and size. */
 .icon { display: inline-block; flex-shrink: 0; vertical-align: -0.14em; }
+/* Colour pictograms are a touch larger than line icons, which fill less of their box. */
+.pictogram { width: 1.2em; height: 1.2em; vertical-align: -0.22em; }
