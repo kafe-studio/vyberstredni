@@ -63,6 +63,11 @@ def fetch(url: str, target: Path, *, refresh: bool, timeout: float = 30) -> str:
         text = body.decode(charset, errors="replace")
     except (urllib.error.URLError, TimeoutError, ValueError, ConnectionError, OSError) as error:
         print(f"  {url}: {error}", file=sys.stderr)
+        # A refresh that fails keeps the previous copy: a site that is down for a moment must not wipe its data.
+        if target.exists():
+            previous = target.read_text(encoding="utf-8")
+            if previous != MISSING:
+                return previous
         text = MISSING
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(text, encoding="utf-8")
@@ -697,12 +702,58 @@ def fetch_web_open_days(schools: list[dict], cards: dict[str, dict], refresh: bo
 # --- main ------------------------------------------------------------------------------------------------------------
 
 
+def keep_previous(payload: dict, previous_path: Path, schools: list[dict]) -> None:
+    """
+    An update never loses data: whatever the previous school-extras.json knew and today's sources no longer give (a
+    site that did not answer, a page that changed its layout, stricter extraction) is kept, as long as the school and
+    its program still exist in the register. Removals are left to a person who checks them.
+    """
+    if not previous_path.exists():
+        return
+    previous = json.loads(previous_path.read_text(encoding="utf-8"))["schools"]
+    kept = Counter()
+    for school in schools:
+        old = previous.get(school["id"])
+        entry = payload["schools"].get(school["id"])
+        if not old or entry is None:
+            continue
+        codes = {program["code"] for program in school["programs"]}
+        specializations = entry.setdefault("specializations", {})
+        for code, names in (old.get("specializations") or {}).items():
+            if code not in codes:
+                continue
+            current = specializations.setdefault(code, [])
+            known = {comparable(name) for name in current}
+            for name in names:
+                if comparable(name) not in known:
+                    current.append(name)
+                    known.add(comparable(name))
+                    kept["specializations"] += 1
+        admissions = entry.setdefault("admissions", {})
+        for code, admission in (old.get("admissions") or {}).items():
+            if code in codes and code not in admissions:
+                admissions[code] = admission
+                kept["admissions"] += 1
+        new_days = entry.get("openDays")
+        if old.get("openDays") and not (new_days and (new_days.get("dates") or new_days.get("text"))):
+            entry["openDays"] = old["openDays"]
+            kept["openDays"] += 1
+        social = entry.setdefault("social", {})
+        for network, url in (old.get("social") or {}).items():
+            if network not in social:
+                social[network] = url
+                kept["social"] += 1
+    if kept:
+        print("kept from the previous data: " + ", ".join(f"{count} {key}" for key, count in sorted(kept.items())))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--refresh", action="store_true")
     parser.add_argument("--skip-social", action="store_true")
     parser.add_argument("--refresh-cards", action="store_true", help="re-download only the Infoabsolvent cards")
     parser.add_argument("--skip-web-open-days", action="store_true")
+    parser.add_argument("--keep-from", help="previous school-extras.json whose data is kept (default: the current output)")
     parser.add_argument(
         "--update-specializations",
         action="store_true",
@@ -710,6 +761,7 @@ def main() -> None:
         "output (downloads only CERMAT files not cached yet)",
     )
     args = parser.parse_args()
+    keep_from = Path(args.keep_from) if args.keep_from else OUT
     register = json.loads(SCHOOLS.read_text(encoding="utf-8"))
     schools = register["schools"]
     offers = load_cermat_offers(date.today(), args.refresh)
@@ -727,6 +779,7 @@ def main() -> None:
             entry["specializations"] = merged[school["id"]]
         payload["sources"]["cermatOffers"] = CERMAT_SOURCE
         payload["sources"]["schoolWebsites"] = WEB_SOURCE
+        keep_previous(payload, keep_from, schools)
         OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         with_any = sum(1 for entry in payload["schools"].values() if entry.get("specializations"))
         total = sum(len(names) for entry in payload["schools"].values() for names in entry.get("specializations", {}).values())
@@ -779,6 +832,7 @@ def main() -> None:
             for school in schools
         },
     }
+    keep_previous(payload, keep_from, schools)
     OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     values = payload["schools"].values()
     print(

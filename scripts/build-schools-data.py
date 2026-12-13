@@ -27,6 +27,7 @@ import json
 import statistics
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -76,8 +77,16 @@ def fetch(url: str, target: Path, *, refresh: bool, method: str = "GET", body: b
     print(f"downloading {url}", file=sys.stderr)
     # Download to a temporary file first, so an interrupted transfer never leaves a truncated cache entry.
     partial = target.with_name(target.name + ".part")
-    with urllib.request.urlopen(request, timeout=600) as response:
-        partial.write_bytes(response.read())
+    try:
+        with urllib.request.urlopen(request, timeout=600) as response:
+            partial.write_bytes(response.read())
+    except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as error:
+        # One source being down (e.g. the inspectorate's server) must not stop the whole update: the last good copy
+        # is used and the warning says so. Without a copy there is nothing to build from.
+        if not target.exists():
+            raise
+        print(f"WARNING: {url} failed ({error}); using the cached copy from {date.fromtimestamp(target.stat().st_mtime)}", file=sys.stderr)
+        return target
     partial.replace(target)
     return target
 
