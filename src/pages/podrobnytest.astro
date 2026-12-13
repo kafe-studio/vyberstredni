@@ -385,7 +385,7 @@ const metadata = {
         if (stepLabel) stepLabel.textContent = `Krok ${index + 1} z ${steps.length}`;
 
         if (step.kind === "areas") {
-          stepBox.innerHTML = `<h2 class="text-2xl font-bold" tabindex="-1">Co tě láká? Klikej podle priority</h2>
+          stepBox.innerHTML = `<h2 class="text-2xl font-bold" tabindex="-1">Co tě láká? Klikej podle priority a vyber klidně více zájmů</h2>
             <p class="mt-1 text-sm text-muted-foreground">Nejdřív to, co tě láká nejvíc (priorita 1), pak další (priorita 2) a tak dál. Podle pořadí seřadíme obory. Dalším kliknutím oblast zrušíš.</p>
             <div class="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Oblasti podle priority">
               ${AREAS.map((area) => `<button type="button" data-area="${area.id}" aria-pressed="${state.areas.includes(area.id)}" class="relative flex items-center gap-2 rounded-[4px] border border-border bg-card p-3 pr-10 text-left text-sm font-semibold text-ink shadow-paper hover:bg-lilac aria-pressed:bg-sun"><span aria-hidden="true" class="text-xl">${area.icon}</span>${escapeHtml(area.label)}<span data-priority class="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full bg-ink text-sm font-extrabold text-white" hidden></span></button>`).join("")}
