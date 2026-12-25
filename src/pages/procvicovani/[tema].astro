@@ -1,0 +1,38 @@
+---
+export const prerender = true;
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Pictogram from "../../components/Pictogram.astro";
+import PracticeRunner from "../../components/PracticeRunner.astro";
+import { withBase } from "../../lib/urls";
+import { SUBJECTS, TOPICS, type Topic } from "../../lib/practice/topics";
+
+export function getStaticPaths() {
+  return TOPICS.map((topic) => ({ params: { tema: topic.id }, props: { topic } }));
+}
+
+type Props = { topic: Topic };
+const { topic } = Astro.props;
+const subject = SUBJECTS.find((item) => item.id === topic.subject);
+const isMath = topic.subject === "matematika";
+
+const metadata = {
+  title: `${topic.title}: procvičování na přijímačky`,
+  description: `Procvičuj ${subject?.title.toLowerCase() ?? ""} na přijímačky: ${topic.description} Úlohy s postupem řešení, zdarma a bez registrace.`,
+};
+---
+
+<BaseLayout {metadata}>
+  <section class="px-4 pb-20 pt-24 sm:px-6">
+    <div class="mx-auto max-w-3xl">
+      <a href={withBase("/procvicovani/")} class="text-sm font-semibold text-primary hover:underline">← Všechna témata</a>
+      <p class="mt-3 text-sm font-bold uppercase tracking-widest text-muted-foreground">{subject?.title}</p>
+      <h1 class="mt-1 text-3xl font-extrabold md:text-4xl"><Pictogram name={topic.pictogram} /> {topic.title}</h1>
+      <p class="mt-2 text-muted-foreground">
+        {topic.description}
+        {isMath ? " Každé kolo má nové příklady; když se ti daří, čísla budou těžší." : " Úlohy se pokaždé zamíchají."}
+      </p>
+      <PracticeRunner mode="topic" topicId={topic.id} isMath={isMath} />
+    </div>
+  </section>
+</BaseLayout>

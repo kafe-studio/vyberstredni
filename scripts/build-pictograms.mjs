@@ -18,6 +18,8 @@ const PICTOGRAMS = [
   "speaking-head", "speech-balloon", "stethoscope", "test-tube", "thread", "video-game", "wrench",
   // Section headings and facts
   "bed", "bullseye", "chart-increasing", "coin", "eyes", "light-bulb", "party-popper", "spiral-calendar", "world-map",
+  // Practice topics, streak and results
+  "balance-scale", "classical-building", "fire", "input-numbers", "memo", "pie", "straight-ruler", "triangular-ruler", "trophy",
 ];
 
 const set = JSON.parse(readFileSync(new URL("../node_modules/@iconify-json/fluent-emoji-flat/icons.json", import.meta.url), "utf8"));

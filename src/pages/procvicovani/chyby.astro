@@ -1,0 +1,24 @@
+---
+export const prerender = true;
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Pictogram from "../../components/Pictogram.astro";
+import PracticeRunner from "../../components/PracticeRunner.astro";
+import { withBase } from "../../lib/urls";
+
+const metadata = {
+  title: "Oprava chyb z procvičování",
+  description: "Zkus znovu úlohy, ve kterých ses při procvičování na přijímačky spletl/a. Úloha vyřešená správně z přehledu chyb zmizí.",
+};
+---
+
+<BaseLayout {metadata}>
+  <section class="px-4 pb-20 pt-24 sm:px-6">
+    <div class="mx-auto max-w-3xl">
+      <a href={withBase("/procvicovani/")} class="text-sm font-semibold text-primary hover:underline">← Všechna témata</a>
+      <h1 class="mt-3 text-3xl font-extrabold md:text-4xl"><Pictogram name="memo" /> Oprava chyb</h1>
+      <p class="mt-2 text-muted-foreground">Úlohy, ve kterých ses spletl/a, nejnovější první. Když ji teď vyřešíš správně, ze seznamu zmizí.</p>
+      <PracticeRunner mode="mistakes" />
+    </div>
+  </section>
+</BaseLayout>

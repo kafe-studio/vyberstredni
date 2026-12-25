@@ -1,0 +1,322 @@
+---
+/**
+ * One practice round, one exercise at a time: answer, check, worked steps, an optional AI explanation, and a summary.
+ * mode "topic" makes a new round for the topic; mode "mistakes" goes through the mistake log kept in the browser.
+ */
+import Pictogram from "./Pictogram.astro";
+import TablerIcon from "./TablerIcon.astro";
+import { withBase } from "../lib/urls";
+
+type Props = { mode: "topic"; topicId: string; isMath: boolean } | { mode: "mistakes" };
+const props = Astro.props;
+---
+
+<div
+  id="practice-runner"
+  class="mt-6"
+  data-mode={props.mode}
+  data-topic={props.mode === "topic" ? props.topicId : undefined}
+  data-math={props.mode === "topic" && props.isMath ? "1" : undefined}
+>
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+    <p class="font-bold" id="practice-counter" aria-live="polite"></p>
+    <ol class="flex gap-1" id="practice-dots" aria-hidden="true"></ol>
+    <p class="text-muted-foreground" id="practice-level" hidden></p>
+  </div>
+
+  <form id="practice-card" class="mt-4 rounded-[3px] bg-card p-5 shadow-paper sm:p-6" novalidate hidden>
+    <p id="practice-prompt" class="whitespace-pre-line text-xl font-bold leading-relaxed sm:text-2xl"></p>
+    <div id="practice-choices" class="mt-5 flex flex-wrap gap-2" role="group" aria-label="Možnosti odpovědi" hidden></div>
+    <div id="practice-input-row" class="mt-5 flex flex-wrap items-center gap-2" hidden>
+      <label for="practice-input" class="sr-only">Tvoje odpověď</label>
+      <input
+        id="practice-input"
+        type="text"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        class="w-48 rounded-[3px] border-2 border-ink/40 bg-white px-3 py-2 text-lg font-bold focus:border-ink focus:outline-none"
+      />
+      <span id="practice-unit" class="text-lg text-muted-foreground"></span>
+      <button id="practice-check" type="submit" class="btn-primary px-5 py-2">Zkontrolovat</button>
+    </div>
+    <p id="practice-hint" class="mt-2 text-xs text-muted-foreground" hidden>Zlomek napiš jako 3/4, desetinné číslo s čárkou (0,5).</p>
+
+    <div id="practice-feedback" class="mt-5" hidden>
+      <p id="practice-verdict" class="text-lg" aria-live="polite"></p>
+      <div class="mt-3 rounded-[3px] bg-sky/25 p-4">
+        <p class="text-sm font-bold uppercase tracking-widest text-muted-foreground">Postup</p>
+        <ol id="practice-steps" class="mt-2 list-decimal space-y-1 pl-5"></ol>
+      </div>
+      <div id="practice-ai" class="mt-3" hidden>
+        <div class="rounded-[3px] bg-sun/30 p-4">
+          <p class="text-sm font-bold uppercase tracking-widest text-muted-foreground"><Pictogram name="light-bulb" /> Vysvětlení</p>
+          <p id="practice-ai-text" class="mt-2 whitespace-pre-line"></p>
+          <p class="mt-2 text-xs text-muted-foreground">Vysvětlení napsala umělá inteligence, může se splést. Správnou odpověď a postup výše jsme ověřili.</p>
+        </div>
+      </div>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <button id="practice-next" type="button" class="btn-primary px-5 py-2">Další úloha →</button>
+        <button id="practice-explain" type="button" class="btn-outline px-4 py-2 text-sm"><TablerIcon name="message-circle" /> Vysvětli mi to</button>
+      </div>
+    </div>
+  </form>
+
+  <div id="practice-done" class="mt-4 rounded-[3px] bg-mint/40 p-6 shadow-paper" tabindex="-1" hidden>
+    <p class="text-sm font-bold uppercase tracking-widest text-muted-foreground">Kolo dokončeno</p>
+    <p class="mt-1 text-4xl font-extrabold"><Pictogram name="trophy" /> <span id="practice-score"></span></p>
+    <p id="practice-done-note" class="mt-2"></p>
+    <div class="mt-4 flex flex-wrap gap-2">
+      <button id="practice-again" type="button" class="btn-primary px-5 py-2">Další kolo</button>
+      <a href={withBase("/procvicovani/chyby/")} id="practice-mistakes-link" class="btn-outline px-4 py-2 text-sm" hidden>Opravit chyby</a>
+      <a href={withBase("/procvicovani/")} class="btn-outline px-4 py-2 text-sm">Všechna témata</a>
+    </div>
+  </div>
+
+  <div id="practice-empty" class="mt-4 rounded-[3px] bg-mint/40 p-6 shadow-paper" hidden>
+    <p class="text-2xl font-extrabold"><Pictogram name="party-popper" /> Žádné chyby k opravě</p>
+    <p class="mt-2">Úlohy, ve kterých se spleteš, se sem uloží a můžeš si je zkusit znovu.</p>
+    <a href={withBase("/procvicovani/")} class="btn-primary mt-4 inline-flex px-5 py-2">Vybrat téma</a>
+  </div>
+</div>
+
+<script>
+  import { answerText, checkAnswer, createRandom, type Exercise } from "../lib/practice/core";
+  import { LEVEL_LABELS, STORAGE_KEY, dayKey, parseProgress, recordAnswer, topicLevel, type Progress } from "../lib/practice/progress";
+  import { ROUND_LENGTH, buildRound } from "../lib/practice/topics";
+  import { escapeHtml } from "../lib/school-data";
+  import { withBase } from "../lib/urls";
+
+  const load = (): Progress => {
+    try {
+      return parseProgress(window.localStorage.getItem(STORAGE_KEY));
+    } catch {
+      return parseProgress(null);
+    }
+  };
+  const save = (progress: Progress) => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    } catch {
+      // Private mode or full storage: practice still works, it just is not remembered.
+    }
+  };
+  const seed = () => Math.floor(Math.random() * 2 ** 31);
+
+  document.addEventListener("astro:page-load", () => {
+    const root = document.getElementById("practice-runner");
+    if (!root) return;
+    const element = <T extends HTMLElement>(id: string) => {
+      const found = document.getElementById(id);
+      if (!found) throw new Error(`Missing #${id}`);
+      return found as T;
+    };
+    const card = element<HTMLFormElement>("practice-card");
+    const prompt = element("practice-prompt");
+    const choices = element("practice-choices");
+    const inputRow = element("practice-input-row");
+    const input = element<HTMLInputElement>("practice-input");
+    const unit = element("practice-unit");
+    const hint = element("practice-hint");
+    const feedback = element("practice-feedback");
+    const verdict = element("practice-verdict");
+    const steps = element("practice-steps");
+    const ai = element("practice-ai");
+    const aiText = element("practice-ai-text");
+    const explain = element<HTMLButtonElement>("practice-explain");
+    const next = element<HTMLButtonElement>("practice-next");
+    const counter = element("practice-counter");
+    const dots = element("practice-dots");
+    const levelLabel = element("practice-level");
+    const done = element("practice-done");
+    const empty = element("practice-empty");
+
+    const mode = root.dataset.mode;
+    const topicId = root.dataset.topic ?? "";
+    let round: Exercise[] = [];
+    let results: boolean[] = [];
+    let index = 0;
+    let answered = false;
+    let given = "";
+
+    const startRound = () => {
+      const progress = load();
+      if (mode === "mistakes") {
+        round = progress.mistakes.slice(0, ROUND_LENGTH).map((mistake) => mistake.exercise);
+      } else {
+        const level = topicLevel(progress.topics[topicId]);
+        round = buildRound(topicId, level, seed());
+        if (root.dataset.math) {
+          levelLabel.hidden = false;
+          levelLabel.textContent = `Úroveň: ${LEVEL_LABELS[level]}`;
+        }
+      }
+      results = [];
+      index = 0;
+      done.hidden = true;
+      if (!round.length) {
+        card.hidden = true;
+        empty.hidden = false;
+        counter.textContent = "";
+        return;
+      }
+      show();
+    };
+
+    const renderDots = () => {
+      dots.innerHTML = round
+        .map((_, position) => {
+          const result = results[position];
+          const colour = result === undefined ? (position === index ? "bg-ink" : "bg-ink/20") : result ? "bg-emerald-600" : "bg-primary";
+          return `<li class="h-2.5 w-2.5 rounded-full ${colour}"></li>`;
+        })
+        .join("");
+    };
+
+    const show = () => {
+      const exercise = round[index];
+      if (!exercise) return;
+      answered = false;
+      given = "";
+      card.hidden = false;
+      feedback.hidden = true;
+      ai.hidden = true;
+      explain.disabled = false;
+      counter.textContent = `Úloha ${index + 1} z ${round.length}`;
+      renderDots();
+      prompt.textContent = exercise.prompt;
+      const { answer } = exercise;
+      if (answer.kind === "choice") {
+        inputRow.hidden = true;
+        hint.hidden = true;
+        choices.hidden = false;
+        // Options are stored with the right one anywhere (often first); shuffle so its place gives nothing away.
+        const options = createRandom(seed()).shuffle(answer.options);
+        choices.innerHTML = options
+          .map(
+            (option) =>
+              `<button type="button" class="rounded-[4px] border-2 border-ink/30 bg-white px-4 py-2 text-lg font-bold transition hover:border-ink" data-option="${escapeHtml(option)}">${escapeHtml(option)}</button>`,
+          )
+          .join("");
+        choices.querySelector("button")?.focus({ preventScroll: true });
+      } else {
+        choices.hidden = true;
+        inputRow.hidden = false;
+        input.value = "";
+        input.disabled = false;
+        input.classList.remove("border-emerald-600", "border-primary");
+        input.placeholder = answer.kind === "text" ? (answer.placeholder ?? "") : "";
+        input.inputMode = answer.kind === "number" ? "decimal" : "text";
+        unit.textContent = answer.kind === "number" ? (answer.unit ?? "") : "";
+        hint.hidden = answer.kind !== "number";
+        element<HTMLButtonElement>("practice-check").hidden = false;
+        input.focus({ preventScroll: true });
+      }
+    };
+
+    const finish = (exercise: Exercise, correct: boolean, note?: string) => {
+      answered = true;
+      results[index] = correct;
+      save(recordAnswer(load(), exercise, correct, given, dayKey(new Date()), Date.now()));
+      renderDots();
+      verdict.innerHTML = correct
+        ? `<span class="font-extrabold text-emerald-700">✓ Správně!</span>`
+        : `<span class="font-extrabold text-primary">✗ Tohle není ono.</span> Správně je <span class="font-extrabold">${escapeHtml(answerText(exercise.answer))}</span>.` +
+          (note ? `<br><span class="text-sm">${escapeHtml(note)}</span>` : "");
+      steps.innerHTML = exercise.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("");
+      feedback.hidden = false;
+      next.textContent = index + 1 < round.length ? "Další úloha →" : "Výsledek kola →";
+      next.focus({ preventScroll: true });
+      feedback.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    };
+
+    choices.addEventListener("click", (event) => {
+      const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("button[data-option]") : null;
+      const exercise = round[index];
+      if (!button || !exercise || answered || exercise.answer.kind !== "choice") return;
+      given = button.dataset.option ?? "";
+      const correct = checkAnswer(exercise.answer, given).correct;
+      for (const option of choices.querySelectorAll<HTMLButtonElement>("button[data-option]")) {
+        option.disabled = true;
+        const marked = option.dataset.option === exercise.answer.correct || option === button;
+        if (marked) option.classList.remove("border-ink/30", "bg-white", "hover:border-ink");
+        if (option.dataset.option === exercise.answer.correct) option.classList.add("border-emerald-600", "bg-mint");
+        else if (option === button) option.classList.add("border-primary", "bg-primary/10", "line-through");
+        else option.classList.add("opacity-50");
+      }
+      finish(exercise, correct);
+    });
+
+    card.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const exercise = round[index];
+      if (!exercise || answered || exercise.answer.kind === "choice") return;
+      given = input.value.trim();
+      if (!given) {
+        input.focus();
+        return;
+      }
+      const check = checkAnswer(exercise.answer, given);
+      // A typo-like answer ("abc" in a number task) gets a hint and another try, not a mistake.
+      if (!check.correct && check.note && exercise.answer.kind === "number" && check.note.startsWith("Odpověď napiš")) {
+        hint.hidden = false;
+        hint.textContent = check.note;
+        input.focus();
+        return;
+      }
+      input.disabled = true;
+      input.classList.add(check.correct ? "border-emerald-600" : "border-primary");
+      element<HTMLButtonElement>("practice-check").hidden = true;
+      finish(exercise, check.correct, check.note);
+    });
+
+    next.addEventListener("click", () => {
+      index += 1;
+      if (index < round.length) {
+        show();
+        return;
+      }
+      const right = results.filter(Boolean).length;
+      card.hidden = true;
+      counter.textContent = "";
+      renderDots();
+      element("practice-score").textContent = `${right} z ${round.length}`;
+      element("practice-done-note").textContent =
+        right === round.length ? "Bez chyby, výborně!" : right >= round.length * 0.7 ? "Pěkná práce. Chyby si můžeš opravit." : "Chyby si projdi ještě jednou, postup ti ukáže, jak na to.";
+      const mistakesLeft = load().mistakes.length;
+      element("practice-mistakes-link").hidden = mode === "mistakes" || mistakesLeft === 0;
+      element("practice-again").textContent = mode === "mistakes" ? (mistakesLeft ? "Opravit další chyby" : "Hotovo") : "Další kolo";
+      element("practice-again").hidden = mode === "mistakes" && mistakesLeft === 0;
+      done.hidden = false;
+      done.focus({ preventScroll: true });
+      done.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    });
+
+    element("practice-again").addEventListener("click", startRound);
+
+    explain.addEventListener("click", () => {
+      const exercise = round[index];
+      if (!exercise) return;
+      explain.disabled = true;
+      ai.hidden = false;
+      aiText.textContent = "Přemýšlím…";
+      const body = JSON.stringify({ prompt: exercise.prompt, answer: answerText(exercise.answer), given, steps: exercise.steps });
+      fetch(withBase("/api/practice/explain/"), { method: "POST", headers: { "content-type": "application/json" }, body })
+        .then((response) => response.json())
+        .then((data: unknown) => {
+          const record: Record<string, unknown> = typeof data === "object" && data !== null ? { ...data } : {};
+          if (typeof record.text === "string") aiText.textContent = record.text;
+          else {
+            aiText.textContent = typeof record.error === "string" ? record.error : "Vysvětlení se nepodařilo načíst.";
+            explain.disabled = false;
+          }
+        })
+        .catch(() => {
+          aiText.textContent = "Vysvětlení se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.";
+          explain.disabled = false;
+        });
+    });
+
+    startRound();
+  });
+</script>

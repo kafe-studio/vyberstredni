@@ -36,8 +36,16 @@
       "namespace_id": "4203",
       // "Napište nám" form: at most 5 messages per minute per IP (the period can only be 10 or 60 seconds).
       "simple": { "limit": 5, "period": 60 }
+    },
+    {
+      "name": "EXPLAIN_RATE_LIMITER",
+      "namespace_id": "4204",
+      // "Vysvětli mi to" in practice: at most 6 AI explanations per minute per IP.
+      "simple": { "limit": 6, "period": 60 }
     }
   ],
+  // Workers AI: explanations of practice tasks.
+  "ai": { "binding": "AI" },
   // Notifications about "Napište nám" messages. Restricted to the operator's own (Email Routing verified) address,
   // so the form can never send mail anywhere else.
   "send_email": [

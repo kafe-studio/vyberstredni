@@ -43,6 +43,7 @@ export const siteConfig = {
     { text: "Školy", href: "/skoly/" },
     { text: "Obory", href: "/obory/" },
     { text: "Mapa oborů", href: "/mapa/" },
+    { text: "Procvičování", href: "/procvicovani/" },
     { text: "Přijímačky nanečisto", href: "/prijimacky-nanecisto/" },
     { text: "Oblíbené", href: "/oblibene/" },
   ],

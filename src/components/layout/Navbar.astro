@@ -17,7 +17,7 @@ const isActive = (href: string) => currentPath.startsWith(withBase(href));
         <a
           href={withBase(link.href)}
           class:list={[
-            "whitespace-nowrap px-3 py-2 text-[0.95rem] font-extrabold transition-colors hover:text-primary",
+            "whitespace-nowrap px-2 py-2 text-[0.95rem] font-extrabold transition-colors hover:text-primary xl:px-3",
             isActive(link.href) ? "hl text-ink" : "text-ink",
           ]}
           aria-current={isActive(link.href) ? "page" : undefined}
