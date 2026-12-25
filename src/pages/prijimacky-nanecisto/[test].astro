@@ -1,0 +1,362 @@
+---
+export const prerender = true;
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import TablerIcon from "../../components/TablerIcon.astro";
+import { withBase } from "../../lib/urls";
+import { CERMAT_PRACTICE_PAGE, PRACTICE_TESTS, isWordsTask, taskMaxPoints, type PracticeTest } from "../../lib/practice-tests";
+
+export function getStaticPaths() {
+  return PRACTICE_TESTS.map((test) => ({ params: { test: test.slug }, props: { test } }));
+}
+
+interface Props {
+  test: PracticeTest;
+}
+
+const { test } = Astro.props;
+const maxPoints = test.tasks.reduce((sum, task) => sum + taskMaxPoints(task), 0);
+const metadata = {
+  title: `${test.title} – Přijímačky nanečisto ${test.year} online`,
+  description: `Vyplň online test ${test.title.toLowerCase()} z Přijímaček nanečisto ${test.year} (Cermat) a hned uvidíš body a správná řešení.`,
+};
+const points = (value: number) => `${value} ${value === 1 ? "bod" : value < 5 && value > 0 ? "body" : "bodů"}`;
+const choiceButton = "min-w-10 rounded-[4px] border-2 border-ink/30 bg-card px-2.5 py-1.5 text-sm font-bold text-ink transition hover:border-ink aria-pressed:border-ink aria-pressed:bg-sun";
+const inputClass = "w-full rounded-[4px] border-2 border-ink/30 bg-card px-3 py-2 text-base focus:border-ink focus:outline-none";
+---
+
+<BaseLayout {metadata} showQuizBanner={false}>
+  <section class="px-4 pb-20 pt-24 sm:px-6">
+    <div class="mx-auto max-w-7xl">
+      <a href={withBase("/prijimacky-nanecisto/")} class="no-print text-sm font-semibold text-primary hover:underline">← Všechny testy</a>
+      <h1 class="mt-2 text-3xl font-extrabold md:text-4xl">{test.title}</h1>
+      <p class="mt-1 text-muted-foreground">
+        Přijímačky nanečisto {test.year} · {test.tasks.length} úloh · max. {points(maxPoints)}{test.minutes ? ` · na skutečných přijímačkách ${test.minutes} minut` : ""}
+      </p>
+
+      <div class="mt-4 flex flex-wrap items-center gap-2 text-sm">
+        <a class="btn-primary px-4 py-2 text-sm lg:hidden" href={test.booklet} target="_blank" rel="noopener"><TablerIcon name="file-text" /> Otevřít zadání (PDF)</a>
+        <a class="btn-outline hidden px-4 py-2 text-sm lg:inline-flex" href={test.booklet} target="_blank" rel="noopener"><TablerIcon name="file-text" /> Zadání v novém okně</a>
+        {test.listening && <a class="btn-outline px-4 py-2 text-sm" href={test.listening} rel="noopener"><TablerIcon name="link" /> Poslechové nahrávky (ZIP)</a>}
+        {test.minutes && <button id="practice-timer" type="button" class="btn-outline px-4 py-2 text-sm" data-minutes={test.minutes}><TablerIcon name="calendar" /> <span>Spustit časomíru ({test.minutes} min)</span></button>}
+      </div>
+
+      <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <div class="hidden lg:block">
+          <div class="sticky top-20 h-[calc(100vh-6rem)] overflow-hidden rounded-[3px] bg-card shadow-paper">
+            <iframe src={`${test.booklet}#navpanes=0&view=FitH`} title={`Zadání: ${test.title} ${test.year}`} class="h-full w-full" loading="lazy"></iframe>
+          </div>
+        </div>
+
+        <form id="practice-sheet" class="space-y-3" data-slug={test.slug} novalidate>
+          <p class="rounded-[3px] bg-sky/30 p-3 text-sm">
+            Odpovědi se ti průběžně ukládají v tomto prohlížeči. Postupy a rýsování dělej na papír, po vyhodnocení si je oboduješ podle klíče.
+          </p>
+
+          {test.tasks.map((task) => (
+            <fieldset class="rounded-[3px] bg-card p-4 shadow-paper" data-task={task.id}>
+              <legend class="sr-only">Úloha {task.id}</legend>
+              <div class="flex items-baseline justify-between gap-2">
+                <p class="text-lg font-extrabold">Úloha {task.id}</p>
+                <p class="text-xs font-bold text-muted-foreground"><span data-task-score={task.id} hidden></span>max. {points(taskMaxPoints(task))}</p>
+              </div>
+              {isWordsTask(task) ? (
+                <div class="mt-2">
+                  <label class="text-sm text-muted-foreground" for={`part-${task.id}`}>Napiš hledaná slova, odděl je čárkou ({task.words.length} slova).</label>
+                  <textarea id={`part-${task.id}`} rows="2" class={`${inputClass} mt-1`} data-part={task.id} data-kind="words" autocomplete="off" spellcheck="false"></textarea>
+                  <p class="mt-1 text-sm" data-result={task.id} hidden></p>
+                </div>
+              ) : (
+                <div class="mt-2 space-y-2">
+                  {task.parts.map((part) => (
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1" data-part-row={part.id}>
+                      {part.id !== task.id && <span class="w-10 shrink-0 text-sm font-bold text-muted-foreground">{part.id}</span>}
+                      {part.kind === "choice" && (
+                        <div class="flex flex-wrap gap-1.5" role="group" aria-label={`Odpověď ${part.id}`} data-part={part.id} data-kind="choice">
+                          {part.options.map((option) => <button type="button" class={choiceButton} data-value={option} aria-pressed="false">{option}</button>)}
+                        </div>
+                      )}
+                      {(part.kind === "text" || part.kind === "number") && (
+                        <div class="flex min-w-0 flex-1 items-center gap-2">
+                          <input type="text" class={`${inputClass} max-w-xs`} data-part={part.id} data-kind={part.kind} aria-label={`Odpověď ${part.id}`} autocomplete="off" spellcheck="false" inputmode={part.kind === "number" ? "decimal" : undefined} />
+                          {part.kind === "number" && part.unit && <span class="text-sm text-muted-foreground">{part.unit}</span>}
+                        </div>
+                      )}
+                      {part.kind === "pair" && (
+                        <div class="grid min-w-0 flex-1 gap-2 sm:grid-cols-2">
+                          {part.labels.map((label, index) => (
+                            <input type="text" class={inputClass} placeholder={label} aria-label={`${part.id} ${label}`} data-part={part.id} data-kind="pair" data-index={index} autocomplete="off" spellcheck="false" />
+                          ))}
+                        </div>
+                      )}
+                      {part.kind === "self" && <span class="text-sm text-muted-foreground">Řeš na papír, max. {points(part.points)}.</span>}
+                      <div class="basis-full text-sm" data-result={part.id} hidden></div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </fieldset>
+          ))}
+
+          <div class="no-print sticky bottom-3 z-10 flex flex-wrap items-center gap-3 rounded-[3px] bg-card/95 p-3 shadow-paper backdrop-blur">
+            <button id="practice-evaluate" type="submit" class="btn-primary px-5 py-2">Vyhodnotit</button>
+            <button id="practice-reset" type="button" class="btn-outline px-4 py-2 text-sm"><TablerIcon name="refresh" /> Začít znovu</button>
+            <p id="practice-summary" class="text-sm font-bold" aria-live="polite"></p>
+          </div>
+
+          <div id="practice-result" class="hidden rounded-[3px] bg-mint/40 p-5 shadow-paper" tabindex="-1">
+            <p class="text-sm font-bold uppercase tracking-widest text-muted-foreground">Výsledek</p>
+            <p class="mt-1 text-4xl font-extrabold"><span id="practice-points">0</span> / {maxPoints} bodů</p>
+            <div class="mt-3 h-3 overflow-hidden rounded-full bg-card"><div id="practice-bar" class="h-full bg-primary transition-all" style="width:0%"></div></div>
+            <p id="practice-note" class="mt-3 text-sm"></p>
+            <p class="mt-2 text-sm">Podrobná pravidla bodování najdeš v <a class="font-semibold text-primary underline" href={test.key} target="_blank" rel="noopener">klíči správných řešení od Cermatu</a>.</p>
+          </div>
+        </form>
+      </div>
+
+      <p class="mt-10 text-xs text-muted-foreground">
+        Zadání, klíč{test.listening ? ", nahrávky" : ""} a <a class="underline" href={test.answerSheet} target="_blank" rel="noopener">záznamový arch</a> jsou předmětem autorských práv
+        Centra pro zjišťování výsledků vzdělávání (Cermat) a otevírají se přímo z <a class="underline" href={CERMAT_PRACTICE_PAGE} target="_blank" rel="noopener">webu Cermatu</a>.
+        Kód testu {test.code}.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import {
+    isWordsTask,
+    partSolution,
+    practiceTest,
+    scoreTest,
+    type Answers,
+    type Part,
+    type TaskResult,
+  } from "../../lib/practice-tests";
+  import { escapeHtml } from "../../lib/school-data";
+
+  type Saved = { answers: Answers; selfPoints: Record<string, number | undefined>; accepted: string[]; evaluated: boolean; timerEnd?: number };
+
+  let timer: number | undefined;
+  document.addEventListener("astro:before-swap", () => window.clearInterval(timer));
+
+  document.addEventListener("astro:page-load", () => {
+    const form = document.getElementById("practice-sheet");
+    if (!(form instanceof HTMLFormElement)) return;
+    const test = practiceTest(form.dataset.slug ?? "");
+    if (!test) return;
+    const storageKey = `practice-test:${test.slug}`;
+    const empty = (): Saved => ({ answers: {}, selfPoints: {}, accepted: [], evaluated: false });
+    const load = (): Saved => {
+      try {
+        const raw = window.localStorage.getItem(storageKey);
+        return raw ? { ...empty(), ...(JSON.parse(raw) as Partial<Saved>) } : empty();
+      } catch {
+        return empty();
+      }
+    };
+    let state = load();
+    const save = () => {
+      try {
+        window.localStorage.setItem(storageKey, JSON.stringify(state));
+      } catch {
+        // Private mode: answers just are not kept.
+      }
+    };
+    const parts = new Map<string, Part>(test.tasks.flatMap((task) => (isWordsTask(task) ? [] : task.parts.map((part) => [part.id, part] as const))));
+
+    // --- answers ------------------------------------------------------------------------------------------------
+    const fill = () => {
+      form.querySelectorAll<HTMLElement>("[data-kind='choice']").forEach((group) => {
+        const value = state.answers[group.dataset.part ?? ""];
+        group.querySelectorAll<HTMLButtonElement>("button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.value === value)));
+      });
+      form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input[data-part], textarea[data-part]").forEach((field) => {
+        const value = state.answers[field.dataset.part ?? ""];
+        field.value = field.dataset.kind === "pair" ? (Array.isArray(value) ? value[Number(field.dataset.index)] ?? "" : "") : typeof value === "string" ? value : "";
+      });
+    };
+
+    form.addEventListener("click", (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const option = target?.closest<HTMLButtonElement>("[data-kind='choice'] button");
+      if (option) {
+        const id = option.closest<HTMLElement>("[data-part]")?.dataset.part ?? "";
+        state.answers[id] = state.answers[id] === option.dataset.value ? undefined : option.dataset.value;
+        changed();
+        return;
+      }
+      const self = target?.closest<HTMLButtonElement>("[data-self-points]");
+      if (self) {
+        state.selfPoints[self.dataset.selfPart ?? ""] = Number(self.dataset.selfPoints);
+        changed();
+        return;
+      }
+      const accept = target?.closest<HTMLButtonElement>("[data-accept]");
+      if (accept) {
+        const id = accept.dataset.accept ?? "";
+        state.accepted = state.accepted.includes(id) ? state.accepted.filter((item) => item !== id) : [...state.accepted, id];
+        changed();
+      }
+    });
+
+    form.addEventListener("input", (event) => {
+      const field = event.target;
+      if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) || !field.dataset.part) return;
+      const id = field.dataset.part;
+      if (field.dataset.kind === "pair") {
+        const current = state.answers[id];
+        const pair: [string, string] = Array.isArray(current) ? [current[0] ?? "", current[1] ?? ""] : ["", ""];
+        pair[Number(field.dataset.index) === 1 ? 1 : 0] = field.value;
+        state.answers[id] = pair;
+      } else {
+        state.answers[id] = field.value;
+      }
+      // An edited answer is judged again from the key.
+      state.accepted = state.accepted.filter((item) => item !== id);
+      changed(false);
+    });
+
+    // --- results ------------------------------------------------------------------------------------------------
+    const summary = document.getElementById("practice-summary");
+    const resultBox = document.getElementById("practice-result");
+    const answered = () => [...parts.values()].filter((part) => part.kind !== "self" && state.answers[part.id] !== undefined && state.answers[part.id] !== "").length
+      + test.tasks.filter((task) => isWordsTask(task) && state.answers[task.id]).length;
+    const answerable = [...parts.values()].filter((part) => part.kind !== "self").length + test.tasks.filter(isWordsTask).length;
+
+    const markRow = (id: string, ok: boolean | undefined) => {
+      const row = form.querySelector<HTMLElement>(`[data-part-row="${CSS.escape(id)}"]`);
+      row?.classList.toggle("practice-right", ok === true);
+      row?.classList.toggle("practice-wrong", ok === false);
+    };
+
+    const renderPart = (part: Part, correct: boolean, given: number) => {
+      const slot = form.querySelector<HTMLElement>(`[data-result="${CSS.escape(part.id)}"]`);
+      if (!slot) return;
+      slot.hidden = false;
+      if (part.kind === "self") {
+        const buttons = Array.from({ length: part.points + 1 }, (_, value) =>
+          `<button type="button" class="min-w-9 rounded-[4px] border-2 px-2 py-1 font-bold ${state.selfPoints[part.id] === value ? "border-ink bg-sun" : "border-ink/30 bg-card"}" data-self-part="${escapeHtml(part.id)}" data-self-points="${value}">${value}</button>`).join("");
+        slot.innerHTML = `<p><span class="font-bold">Řešení podle klíče:</span> ${escapeHtml(partSolution(part))}</p>
+          <p class="mt-1 flex flex-wrap items-center gap-1.5"><span class="text-muted-foreground">Kolik bodů si dáš?</span> ${buttons}</p>`;
+        markRow(part.id, state.selfPoints[part.id] === undefined ? undefined : given === part.points);
+        return;
+      }
+      const accepted = state.accepted.includes(part.id);
+      const canAccept = part.kind !== "choice" && (!correct || accepted) && state.answers[part.id] !== undefined && state.answers[part.id] !== "";
+      slot.innerHTML = correct
+        ? `<span class="font-bold text-emerald-700">✓ Správně</span>${accepted ? ` (uznáno) <button type="button" class="ml-1 underline" data-accept="${escapeHtml(part.id)}">zrušit</button>` : ""}`
+        : `<span class="font-bold text-primary">✗</span> Správně: <span class="font-bold">${escapeHtml(partSolution(part))}</span>${canAccept ? ` <button type="button" class="ml-1 rounded-[4px] border border-ink/40 px-2 py-0.5 text-xs font-semibold hover:bg-sun" data-accept="${escapeHtml(part.id)}">Moje odpověď je taky správně</button>` : ""}`;
+      markRow(part.id, correct);
+    };
+
+    const renderTask = (result: TaskResult) => {
+      const task = test.tasks.find((item) => item.id === result.id);
+      if (!task) return;
+      const badge = form.querySelector<HTMLElement>(`[data-task-score="${CSS.escape(result.id)}"]`);
+      if (badge) {
+        badge.hidden = false;
+        badge.textContent = `${result.points} z `;
+        badge.className = result.points === result.maxPoints ? "text-emerald-700" : result.points > 0 ? "text-ink" : "text-primary";
+      }
+      if (isWordsTask(task)) {
+        const slot = form.querySelector<HTMLElement>(`[data-result="${CSS.escape(task.id)}"]`);
+        if (slot) {
+          slot.hidden = false;
+          slot.innerHTML = result.errors === 0
+            ? `<span class="font-bold text-emerald-700">✓ Správně</span>`
+            : `<span class="font-bold text-primary">✗ Chyb: ${result.errors}</span> · Hledaná slova: <span class="font-bold">${escapeHtml(task.words.join(", "))}</span>`;
+        }
+        return;
+      }
+      for (const partResult of result.parts) {
+        const part = parts.get(partResult.id);
+        if (part) renderPart(part, partResult.correct, partResult.points);
+      }
+    };
+
+    const clearResults = () => {
+      form.querySelectorAll<HTMLElement>("[data-result], [data-task-score]").forEach((slot) => {
+        slot.hidden = true;
+      });
+      form.querySelectorAll(".practice-right, .practice-wrong").forEach((row) => row.classList.remove("practice-right", "practice-wrong"));
+      resultBox?.classList.add("hidden");
+    };
+
+    const render = () => {
+      if (!state.evaluated) {
+        clearResults();
+        if (summary) summary.textContent = `Vyplněno ${answered()} z ${answerable}`;
+        return;
+      }
+      const result = scoreTest(test, state.answers, { selfPoints: state.selfPoints, accepted: state.accepted });
+      result.tasks.forEach(renderTask);
+      const unscored = [...parts.values()].filter((part) => part.kind === "self" && state.selfPoints[part.id] === undefined).length;
+      const percent = Math.round((result.points / result.maxPoints) * 100);
+      if (summary) summary.textContent = `${result.points} / ${result.maxPoints} bodů (${percent} %)`;
+      resultBox?.classList.remove("hidden");
+      const pointsEl = document.getElementById("practice-points");
+      if (pointsEl) pointsEl.textContent = String(result.points);
+      const bar = document.getElementById("practice-bar");
+      if (bar) bar.style.width = `${percent}%`;
+      const note = document.getElementById("practice-note");
+      if (note) {
+        note.textContent = unscored
+          ? `Ještě si oboduj ${unscored} ${unscored === 1 ? "úlohu" : unscored < 5 ? "úlohy" : "úloh"} řešené na papíře, body se pak přičtou.`
+          : `To je ${percent} % bodů.`;
+      }
+    };
+
+    const changed = (refill = true) => {
+      save();
+      if (refill) fill();
+      render();
+    };
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      state.evaluated = true;
+      changed();
+      resultBox?.focus();
+      resultBox?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    document.getElementById("practice-reset")?.addEventListener("click", () => {
+      if (!window.confirm("Smazat všechny odpovědi a začít znovu?")) return;
+      state = empty();
+      window.clearInterval(timer);
+      setTimerLabel();
+      changed();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // --- timer --------------------------------------------------------------------------------------------------
+    const timerButton = document.getElementById("practice-timer");
+    const timerLabel = timerButton?.querySelector("span");
+    const setTimerLabel = () => {
+      if (!timerLabel || !timerButton) return;
+      if (!state.timerEnd) {
+        timerLabel.textContent = `Spustit časomíru (${timerButton.dataset.minutes} min)`;
+        return;
+      }
+      const left = Math.max(0, Math.round((state.timerEnd - Date.now()) / 1000));
+      timerLabel.textContent = left ? `Zbývá ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : "Čas vypršel!";
+    };
+    const runTimer = () => {
+      window.clearInterval(timer);
+      setTimerLabel();
+      if (state.timerEnd) timer = window.setInterval(setTimerLabel, 1000);
+    };
+    timerButton?.addEventListener("click", () => {
+      if (state.timerEnd && !window.confirm("Zastavit časomíru?")) return;
+      state.timerEnd = state.timerEnd ? undefined : Date.now() + Number(timerButton.dataset.minutes) * 60_000;
+      save();
+      runTimer();
+    });
+
+    fill();
+    render();
+    runTimer();
+  });
+
+</script>

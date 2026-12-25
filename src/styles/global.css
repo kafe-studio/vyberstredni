@@ -337,3 +337,7 @@ html.reveal-ready .reveal.active {
 .icon { display: inline-block; flex-shrink: 0; vertical-align: -0.14em; }
 /* Colour pictograms are a touch larger than line icons, which fill less of their box. */
 .pictogram { width: 1.2em; height: 1.2em; vertical-align: -0.22em; }
+
+/* Practice test answer sheet: a right or wrong answer after scoring. */
+.practice-right { border-left: 4px solid #059669; padding-left: 0.5rem; }
+.practice-wrong { border-left: 4px solid var(--color-primary, #c8372d); padding-left: 0.5rem; }

@@ -43,6 +43,7 @@ export const siteConfig = {
     { text: "Školy", href: "/skoly/" },
     { text: "Obory", href: "/obory/" },
     { text: "Mapa oborů", href: "/mapa/" },
+    { text: "Přijímačky nanečisto", href: "/prijimacky-nanecisto/" },
     { text: "Oblíbené", href: "/oblibene/" },
   ],
   /** The main interest quiz (built on concrete activities): the call-to-action everywhere. */
